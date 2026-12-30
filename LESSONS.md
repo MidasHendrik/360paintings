@@ -22,3 +22,6 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 
 - The scroll message used the same field name as the joystick message. Give every message type its own field.
 - Simulated swipes do not scroll in the test browser. Test with wheel events and try swiping on a real phone.
+- The drawing area let the page shine through the edges of every mark: thin outlines, too much contrast. Ask for a drawing area without transparency. This was the largest single gain in likeness for Seurat.
+- Cleaning up one part erased data shared with others, but only the part drawn last went missing, and only on a real graphics chip. Detach shared data before cleaning up.
+- Test on the real computer early. Apple M1, 1440 x 900: Seurat took 45 ms per picture, after fewer and slightly larger dots 16 ms (60 per second). Van Gogh 16 ms from the start.

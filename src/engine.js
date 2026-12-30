@@ -156,7 +156,7 @@ void main(){
  float t=position.x,v=position.y;
  vec3 T=normalize(D-K*cv*2.*t);vec3 Sd=normalize(cross(Vw,T));
 #ifdef SKY
- if(uTr>0.&&sp.z>0.&&sp.y>.015&&sp.y<.985&&min(sp.x,1.-sp.x)>.012+.15*fract(seed*57.3))g=0.;
+ if(uTr>0.&&sp.z>0.&&sp.y>.015&&sp.y<.985&&min(sp.x,1.-sp.x)>.012+.15*fract(seed*57.3)&&abs(texture(uDepth,sp.xy).a)>uSky.z*.6)g=0.;
 #endif
 #ifndef FIELD
  if(uLoose<=0.){float th=mix(.9,.975,fract(seed*91.7+rank*13.));g*=smoothstep(th-.012,th+.004,same(P));}
@@ -265,7 +265,7 @@ export class World{
   const at=(x,y)=>{const i=Math.min(Wd-1,Math.max(0,Math.floor(x*Wd))),j=Math.min(Hd-1,Math.max(0,Math.floor((1-y)*Hd)));return(j*Wd+i)*4},un=(x,y,z)=>{const a=(x*2-1)*tn*ra*z,b=(1-y*2)*tn*z;return[0,1,2].map(i=>P0[i]+Rr[i]*a+Uu[i]*b+Ff[i]*z)},near=[],sky=[],ring=[[0,0,0]];for(const r of[6,13,22,34])for(let k=0;k<8;k++)ring.push([Math.cos(k*.785+r)*r/1000,Math.sin(k*.785+r)*r/1000,r]);
   for(let i=0;i<n;i++){const q=i*12,x=v.getUint16(q,true)/65535,y=v.getUint16(q+2,true)/65535,a=v.getUint8(q+4)/255*Math.PI,bend=v.getInt8(q+5)/127,len=v.getUint8(q+6)/1000,wd=v.getUint8(q+7)/8000,c=[v.getUint8(q+8)/255,v.getUint8(q+9)/255,v.getUint8(q+10)/255];
    let best=9,z=0,gr=false;for(const[dx,dy,r]of ring){const k=at(x+dx/ra,y+dy),e=Math.hypot(px[k]-c[0],px[k+1]-c[1],px[k+2]-c[2])+r*.011;if(e<best&&px[k+3]){best=e;z=Math.abs(px[k+3]);gr=px[k+3]<0}}
-   if(!z||gr&&!o.ground||x<.012||x>.988||y<.012||y>.988||z>far&&((i*.618)%1)*.16>Math.min(x,1-x)+.004)continue;const dx=Math.cos(a)*len/2,dy=Math.sin(a)*len/2;const end=s=>{const k=at(x+s*dx/ra,y+s*dy),w=Math.abs(px[k+3]);return w&&Math.abs(w-z)<z*.05?w:z},lift=1-(o.order??.012)*i/n,z0=end(-1)*lift,z1=end(1)*lift,A=un(x-dx/ra,y-dy,z0),B=un(x+dx/ra,y+dy,z1),d=[0,1,2].map(j=>B[j]-A[j]),L=Math.hypot(...d),p=[0,1,2].map(j=>(A[j]+B[j])/2),m=p.map((t,j)=>P0[j]-t),l=Math.hypot(...m);
+   if(!z||gr&&!o.ground||z>far&&best>.36||x<.012||x>.988||y<.012||y>.988||z>far&&((i*.618)%1)*.16>Math.min(x,1-x)+.004)continue;const dx=Math.cos(a)*len/2,dy=Math.sin(a)*len/2;const end=s=>{const k=at(x+s*dx/ra,y+s*dy),w=Math.abs(px[k+3]);return w&&Math.abs(w-z)<z*.05?w:z},lift=1-(o.order??.012)*i/n,z0=end(-1)*lift,z1=end(1)*lift,A=un(x-dx/ra,y-dy,z0),B=un(x+dx/ra,y+dy,z1),d=[0,1,2].map(j=>B[j]-A[j]),L=Math.hypot(...d),p=[0,1,2].map(j=>(A[j]+B[j])/2),m=p.map((t,j)=>P0[j]-t),l=Math.hypot(...m);
    (z>far?sky:near).push({p,d:d.map(t=>t/L),n:m.map(t=>t/l),cv:-bend,L:L*1.08,W:wd*2*tn*z*1.12,c,sway:o.sway&&z<far?o.sway(p):0})}
   const k={fixed:true,maxS:1.5,streak2:o.streak2,loose:0,lift:0,pulse:0,pad:1};this.marks(near,{...k,sway:1,split:o.split||0});this.marks(sky,{...k,flow:o.flow||0,pad:60});U.uTr.value=1;U.uCarve.value=o.carve??.5;return near.length+sky.length}
  /* the entrance, t in seconds. First only the original; then its strokes come loose one by one in the original colours; the world grows on beyond the frame;

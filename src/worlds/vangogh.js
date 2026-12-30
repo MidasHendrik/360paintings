@@ -54,7 +54,7 @@ export default async function(R,step){
   w.marks(L,{traced:1,sway:o.sway??.6,flow:o.flow??.07,rim:o.rim??.6,rimCol:o.rimCol||hex('#1d3350'),pad:1,maxS:8})};
  const E=(c,r)=>({d:ell(c,r),c0:c,r0:Math.max(...r)}),OD=pal('#4f7a5c #3c6650 #5e8a72 #2f5a4c #56799a #41663f'),OL=pal('#a9c9a2 #c5dbb8 #8fb893 #7ea98e #dbe5c8 #9cc0b8 #b9c98a');
  for(const[x,z,s]of OLIVES){const y=at(x,z),b=(a,h,c,r,q,u)=>E([x+a*s,y+h*s,z+c*s],[r*s,q*s,u*s]);
-  leafy([b(-1.9,1.25,.2,1.05,.8,1),b(-1.1,2.1,-.3,1.05,.85,1),b(.1,2.5,.1,1.1,.8,1.1),b(1.2,2,.3,1.1,.85,1),b(2.1,1.3,0,.95,.75,1),b(.2,1.5,.9,1.15,.8,.75),b(-.8,1.3,-.8,1,.8,.8),b(1,1.35,-.8,1.1,.8,.8)],.17,2.5,OD,OL,{k:.22,rough:1.6,L:.27,W:.056,cv:1.1,under:hex('#4d7760'),rim:.45,rimCol:hex('#27464f'),fr:1.5,fluff:.2,max:x===-3.15?34000:22000});
+  leafy([b(-1.9,1.25,.2,1.05,.8,1),b(-1.1,2.1,-.3,1.05,.85,1),b(.1,2.5,.1,1.1,.8,1.1),b(1.2,2,.3,1.1,.85,1),b(2.1,1.3,0,.95,.75,1),b(.2,1.5,.9,1.15,.8,.75),b(-.8,1.3,-.8,1,.8,.8),b(1,1.35,-.8,1.1,.8,.8)],.17,5,OD,OL,{k:.22,rough:1.6,L:.27,W:.056,cv:1.1,under:hex('#4d7760'),rim:.45,rimCol:hex('#27464f'),fr:1.5,fluff:.2,max:x===-3.15?52000:30000});
   const T=[];const tr=(p,q,r)=>{const m=mesh(shape([{d:cap([x+p[0]*s,y+p[1]*s,z+p[2]*s],[x+q[0]*s,y+q[1]*s,z+q[2]*s],r,r*.7)}]),[x-2*s,y-.3,z-1.3],[x+2*s,y+1.8*s,z+1.3],.09);if(m.idx.length){w.base(m,hex('#2c3c55'));for(const v of scatter(m,260,rnd))T.push({p:v,d:V.norm(V.sub(q,p)),n:V.norm([v[0]-x,.1,v[2]-z]),cv:.3,L:.4,W:.06,c:pick(pal('#26364f #3d5273 #1b2536 #6b7f8f #55543a'),rnd())})}};
   tr([.1,-.1,.1],[-.35,.6,0],.17);tr([-.35,.6,0],[-1.2,1.2,.1],.12);tr([.1,.2,.1],[.8,1.1,0],.13);w.marks(T,{pad:.5,traced:1})}
  await step(.55);

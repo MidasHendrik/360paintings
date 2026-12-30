@@ -1,5 +1,5 @@
 import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
-const $=s=>document.querySelector(s),cv=$('#c');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace}catch(e){console.warn('no WebGL',e)}
+const $=s=>document.querySelector(s),cv=$('#c');let R=null;try{/* no transparency: otherwise the page shines through the edges of the paint */const gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});R=new THREE.WebGLRenderer({canvas:cv,context:gl,antialias:true});R.outputColorSpace=THREE.LinearSRGBColorSpace}catch(e){console.warn('no WebGL',e)}
 const cam=new THREE.PerspectiveCamera(50,1,.08,1400),Q=new URLSearchParams(location.search);
 const NONE={mx:0,my:0,lx:0,ly:0},FAST=Q.has('fast');let jx=0,jy=0;
 const WORLDS={vangogh,seurat},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1},{dpr:1,m:1},{dpr:1,m:1.3},{dpr:.8,m:1.6},{dpr:.65,m:2}];
@@ -41,7 +41,7 @@ const markPx=()=>2*Math.tan(cam.fov*Math.PI/360)/1080*W.mark*STEPS[q].m;
 function draw(dt){walk(dt);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();W.world.U.uPlayer.value.copy(cam.position);W.world.update(cam,dt,markPx());W.world.render(cam)}
 let slow=0,warm=0,acc=0,cnt=0;
 function loop(t){requestAnimationFrame(loop);if(!W||busy)return;const raw=(t-last)/1000;last=t;if(paused)return;draw(Math.min(raw,.05));
- if(auto&&raw<.5){warm+=raw;if(warm>1){acc+=raw;cnt++;if(acc>1.2){const a=acc/cnt;acc=cnt=0;if(a>.0235){if(++slow>=2&&q<STEPS.length-1){q++;slow=0;warm=.3;size()}}else slow=0}}}}
+ if(auto&&raw<.5){warm+=raw;if(warm>1){acc+=raw;cnt++;if(acc>1.2){const a=acc/cnt;acc=cnt=0;if(a>.0205){if(++slow>=2&&q<STEPS.length-1){q++;slow=0;warm=.3;size()}}else slow=0}}}}
 $('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});$('#enter').addEventListener('click',()=>open(sel));$('#art').addEventListener('click',()=>{if(mode==='menu')open(sel)});
 let wheel=0;addEventListener('wheel',e=>{if(mode!=='menu'||performance.now()-wheel<450||Math.abs(e.deltaY)<8)return;wheel=performance.now();show(sel+Math.sign(e.deltaY))},{passive:true});
 $('#keys').hidden=!SOLO;$('#keys').textContent='Walk with W A S D, look with the mouse, Esc brings you back here.';$('#hint').textContent='Click to look around with the mouse, W A S D to walk. P painter\'s spot, L more or less movement, M sound, Q quality, Esc paintings';

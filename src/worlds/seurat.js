@@ -30,7 +30,7 @@ export default async function(R,step){
  // cover a shape with dots, with light, shade and cast shadow painted in
  const solid=(f,lo,hi,o)=>{const m=mesh(f,lo,hi,o.res||.022);if(!m.idx.length)return;const g=o.fig,lig=(p,n,col)=>{let l=clamp(V.dot(n,SUN)*.62+.44);if(g&&l>.35&&shadow(V.add(p,n,.02),g))l=Math.min(l,.3);const ao=clamp((f(V.add(p,n,.09))/.09)*.75+.3);l*=ao;l+=.12*clamp(-n[1])+.05;const dk=[col[0]*.46+.02,col[1]*.47+.035,col[2]*.58+.095],lt=V.mix(col,[1,.965,.86],.2*Math.min(1,(col[0]+col[1]+col[2])/2.1));return[V.mix(dk,lt,smooth(0,1,l)),l]};
   w.base(m,p=>{const n=f.grad(p,.01);return lig(p,n,f.at(p).c)[0].map(x=>x*.95)},false,o.wag?{wag:o.wag,at:o.swayAt||(()=>0)}:null);
-  const area=scatter(m,0,rnd).area,W=o.W||.0105,A=1.7,n=Math.min(o.max||90000,Math.round(area*(o.cov||2.5)/(W*W*A*.75))),L=[];
+  const area=scatter(m,0,rnd).area,W=o.W||.0105,A=1.7,n=Math.min(o.max||90000,Math.round(area*(o.cov||1.75)/(W*W*A*.75))),L=[];
   for(let p of scatter(m,n,rnd)){let nn=f.grad(p,o.e||.006);p=V.add(p,nn,-f(p)*.9);const q=f.at(V.add(p,[rnd()-.5,rnd()-.5,rnd()-.5],(o.mixE??.006))),[c,l]=lig(p,nn,q.c),t=V.norm(V.cross(nn,[noise(p[0]*4,p[1]*4,p[2]*4)*.7+.2,1,.3]));if(p[1]<(o.minY??-9))continue;
    if(o.fluff)p=V.add(p,nn,rnd()*rnd()*o.fluff);L.push({p,d:q.dir?V.norm(V.cross(nn,V.cross(q.dir,nn))):t,n:nn,L:W*A*(.8+rnd()*.5),W:W*(.8+rnd()*.4),c:split(c,(q.a??.16)*.72,l),sway:o.swayAt?o.swayAt(p):0})}
   return w.marks(L,{pad:.3,wag:o.wag,vibe:o.vibe??.45,maxS:o.maxS||14,lift:.1})};
@@ -80,7 +80,7 @@ export default async function(R,step){
   fig([-.28,G(-.28,-2.62),-2.62],-.05,p,[-.4,-.05,-.24],[.66,.34,.34],{k:.05});
   const q=[part(ell([0,.09,0],[.2,.11,.15]),'#f4f0ea'),part(ell([.12,.05,.1],[.14,.06,.11]),'#e4e6f0'),part(ell([-.08,.2,.05],[.15,.016,.14],[0,.2,.5]),'#ecd894',{pri:.012,a:.25,k:.01}),part(ell([-.09,.235,.05],[.085,.05,.085],[0,.2,.5]),'#f3e6b4',{pri:.012,a:.25,k:.01}),part(ell([.0,.03,.24],[.13,.035,.045]),'#6a3a34',{a:.3,k:.01})];fig([-1.58,G(-1.58,-2.95),-2.95],0,q,[-.32,-.05,-.24],[.34,.36,.34],{k:.05})}
  await step(.12);
- for(const[i,F]of FIGS.entries()){solid(F.f,F.B[0].map(x=>x-.03),F.B[1].map(x=>x+.03),{fig:F,wag:i===4?[.055,7.5,.0012]:i===3?[0.0001,1,.0045]:[.0001,1,.0022],swayAt:i===4?p=>smooth(.12,.38,p[0]-F.c[0]+.02)*.9:undefined,res:i===7||i===8?.03:.02,minY:F.o.minY,max:60000,W:i<4||i===5?.0105:i===6||i===7?.015:.0095});await step(.12+.3*(i+1)/FIGS.length)}
+ for(const[i,F]of FIGS.entries()){solid(F.f,F.B[0].map(x=>x-.03),F.B[1].map(x=>x+.03),{fig:F,wag:i===4?[.055,7.5,.0012]:i===3?[0.0001,1,.0045]:[.0001,1,.0022],swayAt:i===4?p=>smooth(.12,.38,p[0]-F.c[0]+.02)*.9:undefined,res:i===7||i===8?.03:.02,minY:F.o.minY,max:44000,W:i<4||i===5?.0118:i===6||i===7?.017:.0105});await step(.12+.3*(i+1)/FIGS.length)}
  // ---- trees: firm silhouettes with a soft edge of dots
  const tree=(parts,o)=>{const f0=shape(parts.map(([c,r])=>({d:ell(c,r),c:hex('#7a9c56')})),o.k||.6),f=p=>f0(p)+(o.rough||.3)*fbm(p[0]*(o.fr||.7),p[1]*(o.fr||.7),p[2]*(o.fr||.7));let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const[c,r]of parts)for(let i=0;i<3;i++){const g=.5+(o.rough||.3)*1.1;lo[i]=Math.min(lo[i],c[i]-r[i]-g);hi[i]=Math.max(hi[i],c[i]+r[i]+g)}
   const m=mesh(f,lo,hi,o.res),grad=p=>V.norm([0,1,2].map(i=>{const a=[...p],b=[...p],e=o.res*.6;a[i]+=e;b[i]-=e;return f(a)-f(b)}));if(!m.idx.length)return;const y0=lo[1],sw=p=>clamp((p[1]-y0)*(o.bendy??.035),0,.5);
@@ -93,14 +93,14 @@ export default async function(R,step){
  pop(-13.6,-34,8.6,1.75,.055);pop(-11.2,-35,5.6,1.15,.05);pop(-12.6,-37,4.4,1,.06);tree([[[-17.5,3.4,-37],[2.6,2.3,2.2]],[[-20.3,2.5,-36],[2.6,1.7,2]],[[-15.6,2.3,-35.5],[1.5,1.5,1.4]]],{res:.34,W:.065,rough:.7,fr:.8,fluff:.5});
  await step(.5);
  // right bank: heavy trees over the water
- tree([[[24.5,3.4,-73],[3,3.6,3.2]],[[29,6.4,-71],[4.8,6.4,5]],[[34.5,8.6,-67],[5.5,8,5.5]],[[31,3.2,-68],[5,3.4,4]],[[39,6,-62],[5.4,6,5.5]]],{res:.62,W:.12,rough:1.5,fr:.34,k:1.5,fluff:1,max:46000,maxS:4});
- tree([[[46,6,-52],[5.5,6.2,6]],[[50,8.4,-42],[6,8,6]],[[52,5,-31],[5,5,6]],[[56,8,-22],[6,7.6,6]]],{res:.7,W:.13,rough:1.5,fr:.34,k:1.5,fluff:1,max:46000,maxS:4});
- tree([[[57,5,-8],[5.5,5.2,6]],[[58,8,5],[6,7.8,6]],[[60,5,19],[5.5,5,7]],[[61,8,34],[7,8,8]]],{res:.8,W:.14,rough:1.5,fr:.34,k:1.5,fluff:1,max:40000,maxS:4});
+ tree([[[24.5,3.4,-73],[3,3.6,3.2]],[[29,6.4,-71],[4.8,6.4,5]],[[34.5,8.6,-67],[5.5,8,5.5]],[[31,3.2,-68],[5,3.4,4]],[[39,6,-62],[5.4,6,5.5]]],{res:.62,W:.12,rough:1.5,fr:.34,k:1.5,fluff:1,max:30000,maxS:4});
+ tree([[[46,6,-52],[5.5,6.2,6]],[[50,8.4,-42],[6,8,6]],[[52,5,-31],[5,5,6]],[[56,8,-22],[6,7.6,6]]],{res:.7,W:.13,rough:1.5,fr:.34,k:1.5,fluff:1,max:30000,maxS:4});
+ tree([[[57,5,-8],[5.5,5.2,6]],[[58,8,5],[6,7.8,6]],[[60,5,19],[5.5,5,7]],[[61,8,34],[7,8,8]]],{res:.8,W:.14,rough:1.5,fr:.34,k:1.5,fluff:1,max:26000,maxS:4});
  // behind the painter: shade trees on the meadow
- for(const[x,z,s]of[[-7,13,1],[-15,8,1.15],[-3.5,24,1.1],[-19,20,1.2],[-12,33,1.2],[-26,-6,1.1],[-24,34,1.3]]){const y=height(x,z);TREES.push([x,z,2.7*s]);tree([[[x,y+4.5*s,z],[2.7*s,1.9*s,2.6*s]],[[x+.9*s,y+5.9*s,z-.3],[1.8*s,1.3*s,1.8*s]],[[x-1.5*s,y+3.7*s,z+.7],[1.6*s,1.1*s,1.5*s]],[[x+1.7*s,y+3.9*s,z+.5],[1.5*s,1.2*s,1.5*s]],[[x-.3*s,y+3.5*s,z-1.5*s],[1.7*s,1*s,1.3*s]]],{res:.36,W:.056,rough:1.05,fr:.95,k:.6,fluff:.4,max:62000,maxS:8});
+ for(const[x,z,s]of[[-7,13,1],[-15,8,1.15],[-3.5,24,1.1],[-19,20,1.2],[-12,33,1.2],[-26,-6,1.1],[-24,34,1.3]]){const y=height(x,z);TREES.push([x,z,2.7*s]);tree([[[x,y+4.5*s,z],[2.7*s,1.9*s,2.6*s]],[[x+.9*s,y+5.9*s,z-.3],[1.8*s,1.3*s,1.8*s]],[[x-1.5*s,y+3.7*s,z+.7],[1.6*s,1.1*s,1.5*s]],[[x+1.7*s,y+3.9*s,z+.5],[1.5*s,1.2*s,1.5*s]],[[x-.3*s,y+3.5*s,z-1.5*s],[1.7*s,1*s,1.3*s]]],{res:.36,W:.056,rough:1.05,fr:.95,k:.6,fluff:.4,max:36000,maxS:8});
   const f=shape([{d:cap([x,y-.2,z],[x+.35*s,y+3.6*s,z],.19*s,.11*s),c:hex('#8a6a5a'),a:.4},{d:cap([x+.1,y+2.2*s,z],[x-1*s,y+3.7*s,z+.4],.09*s,.06),c:hex('#8a6a5a'),a:.4}],.1);solid(f,[x-1.3*s,y-.1,z-.5],[x+.9,y+3.9*s,z+.8],{res:.09,W:.03,max:9000,maxS:8})}
  // distant woods closing the meadow
- for(const[a,d,h]of[[1.7,80,8],[2.05,92,11],[2.4,84,9],[2.75,96,12],[3.1,86,9],[3.5,94,11],[3.9,82,8],[4.3,90,10],[4.62,78,8]]){const x=Math.sin(a)*d*-1,z=-Math.cos(a)*d;const q=[];for(let i=-1;i<2;i++)q.push([[x+i*9*Math.cos(a)+rnd()*2,1.2+h*(.42+.12*i*i*rnd()),z-i*9*Math.sin(a)],[8,h*(.42+rnd()*.14),6]]);tree(q,{res:1.1,W:.17,rough:2.2,fr:.2,k:2,fluff:1.2,max:17000,maxS:3})}
+ for(const[a,d,h]of[[1.7,80,8],[2.05,92,11],[2.4,84,9],[2.75,96,12],[3.1,86,9],[3.5,94,11],[3.9,82,8],[4.3,90,10],[4.62,78,8]]){const x=Math.sin(a)*d*-1,z=-Math.cos(a)*d;const q=[];for(let i=-1;i<2;i++)q.push([[x+i*9*Math.cos(a)+rnd()*2,1.2+h*(.42+.12*i*i*rnd()),z-i*9*Math.sin(a)],[8,h*(.42+rnd()*.14),6]]);tree(q,{res:1.1,W:.17,rough:2.2,fr:.2,k:2,fluff:1.2,max:11000,maxS:3})}
  await step(.62);
  // ---- buildings, bridge, chimneys, boats
  const bx=[];const B=(c,r,col,a)=>bx.push({c,r,col:hex(col),a});
@@ -129,14 +129,14 @@ export default async function(R,step){
  await step(.74);
  // ---- ground and water in one field of dots
  w.field(ground,[{pal:GR,shade:GRS,len:2.2,wid:.85,up:0,tilt:1.1,bend:.6,spread:.7,dens:1.15,dark:.92},{pal:SANDP,shade:SANDS,len:1.7,wid:1,spread:1,dens:1.1,dark:.96},{pal:WAT,len:3.3,wid:.82,spread:.03,reflect:.62,dens:1.1,dark:.97,drop:.0},{pal:MEAD,shade:GRS,len:1.7,wid:1,spread:1,dens:1.1}],
-  {near:48,far:460,cx:0,cz:-6,wmin:.0105,cover:1.5,fine:24,step:.35,rings:7,R0:2.4,cap:42000,water:true,raw:height,lift:.1});
+  {near:48,far:460,cx:0,cz:-6,wmin:.0105,cover:1.15,fine:24,step:.35,rings:7,R0:2.4,cap:30000,water:true,raw:height,lift:.1});
  await step(.88);
  // ---- sky: pale blue, warm haze above the factories, drifting smoke
  {const Rs=560,dirOf=(az,el)=>[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)],top=hex('#8fa9d8'),midc=hex('#b3c3dc'),hor=hex('#e2dfd4'),smo=hex('#94949f'),wm=hex('#ecdcc2');
   const col=d=>{const el=Math.asin(clamp(d[1],-1,1));let c=el<.25?V.mix(hor,midc,smooth(-.02,.25,el)):V.mix(midc,top,smooth(.25,1.15,el));const az=Math.atan2(d[0],-d[2]);const n=fbm(d[0]*3,d[1]*7,d[2]*3);c=V.mix(c,wm,clamp(n*.55)*(1-smooth(.3,.9,el)));const t=-1,sx=-.035+t*.2+t*t*.12;if(t>0&&Math.abs(az)<.9){const wd=.012+t*.12,k=Math.exp(-Math.pow((az-sx)/wd,2))*smooth(-.02,.16,t)*smooth(1.25,.25,t)*(.85+.3*noise(az*22,el*12));c=V.mix(c,smo,clamp(k*.85))}return c};
   const maps=w.skyMaps((d,az,el)=>{const an=noise(d[0]*4,d[1]*7,d[2]*4)*1.3;return{c:col(d),a:Math.cos(an),b:Math.sin(an)}},MAP,1024,256,p=>{const g=(p[0]+p[1]+p[2])/3;return p.map((z,i)=>(g+(z-g)*1.4)*1.17+[.012,.01,0][i])});
   {const pos=[],idx=[],A=120,B=40;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const d=dirOf(i/A*6.2832,-.12+j/B*1.69);pos.push(...d.map(x=>x*Rs*1.05));if(j<B&&i<A){const a=j*(A+1)+i;idx.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}}const o=w.base({pos,idx},p=>{const d=V.norm(p);let q=[0,0,0];for(let k=0;k<25;k++)q=V.add(q,maps.at(Math.atan2(d[0],-d[2])+(k%5-2)*.012,Math.asin(clamp(d[1],-1,1))+(Math.floor(k/5)-2)*.012),.04);return q},true);o.material=w.underMat({});o.material.uniforms.uHaze={value:0};o.material.uniforms.uCloud={value:0}}
-  const SA=12,LO=[-.03,.22,.5,.85],HI=[.22,.5,.85,1.571];for(let r=0;r<4;r++)for(let q=0;q<SA;q++){const L=[],ar=(Math.sin(HI[r])-Math.sin(LO[r]))*6.2832/SA,n=Math.round(ar*78000);for(let i=0;i<n;i++){const d=dirOf((q+rnd())/SA*6.2832,Math.asin(mix(Math.sin(LO[r]),Math.sin(HI[r]),rnd())));L.push({p:[d[0]*Rs,d[1]*Rs-6,d[2]*Rs],d:[1,0,0],n:[0,1,0],L:Rs*.0057*(.9+rnd()*.4),W:Rs*.0045*(.8+rnd()*.4),c:[1,1,1]})}
+  const SA=12,LO=[-.03,.22,.5,.85],HI=[.22,.5,.85,1.571];for(let r=0;r<4;r++)for(let q=0;q<SA;q++){const L=[],ar=(Math.sin(HI[r])-Math.sin(LO[r]))*6.2832/SA,n=Math.round(ar*52000);for(let i=0;i<n;i++){const d=dirOf((q+rnd())/SA*6.2832,Math.asin(mix(Math.sin(LO[r]),Math.sin(HI[r]),rnd())));L.push({p:[d[0]*Rs,d[1]*Rs-6,d[2]*Rs],d:[1,0,0],n:[0,1,0],L:Rs*.0066*(.9+rnd()*.4),W:Rs*.0053*(.8+rnd()*.4),c:[1,1,1]})}
    const o=w.marks(L,{sky:{uSkyCol:maps.col,uSkyDir:maps.dir,uSky:new THREE.Vector4(.0035,16,Rs,.004),uSmoke:.42},pad:40,maxS:3,spread:3,vibe:0});o.material.uniforms.uHaze={value:0};o.material.uniforms.uCloud={value:0}}}
  w.U.uRings.value[0].set(1.4,-3.05,.8,0);w.U.uRings.value[1].set(1.13,-5.3,.8,0);w.U.uRings.value[2].set(.68,-2.85,.55,0);
  await step(1);

@@ -103,13 +103,19 @@ void main(){
  {float per=uSky.y*(.75+.5*hq),ck=uTime/per+seed*7.,cyc=floor(ck),ph=ck-cyc;vec2 rr=vec2(h1(vec2(cyc,seed*91.)),h1(vec2(cyc+3.1,seed*57.)));
   vec3 d0=normalize(iPos.xyz+vec3(0,6,0)),te=normalize(vec3(-d0.z,0,d0.x)+1e-5),ue=cross(te,d0);if(ue.y<0.)ue=-ue;d0=normalize(d0+(te*(rr.x-.5)+ue*(rr.y-.5))*uSky.w*2.5);
   vec2 su=skyUv(d0);vec3 cc=textureLod(uSkyCol,su+vec2(.0016*sin(uTime*.07+d0.y*9.),.008*sin(uTime*.09+d0.x*7.))*uLive,0.).rgb;
-  float len=uSky.x*per*uLive;vec3 q=d0,v=te;float ph2=ph-.5;for(int i=0;i<4;i++){te=normalize(vec3(-q.z,0,q.x)+1e-5);ue=cross(te,q);if(ue.y<0.)ue=-ue;vec2 f=textureLod(uSkyDir,skyUv(q),0.).xy;vec3 qm=normalize(q+(te*f.x+ue*f.y)*len*ph2/8.);f=textureLod(uSkyDir,skyUv(qm),0.).xy;v=te*f.x+ue*f.y;q=normalize(q+v*len*ph2/4.);}
+  float len=uSky.x*per*uLive;vec3 q=d0,v=te;float ph2=ph-.5;
+  #ifdef DOTS
+  {te=normalize(vec3(-q.z,0,q.x)+1e-5);ue=cross(te,q);if(ue.y<0.)ue=-ue;vec2 f=textureLod(uSkyDir,skyUv(q),0.).xy;v=te*f.x+ue*f.y;q=normalize(q+v*len*ph2);}float st=1.;D=v;N=-q;vec3 kk=cross(N,D);cv=0.;
+  #else
+  for(int i=0;i<4;i++){te=normalize(vec3(-q.z,0,q.x)+1e-5);ue=cross(te,q);if(ue.y<0.)ue=-ue;vec2 f=textureLod(uSkyDir,skyUv(q),0.).xy;vec3 qm=normalize(q+(te*f.x+ue*f.y)*len*ph2/8.);f=textureLod(uSkyDir,skyUv(qm),0.).xy;v=te*f.x+ue*f.y;q=normalize(q+v*len*ph2/4.);}
   te=normalize(vec3(-q.z,0,q.x)+1e-5);ue=cross(te,q);if(ue.y<0.)ue=-ue;vec2 f=textureLod(uSkyDir,skyUv(q),0.).xy;v=te*f.x+ue*f.y;float st=length(v);v/=max(st,1e-4);
   vec3 q2=normalize(q+v*.035);vec2 f2=textureLod(uSkyDir,skyUv(q2),0.).xy;vec3 v2=normalize(te*f2.x+ue*f2.y+1e-5);
-  N=-q;D=v;vec3 kk=cross(N,D);cv=clamp(-dot(v2,kk)*1.5,-.9,.9);P=q*uSky.z*(1.+.012*seed)-vec3(0,6,0);if(P.y<-22.)g=0.;
+  N=-q;D=v;vec3 kk=cross(N,D);cv=clamp(-dot(v2,kk)*1.5,-.9,.9);
+  #endif
+  P=q*uSky.z*(1.+.012*seed)-vec3(0,6,0);if(P.y<-22.)g=0.;
   C=cc*(1.+(hq-.5)*uWmin);
   #ifdef DOTS
-   if(uSmoke>0.){float az=atan(q.x,-q.z),el=asin(q.y),t=(el-.088)/.36;if(t>0.&&abs(az)<1.2){float mv=uTime*.03*uLive,sx=-.026+t*.17+t*t*.14+.035*t*sin(t*9.-uTime*.22*uLive)+.02*t*wn(vec2(t*7.-mv*9.,2.)),wd=.007+t*.075;float k=exp(-pow((az-sx)/wd,2.))*smoothstep(-.01,.07,t)*smoothstep(1.2,.25,t)*(.72+.6*wn(vec2(az*24.,t*11.-mv*22.)));C=mix(C,vec3(.55,.56,.62),clamp(k*uSmoke,0.,.85));}}
+   if(uSmoke>0.){float az=atan(q.x,-q.z),el=asin(q.y),t=(el-.088)/.36;if(t>0.&&abs(az)<1.2){float mv=uTime*.03*uLive,sx=-.026+t*.17+t*t*.14+.035*t*sin(t*9.-uTime*.22*uLive)+.02*t*wn(vec2(t*7.-mv*9.,2.)),wd=.007+t*.075;float k=exp(-(az-sx)*(az-sx)/(wd*wd))*smoothstep(-.01,.07,t)*smoothstep(1.2,.25,t)*(.72+.6*wn(vec2(az*24.,t*11.-mv*22.)));C=mix(C,vec3(.55,.56,.62),clamp(k*uSmoke,0.,.85));}}
    float r=fract(seed*77.7+cyc*.37);vec3 ac=r<.22?vec3(.42,.57,.87):r<.4?vec3(.97,.87,.69):r<.52?vec3(.82,.66,.76):r<.64?vec3(.64,.8,.74):r<.78?vec3(1.):C;C=mix(C,ac,.2);C+=.03*sin(uTime*(.5+hq)*uLive+seed*50.);
    D=normalize(D+kk*(rr.x-.5)*1.6);g*=smoothstep(0.,.12,ph)*smoothstep(1.,.88,ph);
   #else
@@ -187,7 +193,7 @@ export class World{
   // rings of cells; every ring has its own set of random places
   this.rings=[];for(let k=0;k<(f.rings||7);k++){const R=R0*2**k,S=R*.75;this.rings.push({R,S,pool:[],attr:null,n:0})}this.makeRings()}
  dens(d,first){const f=this.f,px=this.U.uPx.value,W=Math.max(f.wmin,px*d);return Math.min(1,1.6/d)/(W*W)}
- makeRings(){const f=this.f,rnd=RNG(3);for(const[k,r]of this.rings.entries()){const d0=k?this.dens(r.R):1/(f.wmin*f.wmin),n=Math.ceil(Math.min(f.cap||30000,r.S*r.S*d0*f.cover*(k>3?2:1)));if(n===r.n)continue;r.n=n;const a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set([rnd(),rnd(),(i+.5)/n,rnd()],i*4);r.attr=new THREE.InstancedBufferAttribute(a,4);for(const m of r.pool){this.scene.remove(m);m.geometry.dispose()}r.pool=[]}this.ringPx=this.U.uPx.value}
+ makeRings(){const f=this.f,rnd=RNG(3);for(const[k,r]of this.rings.entries()){const d0=k?this.dens(r.R):1/(f.wmin*f.wmin),n=Math.ceil(Math.min(f.cap||30000,r.S*r.S*d0*f.cover*(k>3?2:1)));if(n===r.n)continue;r.n=n;const a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set([rnd(),rnd(),(i+.5)/n,rnd()],i*4);r.attr=new THREE.InstancedBufferAttribute(a,4);for(const m of r.pool){this.scene.remove(m);const g=m.geometry;g.deleteAttribute('position');g.setIndex(null);g.dispose()}/* the quad is shared: disposing it would break whatever was drawn last */r.pool=[]}this.ringPx=this.U.uPx.value}
  cell(r,i){while(r.pool.length<=i){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.quad.p);g.setIndex(this.quad.i);g.setAttribute('iA',r.attr);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(.5,0,.5),.9);const m=new THREE.Mesh(g,this.fieldMat);m.matrixAutoUpdate=false;this.scene.add(m);r.pool.push(m)}return r.pool[i]}
  /* a sky as two maps: colour and direction, seen from the middle. fn(d, az, el) gives {c, a, b} (colour, to the right, up).
     map: the piece taken from the real painting (tools/extract_sky.py), laid over it */

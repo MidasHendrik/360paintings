@@ -7,6 +7,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Van Gogh, *A Wheatfield, with Cypresses* (1889) | brush strokes that flow along the painted directions |
 | Van Gogh, *Irises* (1890) | petals with a dark contour, a bouquet as big as a tree, the lost pink of the wall behind you |
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
+| Seurat, *A Sunday on La Grande Jatte* (1884) | 45 figures, animals and boats cut out, given volume and covered with dots in their own paint |
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
 | Rousseau, *The Dream* (1910) | no visible marks: thousands of smooth leaves with a light edge; behind you the Paris hothouse where he painted it |
 | Caillebotte, *Paris Street; Rainy Day* (1877) | the painting taken apart: his own paint on the houses and the wet cobbles, his figures cut out and walking |
@@ -29,4 +30,4 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain). Typeface: Young Serif, SIL Open Font License.
+The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain). Typeface: Young Serif, SIL Open Font License.

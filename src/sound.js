@@ -14,6 +14,7 @@ export function Sound(){let c=null,out,nodes=[],muted=false,kind='',st=0,n;
  return{start(k){try{c=c||new(window.AudioContext||window.webkitAudioContext)();c.resume()}catch(e){return}nodes.forEach(x=>{try{x.stop()}catch(e){}});nodes=[];if(out)out.disconnect();out=c.createGain();out.gain.value=0;out.connect(c.destination);n=n||noiseBuf();kind=k;
    if(k==='vangogh'){layer('bandpass',420,.6,.5,.11,.7);layer('bandpass',950,.8,.34,.17,.8);layer('highpass',2600,.4,.35,.23,.8);cricket(4300,17,.006);cricket(4650,21,.004)}
    else if(k==='irises'){layer('bandpass',300,.5,.34,.09,.6);layer('highpass',3200,.5,.1,.21,.9);layer('bandpass',1400,.9,.1,.15,.9)}
+   else if(k==='jatte'){layer('bandpass',480,.6,.24,.08,.8);layer('highpass',3000,.5,.09,.17,.9);layer('bandpass',900,.8,.12,.14,.9);cricket(4400,15,.004);cricket(3600,9,.003)}
    else if(k==='hokusai'){layer('lowpass',260,.5,1.15,.07,.75);layer('bandpass',620,.45,.62,.11,.8);layer('highpass',2400,.4,.22,.083,.85);layer('lowpass',90,.7,.9,.05,.6)}
    else if(k==='caillebotte'){layer('highpass',2600,.4,.62,.07,.25);layer('bandpass',1100,.6,.3,.11,.4);layer('lowpass',180,.5,.34,.05,.5);drops();hoof()}
    else if(k==='rousseau'){layer('bandpass',500,.6,.22,.08,.8);layer('highpass',3600,.6,.07,.17,.9);cricket(4100,15,.004);cricket(3300,9,.0035);cricket(4800,23,.0025);flute()}

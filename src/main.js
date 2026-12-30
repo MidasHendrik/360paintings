@@ -1,0 +1,52 @@
+import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
+const $=s=>document.querySelector(s),cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=true;R.info.autoReset=true;
+const cam=new THREE.PerspectiveCamera(50,1,.08,1400),Q=new URLSearchParams(location.search);
+const NONE={mx:0,my:0,lx:0,ly:0},FAST=Q.has('fast');let jx=0,jy=0;
+const WORLDS={vangogh,seurat},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1},{dpr:1,m:1},{dpr:1,m:1.3},{dpr:.8,m:1.6},{dpr:.65,m:2}];
+let live=0,W=null,q=Q.has('quality')?+Q.get('quality'):0,auto=!Q.has('quality'),yaw=0,pitch=0,px=0,pz=0,vx=0,vz=0,eye=1.6,gy=0,bob=0,key={},last=0,busy=false,paused=true,sat=true,glide=null;const snd=Sound();
+const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio||1,STEPS[q].dpr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;
+ if(W){const v=W.fov*Math.PI/180;cam.fov=cam.aspect<1.25?2*Math.atan(Math.tan(v/2)*1.25/Math.max(cam.aspect,.6))*180/Math.PI:W.fov}cam.updateProjectionMatrix()};addEventListener('resize',size);
+const frame=()=>new Promise(r=>setTimeout(r,0));
+// ---- the gallery
+let sel=0,mode='menu',prog=0,remote=null;const SOLO=typeof IMAGES!=='undefined',src=p=>SOLO?IMAGES[p.id]:'/paintings/'+p.id+'.jpg',wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('#names').innerHTML=LIST.map((p,i)=>`<li><button data-i="${i}"><b>${p.artist}</b><span>${p.title}, ${p.year}</span></button></li>`).join('');$('#art').innerHTML=LIST.map(p=>`<img src="${src(p)}" alt="${p.artist}, ${p.title}">`).join('');
+const hang=()=>{const h=$('#hang').getBoundingClientRect(),q=LIST[sel].ratio,w=Math.min(h.width,h.height*q);$('#art').style.width=w+'px';$('#art').style.height=w/q+'px'};
+function show(n){sel=Math.max(0,Math.min(LIST.length-1,n));const p=LIST[sel],s=document.body.style;for(const k of['wall','ink','accent','on'])s.setProperty('--'+k,p[k]);document.querySelectorAll('#names button').forEach((b,i)=>b.setAttribute('aria-current',i===sel));document.querySelectorAll('#art img').forEach((b,i)=>b.classList.toggle('on',i===sel));hang()}
+addEventListener('resize',()=>{if(mode==='menu')hang()});
+const cls=(...a)=>{const b=document.body.classList;b.remove('enter','fade','in','hint');b.add(...a.filter(Boolean))};
+// step inside: the painting grows to the full height, the world is built behind it, and appears from the same spot
+async function open(n){if(busy)return;const i=typeof n==='number'?n:Math.max(0,LIST.findIndex(p=>p.id===n));busy=true;mode='load';prog=0;show(i);const p=LIST[i];$('#bar').style.transform='scaleX(0)';
+ const a=$('#art'),b=a.getBoundingClientRect(),k=innerHeight/b.height;cls('enter');a.style.transform=`translate(${(innerWidth-b.width*k)/2-b.left}px,${-b.top}px) scale(${k})`;snd.start(p.id);await wait(FAST?30:1200);
+ if(W){W.world.dispose();W=null}try{W=await WORLDS[p.id](R,async f=>{prog=f;$('#bar').style.transform=`scaleX(${f})`;await frame()})}catch(e){console.error(e);note('This browser could not build the world: '+e.message);busy=false;menu();return}
+ W.world.U.uLive.value=[1,1.7,.5][live];home();size();draw(.016);paused=false;slow=warm=0;last=performance.now();busy=false;mode='play';cls('enter','fade');if(!FAST)await wait(2200);if(mode!=='play')return;cls('in');hint(!(remote&&remote.n))}
+function home(){const s=W.start;px=s.x;pz=s.z;yaw=s.yaw;pitch=s.pitch;vx=vz=0;gy=W.ground(px,pz);eye=s.eye;sat=true}
+let hintT=0;const hint=on=>{document.body.classList.toggle('hint',on);clearTimeout(hintT);if(on)hintT=setTimeout(()=>hint(false),9000)};
+function menu(){if(busy)return;paused=true;mode='menu';key={};document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();$('#art').style.transform='';cls();hang();snd.quiet(true)}
+// mouse: captured where the browser allows it, otherwise drag
+let locked=false,canLock=!!cv.requestPointerLock,drag=null,wasLocked=false;
+const turn=(dx,dy)=>{const k=.0021;yaw-=dx*k;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*k))};
+cv.addEventListener('mousedown',e=>{if(paused)return;drag=[e.clientX,e.clientY];if(canLock&&!locked){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{canLock=false})}catch(_){canLock=false}}});
+document.addEventListener('pointerlockerror',()=>canLock=false);document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked)wasLocked=true;else if(wasLocked&&!paused){wasLocked=false;menu()}});
+addEventListener('mouseup',()=>drag=null);addEventListener('mousemove',e=>{if(paused)return;if(locked)turn(Math.max(-150,Math.min(150,e.movementX)),Math.max(-150,Math.min(150,e.movementY)));else if(drag){turn(-(e.clientX-drag[0])*1.4,-(e.clientY-drag[1])*1.4);drag=[e.clientX,e.clientY]}});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;if(mode==='menu'){if(/ArrowDown|ArrowRight|KeyS/.test(e.code))show(sel+1);if(/ArrowUp|ArrowLeft|KeyW/.test(e.code))show(sel-1);if(e.code==='Enter'&&e.target===document.body)open(sel);return}if(e.code==='Escape'&&!e.repeat){menu();return}if(paused)return;key[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyP'){home()}if(e.code==='KeyM')snd.mute();if(e.code==='KeyQ'){auto=false;q=(q+1)%STEPS.length;size();note('Quality '+(STEPS.length-q)+' of '+STEPS.length)}if(e.code==='KeyL'){live=(live+1)%3;W.world.U.uLive.value=[1,1.7,.5][live];note('Movement: '+['normal','strong','calm'][live])}if(e.code==='KeyH')hint(!document.body.classList.contains('hint'))});
+addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{key={}});
+let noteT=0;const note=t=>{$('#note').textContent=t;$('#note').className='on';clearTimeout(noteT);noteT=setTimeout(()=>$('#note').className='',1600)};
+function walk(dt){const j=remote?remote.input():NONE,hold=Math.hypot(j.mx,j.my);if(j.lx||j.ly){const e=1-Math.exp(-dt*14);jx+=(j.lx-jx)*e;jy+=(j.ly-jy)*e}else{const e=1-Math.exp(-dt*18);jx-=jx*e;jy-=jy*e}yaw-=jx*1.9*dt;pitch=Math.max(-1.35,Math.min(1.35,pitch-jy*1.15*dt));
+ const f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-j.my*1.5,s=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+j.mx*1.5,l=hold?1:Math.hypot(f,s)||1,sp=W.speed*(key.ShiftLeft||key.ShiftRight?2.3:1),sn=Math.sin(yaw),cs=Math.cos(yaw),wet=Math.max(0,-W.ground(px,pz)),k=sp*(1-.55*Math.min(1,wet/.6));
+ const tx=(-sn*f+cs*s)/l*k,tz=(-cs*f-sn*s)/l*k,e=1-Math.exp(-dt*7);vx+=(tx-vx)*e;vz+=(tz-vz)*e;let nx=px+vx*dt,nz=pz+vz*dt;if(f||s)sat=false;
+ for(const[bx,bz,r]of W.blocks){const dx=nx-bx,dz=nz-bz,d=Math.hypot(dx,dz),m=r+.32;if(d<m){nx=bx+dx/(d||1)*m;nz=bz+dz/(d||1)*m}}const rr=Math.hypot(nx,nz);if(rr>W.radius){nx*=W.radius/rr;nz*=W.radius/rr}
+ if(!W.free(nx,nz)){if(W.free(nx,pz))nz=pz;else if(W.free(px,nz))nx=px;else{nx=px;nz=pz}}px=nx;pz=nz;const v=Math.hypot(vx,vz);bob+=v*dt*2.3;const g=W.ground(px,pz);gy+=(g-gy)*(1-Math.exp(-dt*9));if(!sat)eye+=(W.eye-eye)*(1-Math.exp(-dt*1.6));
+ cam.position.set(px,gy+eye+Math.sin(bob*2)*.018*Math.min(1,v/2),pz);snd.move(v,wet>0,px,pz)}
+const markPx=()=>2*Math.tan(cam.fov*Math.PI/360)/1080*W.mark*STEPS[q].m;
+function draw(dt){walk(dt);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();W.world.U.uPlayer.value.copy(cam.position);W.world.update(cam,dt,markPx());W.world.render(cam)}
+let slow=0,warm=0,acc=0,cnt=0;
+function loop(t){requestAnimationFrame(loop);if(!W||busy)return;const raw=(t-last)/1000;last=t;if(paused)return;draw(Math.min(raw,.05));
+ if(auto&&raw<.5){warm+=raw;if(warm>1){acc+=raw;cnt++;if(acc>1.2){const a=acc/cnt;acc=cnt=0;if(a>.0235){if(++slow>=2&&q<STEPS.length-1){q++;slow=0;warm=.3;size()}}else slow=0}}}}
+$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});$('#enter').addEventListener('click',()=>open(sel));$('#art').addEventListener('click',()=>{if(mode==='menu')open(sel)});
+let wheel=0;addEventListener('wheel',e=>{if(mode!=='menu'||performance.now()-wheel<450||Math.abs(e.deltaY)<8)return;wheel=performance.now();show(sel+Math.sign(e.deltaY))},{passive:true});
+$('#keys').hidden=!SOLO;$('#keys').textContent='Walk with W A S D, look with the mouse, Esc brings you back here.';$('#hint').textContent='Click to look around with the mouse, W A S D to walk. P painter\'s spot, L more or less movement, M sound, Q quality, Esc paintings';
+const wake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+if(!SOLO&&!Q.has('solo'))remote=Remote({state:()=>({s:mode,l:sel,f:Math.round(prog*20)/20}),changed:n=>document.body.classList.toggle('phone',n>0),command:d=>{if(d.c==='sel'&&mode==='menu')show(d.n|0);else if(d.c==='enter'&&mode==='menu'){wake();open(Math.max(0,Math.min(LIST.length-1,d.n|0)))}else if(d.c==='menu'&&mode==='play')menu();else if(d.c==='home'&&mode==='play')home()}});
+show(0);size();requestAnimationFrame(loop);menu();if(document.fonts)document.fonts.ready.then(hang);
+window.__pw={open,get mode(){return mode},get sel(){return sel},get remote(){return remote},at(x,z,y,p,e){px=x;pz=z;yaw=y;pitch=p;gy=W.ground(x,z);if(e)eye=e;sat=true;vx=vz=0},still(){paused=true},draw,get info(){let n=0;R.info.autoReset=false;R.info.reset();draw(.016);const i={calls:R.info.render.calls,tris:R.info.render.triangles,q};R.info.autoReset=true;return i},get W(){return W},get pos(){return[px,pz,eye,yaw,pitch]},R};
+if(Q.get('world'))setTimeout(()=>open(Q.get('world')),50);

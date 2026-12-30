@@ -42,7 +42,7 @@ const PHOTO=/*glsl*/`
 // uPh: how much the strokes take over at first, how much stays afterwards, how much the underpainting takes over, detail
 uniform sampler2D uPhoto,uDepth;uniform vec4 uPh;uniform float uDraw,uKeep,uTr;uniform vec3 uGain,uAdd;uniform vec3 uWall;uniform vec2 uTol;
 // a slide is only right near its own viewpoint: 1 when something is seen from almost the same side as from the spot, 0 from about 25 degrees away
-float same(vec3 p){return dot(normalize(p-cameraPosition),normalize(p-uSpP));}
+float same(vec3 p){vec3 a=p-cameraPosition,b=p-uSpP;float l=length(a),m=length(b);return dot(a,b)/(l*m)-.2*(1.-smoothstep(.3,.62,l/m));} // and not from close by: the picture has no more detail to give
 float outside(vec3 s){if(s.z<.05)return 1.4;return min(1.4,length(max(abs(s.xy-.5)-.5,0.)));}
 `;
 const VERT=/*glsl*/`

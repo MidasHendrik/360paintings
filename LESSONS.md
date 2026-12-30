@@ -24,6 +24,15 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Rousseau: light painted per leaf, calculated, or flat | Difference 13.6, 14.4, 13.2. Flat scores best but looks like cut paper | Painted |
 | Rousseau: picture fixed to swaying leaves | 4 to 18 px/s, but torn and doubled outlines | No |
 | Rousseau: one wind field through the picture, still zones for people | 2 to 4 px/s, nothing tears | Yes |
+| Caillebotte, Hokusai, Kandinsky: own engines for smooth and flat pictures, layers on the line of sight | First view 0.5 to 0.6 / 0.7 to 0.9 / 1.3 to 1.9 | Yes |
+| La Grande Jatte: figures as cut-outs with own dots | Hollow from the side until the sides were closed and dotted | Yes, with sides |
+| La Grande Jatte: palette guessed | Too saturated | No: measured by grouping the pixels |
+| La Grande Jatte: largest scan | Too dark | No: evenly lit museum scan |
+| Hokusai: sea as a plain surface | Stuck out over the printed lines | No: surface through control points, checked for overlap |
+| Kandinsky: circles as real balls | Stretched at the edge of the view | No: balls flattened sideways |
+| Impossible building: one width for all beams | Ends do not meet | No: width grows with the distance |
+| Impossible building: spacing of lines in metres | Grey far away, thick bars close by | No: spacing chosen per pixel |
+| Impossible building: triangle with an extra return beam | Overlaps itself, unreadable | No: three beams |
 
 ## Bugs that cost time
 
@@ -37,3 +46,5 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Haze was added to strokes that already had the painter's haze.
 - With four paintings a fast swipe skipped one: remember where the finger started.
 - The number of corners costs time, not the number of pixels. Fewer corners per stroke, blocks for large groups, real heights for ground pieces: Le Bec du Hoc from 52 to under 30 ms at 2048 x 1536.
+- Ten names in the menu pushed "Step inside" off the screen on phones held sideways and cut the QR code at 1920 x 1000. Check the menu at 667 x 375, 844 x 390, 390 x 844, 1280 x 640 and 1920 x 1000 after every new painting.
+- A push in the same command as the test went out although the test had stopped. Test first, read the result, then push.

@@ -8,6 +8,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Van Gogh, *Irises* (1890) | petals with a dark contour, a bouquet as big as a tree, the lost pink of the wall behind you |
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
+| Rousseau, *The Dream* (1910) | no visible marks: thousands of smooth leaves with a light edge; behind you the Paris hothouse where he painted it |
 
 ```
 npm install
@@ -20,9 +21,10 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 - `src/worlds/` one file per painting, with its sky map made from the painting by `tools/extract_sky.py`
 - `src/engine.js` the paint engine: marks, ground, sky, wind, movement
 - `src/remote.js`, `src/phone.*`, `src/link.js`, `lib/relay.js`, `api/ws.js` the phone and its connection. Nothing is stored
+- `tools/align.py`, `tools/trace.py`, `tools/intro.py` make the first view equal to the original; `tools/cost.py` shows what costs drawing time
 - `tools/measure.py` compares a world with its painting and measures movement
 - `LESSONS.md` what was learned
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened). Typeface: Young Serif, SIL Open Font License.
+The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain). Typeface: Young Serif, SIL Open Font License.

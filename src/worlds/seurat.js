@@ -129,7 +129,7 @@ export default async function(R,step){
  await step(.74);
  // ---- ground and water in one field of dots
  w.field(ground,[{pal:GR,shade:GRS,len:2.2,wid:.85,up:0,tilt:1.1,bend:.6,spread:.7,dens:1.15,dark:.92},{pal:SANDP,shade:SANDS,len:1.7,wid:1,spread:1,dens:1.1,dark:.96},{pal:WAT,len:3.3,wid:.82,spread:.03,reflect:.62,dens:1.1,dark:.97,drop:.0},{pal:MEAD,shade:GRS,len:1.7,wid:1,spread:1,dens:1.1}],
-  {near:48,far:460,cx:0,cz:-6,wmin:.0105,cover:1.15,fine:24,step:.35,rings:7,R0:2.4,cap:30000,water:true,raw:height,lift:.1});
+  {near:48,far:460,cx:0,cz:-6,wmin:.0115,cover:1.05,fine:24,step:.35,rings:7,R0:2.4,cap:30000,water:true,raw:height,lift:.1});
  await step(.88);
  // ---- sky: pale blue, warm haze above the factories, drifting smoke
  {const Rs=560,dirOf=(az,el)=>[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)],top=hex('#8fa9d8'),midc=hex('#b3c3dc'),hor=hex('#e2dfd4'),smo=hex('#94949f'),wm=hex('#ecdcc2');
@@ -141,4 +141,4 @@ export default async function(R,step){
  w.U.uRings.value[0].set(1.34,-3.15,.8,0);w.U.uRings.value[1].set(1.28,-6,.8,0);w.U.uRings.value[2].set(.72,-3,.55,0);
  await step(1);
  const blocks=[[.2,-3,.24],[1.34,-3.15,.17],[1.28,-6,.18],[-.85,-2.2,.22],[-.4,-2.08,.22],[.12,-1.98,.18],[-.6,-1.68,.12],[-1.85,-4.45,.45],[-4,-12.2,.4],[-3.1,-11.2,.5],[-13.6,-34,1.6],[-7,13,.25],[-15,8,.28],[-3.5,24,.28],[-19,20,.3],[-12,33,.3],[-26,-6,.28]];
- return{world:w,ground:(x,z)=>height(x,z),start:{x:0,z:0,yaw:0,pitch:-.093,eye:1.2-height(0,0)},eye:1.55,fov:40,mark:5,radius:42,blocks,speed:1.6,name:'seurat',free:(x,z)=>height(x,z)>-.8&&z>-28}}
+ return{world:w,ground:(x,z)=>height(x,z),start:{x:0,z:0,yaw:0,pitch:-.093,eye:1.2-height(0,0)},eye:1.55,fov:40,mark:5.7,radius:42,blocks,speed:1.6,name:'seurat',free:(x,z)=>height(x,z)>-.8&&z>-28}}

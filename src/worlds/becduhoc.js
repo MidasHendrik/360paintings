@@ -90,4 +90,4 @@ export default async function(R,step){
    const o=w.marks(L,{sky:{uSkyCol:maps.col,uSkyDir:maps.dir,uSky:new THREE.Vector4(.004,16,Rs,.004),uSmoke:0},pad:700,maxS:3,spread:3,vibe:0});o.material.uniforms.uHaze={value:0}}}
  await step(1);
  const g=(x,z)=>top(x,z);
- return{world:w,ground:g,start:{x:0,z:0,yaw:0,pitch:-.2286,eye:E-g(0,0)},eye:1.65,fov:40,mark:O.mark||5,far:12000,radius:74,blocks:[[1.25,-9,.2],[1.62,-9.35,.2],[-3,50,5],[8,51,3]],speed:2,name:'becduhoc',free:(x,z)=>sd(x,z)<-.45}}
+ return{world:w,ground:g,start:{x:0,z:0,yaw:0,pitch:-.2286,eye:E-g(0,0)},eye:1.65,fov:40,mark:O.mark||5.8,far:12000,radius:74,blocks:[[1.25,-9,.2],[1.62,-9.35,.2],[-3,50,5],[8,51,3]],speed:2,name:'becduhoc',free:(x,z)=>sd(x,z)<-.45}}

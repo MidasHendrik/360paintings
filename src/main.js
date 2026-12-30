@@ -1,13 +1,13 @@
-import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import irises from'./worlds/irises.js';import becduhoc from'./worlds/becduhoc.js';import ALIGN from'./worlds/align.js';import rousseau from'./worlds/rousseau.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
+import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import irises from'./worlds/irises.js';import becduhoc from'./worlds/becduhoc.js';import ALIGN from'./worlds/align.js';import rousseau from'./worlds/rousseau.js';import caillebotte from'./worlds/caillebotte.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
 const $=s=>document.querySelector(s),cv=$('#c');let R=null;try{/* no transparency: otherwise the page shines through the edges of the paint */const gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});R=new THREE.WebGLRenderer({canvas:cv,context:gl,antialias:true});R.outputColorSpace=THREE.LinearSRGBColorSpace}catch(e){console.warn('no WebGL',e)}
 const cam=new THREE.PerspectiveCamera(50,1,.08,1400),Q=new URLSearchParams(location.search);
 const NONE={mx:0,my:0,lx:0,ly:0},FAST=Q.has('fast');let jx=0,jy=0;
-const WORLDS={vangogh,seurat,irises,becduhoc,rousseau},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1.15},{dpr:1.25,m:1.35},{dpr:1,m:1.5},{dpr:.8,m:1.8},{dpr:.65,m:2.2}]/* mostly the number of strokes costs time, so strokes get larger together with fewer pixels */;
+const WORLDS={vangogh,seurat,irises,becduhoc,rousseau,caillebotte},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1.15},{dpr:1.25,m:1.35},{dpr:1,m:1.5},{dpr:.8,m:1.8},{dpr:.65,m:2.2}]/* mostly the number of strokes costs time, so strokes get larger together with fewer pixels */;
 let live=0,W=null,q=Q.has('quality')?+Q.get('quality'):0,auto=!Q.has('quality'),yaw=0,pitch=0,px=0,pz=0,vx=0,vz=0,eye=1.6,gy=0,bob=0,key={},last=0,busy=false,paused=true,sat=true,glide=null;const snd=Sound();
 // on narrow screens the view gets wider, so that the painting still fits
 const fovFor=f=>{const a=innerWidth/innerHeight;return a<1.25?2*Math.atan(Math.tan(f*Math.PI/360)*1.25/Math.max(a,.6))*180/Math.PI:f};
 const size=()=>{if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,STEPS[q].dpr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;
- if(W){cam.far=W.far||1400;cam.fov=fovFor(W.fov)}cam.updateProjectionMatrix()};addEventListener('resize',size);
+ if(W){cam.far=W.far||1400;cam.fov=fovFor(W.fov)}cam.updateProjectionMatrix();if(W&&W.shift){/* a painter's horizon that is not in the middle: move the picture, do not tilt the head, so that walls stay upright */cam.projectionMatrix.elements[9]=-W.shift*Math.tan(W.fov*Math.PI/360)/Math.tan(cam.fov*Math.PI/360);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}};addEventListener('resize',size);
 const strokes=async id=>SOLO?Uint8Array.from(atob(STROKES[id]),c=>c.charCodeAt(0)).buffer:(await fetch('/strokes/'+id+'.bin')).arrayBuffer();
 const frame=()=>new Promise(r=>setTimeout(r,0));
 // ---- the gallery
@@ -30,7 +30,7 @@ async function open(n){if(busy)return;if(!R){note('This browser cannot show 3D. 
  if(W){W.world.dispose();W=null}try{W=await WORLDS[p.id](R,async f=>{prog=f;$('#bar').style.transform=`scaleX(${f})`;$('#pct').textContent=Math.round(f*100)+'%';await frame()})}catch(e){console.error(e);note('This browser could not build the world: '+e.message);busy=false;menu();return}
  W.world.U.uLive.value=[1,1.7,.5][live];home();W.world.spot([W.start.x,W.ground(W.start.x,W.start.z)+W.start.eye,W.start.z],W.start.yaw,W.start.pitch,W.fov,p.ratio,Q.has('raw')?null:ALIGN[p.id]);W.world.photo(works[i],Q.has('raw')?0:W.keep??.85);if(W.trace&&!Q.has('raw'))W.world.trace(await strokes(p.id),W.trace);size();const c=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);W.world.U.uWall.value.set(c[0]/255,c[1]/255,c[2]/255);begin=FAST?99:0;W.world.enter(begin);draw(0);draw(0);if(!FAST)await wait(250);paused=false;slow=warm=0;last=performance.now();busy=false;mode='play';cls('enter','fade');if(!FAST)await wait(450);if(mode!=='play')return;cls('in');if(!FAST)await wait(5200);if(mode==='play')hint(!(remote&&remote.n))}
 let begin=99;
-function home(){const s=W.start;px=s.x;pz=s.z;yaw=s.yaw;pitch=s.pitch;vx=vz=0;gy=W.ground(px,pz);eye=s.eye;sat=true}
+function home(){const s=W.start;W.world.reset&&W.world.reset();px=s.x;pz=s.z;yaw=s.yaw;pitch=s.pitch;vx=vz=0;gy=W.ground(px,pz);eye=s.eye;sat=true}
 let hintT=0;const hint=on=>{document.body.classList.toggle('hint',on);clearTimeout(hintT);if(on)hintT=setTimeout(()=>hint(false),9000)};
 function menu(){if(busy)return;paused=true;mode='menu';key={};document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();cls();at=to=sel;hang();snd.quiet(true)}
 // mouse: captured where the browser allows it, otherwise drag

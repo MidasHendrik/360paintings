@@ -18,7 +18,9 @@ try:
         for i in range(8,12): T('touchMove',(200,600-i*22,1));ph.wait_for_timeout(30)
         T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1');assert not tv.locator('#join').is_visible();tv.wait_for_timeout(900);tv.screenshot(path='out/t_menu2.png');ph.screenshot(path='out/t_phone2.png');print('swipe on the phone changes the painting, QR code gone')
         T('touchStart',(200,300,1));T('touchMove',(200,320,1));ph.wait_for_timeout(16);T('touchMove',(200,350,1));T('touchEnd');tv.wait_for_function('__pw.sel===0');print('a short flick works too');T('touchStart',(200,500,1));T('touchMove',(200,470,1));ph.wait_for_timeout(16);T('touchMove',(200,440,1));T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1')
-        for n in(1,0):
+        worlds=tv.evaluate('document.querySelectorAll(".work").length')
+        for n in [1,0]+list(range(2,worlds)):
+            if n>1: tv.evaluate("n=>{const g=()=>{if(__pw.sel<n)dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowDown'}))};for(let i=0;i<n;i++)g()}",n);ph.wait_for_function('__k.sel===%d'%n);ph.wait_for_timeout(900)
             if n==0: tv.evaluate("dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowUp'}))");ph.wait_for_function('__k.sel===0');ph.wait_for_timeout(700)
             t=time.time();ph.tap('#enter');tv.wait_for_timeout(1500);tv.screenshot(path=f'out/t_grow{n}.png')
             if n==1: ph.screenshot(path='out/t_phone3.png')

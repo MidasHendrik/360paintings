@@ -1,4 +1,6 @@
-// The gallery. One entry per painting; the world itself is a file with the same id in src/worlds.
+// The gallery. The order here is the order in the menu. One entry per painting; the world itself is a file with the same id in src/worlds.
 export default[
- {id:'vangogh',artist:'Van Gogh',title:'A Wheatfield, with Cypresses',year:'1889',wall:'#e2b03c',ink:'#17302c',accent:'#17302c',on:'#fff3cf',ratio:1003/786},
- {id:'seurat',artist:'Seurat',title:'Bathers at Asnières',year:'1884',wall:'#a3b8cf',ink:'#2b1a2a',accent:'#b23a2a',on:'#fff6ea',ratio:1187/788}];
+ {id:'vangogh',artist:'Van Gogh',title:'A Wheatfield, with Cypresses',year:'1889',wall:'#e2b03c',ink:'#17302c',accent:'#17302c',on:'#fff3cf',ratio:1003/786,credit:'Photo: The Met, open access'},
+ {id:'irises',artist:'Van Gogh',title:'Irises',year:'1890',wall:'#e3b5b4',ink:'#22294a',accent:'#4a5fa6',on:'#fff6ea',ratio:998/787,credit:'Photo: The Met, open access'},
+ {id:'seurat',artist:'Seurat',title:'Bathers at Asnières',year:'1884',wall:'#a3b8cf',ink:'#2b1a2a',accent:'#b23a2a',on:'#fff6ea',ratio:1187/788,credit:'Photo: Wikimedia Commons, public domain'},
+ {id:'becduhoc',artist:'Seurat',title:'Le Bec du Hoc, Grandcamp',year:'1885',wall:'#a9bdb2',ink:'#2f2033',accent:'#6a3a2c',on:'#fff3da',ratio:1300/975,credit:'Photo: Sailko, CC BY 3.0, cropped'}];

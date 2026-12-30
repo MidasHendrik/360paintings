@@ -1,15 +1,15 @@
-import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
+import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import irises from'./worlds/irises.js';import becduhoc from'./worlds/becduhoc.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
 const $=s=>document.querySelector(s),cv=$('#c');let R=null;try{/* no transparency: otherwise the page shines through the edges of the paint */const gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});R=new THREE.WebGLRenderer({canvas:cv,context:gl,antialias:true});R.outputColorSpace=THREE.LinearSRGBColorSpace}catch(e){console.warn('no WebGL',e)}
 const cam=new THREE.PerspectiveCamera(50,1,.08,1400),Q=new URLSearchParams(location.search);
 const NONE={mx:0,my:0,lx:0,ly:0},FAST=Q.has('fast');let jx=0,jy=0;
-const WORLDS={vangogh,seurat},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1},{dpr:1,m:1},{dpr:1,m:1.3},{dpr:.8,m:1.6},{dpr:.65,m:2}];
+const WORLDS={vangogh,seurat,irises,becduhoc},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1},{dpr:1,m:1},{dpr:1,m:1.3},{dpr:.8,m:1.6},{dpr:.65,m:2}];
 let live=0,W=null,q=Q.has('quality')?+Q.get('quality'):0,auto=!Q.has('quality'),yaw=0,pitch=0,px=0,pz=0,vx=0,vz=0,eye=1.6,gy=0,bob=0,key={},last=0,busy=false,paused=true,sat=true,glide=null;const snd=Sound();
 const size=()=>{if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,STEPS[q].dpr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;
- if(W){const v=W.fov*Math.PI/180;cam.fov=cam.aspect<1.25?2*Math.atan(Math.tan(v/2)*1.25/Math.max(cam.aspect,.6))*180/Math.PI:W.fov}cam.updateProjectionMatrix()};addEventListener('resize',size);
+ if(W){const v=W.fov*Math.PI/180;cam.far=W.far||1400;cam.fov=cam.aspect<1.25?2*Math.atan(Math.tan(v/2)*1.25/Math.max(cam.aspect,.6))*180/Math.PI:W.fov}cam.updateProjectionMatrix()};addEventListener('resize',size);
 const frame=()=>new Promise(r=>setTimeout(r,0));
 // ---- the gallery
 let sel=0,mode='menu',prog=0,remote=null;const SOLO=typeof IMAGES!=='undefined',src=p=>SOLO?IMAGES[p.id]:'/paintings/'+p.id+'.jpg',wait=ms=>new Promise(r=>setTimeout(r,ms));
-$('#names').innerHTML=LIST.map((p,i)=>`<li><button data-i="${i}"><b>${p.artist}</b><span>${p.title}, ${p.year}</span></button></li>`).join('');$('#hang').innerHTML=LIST.map(p=>`<img class="work" src="${src(p)}" alt="${p.artist}, ${p.title}" draggable="false">`).join('');const works=[...document.querySelectorAll('.work')];
+$('#names').innerHTML=LIST.map((p,i)=>`<li><button data-i="${i}"><b>${p.artist}</b><span>${p.title}, ${p.year}</span><small>${p.credit}</small></button></li>`).join('');$('#hang').innerHTML=LIST.map(p=>`<img class="work" src="${src(p)}" alt="${p.artist}, ${p.title}" draggable="false">`).join('');const works=[...document.querySelectorAll('.work')];
 // the paintings hang above each other: one in the middle, a strip of the next and the previous one in sight
 let at=0,to=0,dragAt=-1e9,rail=null;const hang=()=>{const b=$('#hang').getBoundingClientRect(),slim=b.left<innerWidth*.3,H=slim?b.height:innerHeight,mid=slim?b.top+H/2:H/2,gap=H*.045;let y=0;
  const s=LIST.map(p=>{const w=Math.min(b.width*.9,H*.7*p.ratio);return[w,w/p.ratio]});rail={mid,x:b.left+b.width/2,s,y:s.map((q,i)=>i?y+=(s[i-1][1]+q[1])/2+gap:0)};works.forEach((e,i)=>{e.style.width=s[i][0]+'px';e.style.height=s[i][1]+'px'});place()};

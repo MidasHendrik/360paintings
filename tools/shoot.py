@@ -4,6 +4,7 @@ a=sys.argv[1:];world=a.pop(0);fr=None
 if a and a[0]=='--frames': fr=(int(a[1]),float(a[2]));a=a[3:]
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':1280,'height':800})
+    if os.environ.get('OPT'): pg.add_init_script('globalThis.__opt='+os.environ['OPT']) # try variants: OPT='{"len":3}' python3 tools/shoot.py ...
     pg.on('console',lambda m:print('LOG',m.text[:700]) if 'useProgram' not in m.text and m.type in('error','warning') and 'Driver Message' not in m.text else None);pg.on('pageerror',lambda e:print('ERR',e))
     pg.goto('file://'+os.getcwd()+'/out/index.html?quality=2&fast');t=time.time();pg.evaluate("w=>{window.__done=0;__pw.open(w).then(()=>{__pw.still();window.__done=1})}",world)
     pg.wait_for_function('window.__done',timeout=280000);print('built in %.1fs'%(time.time()-t))

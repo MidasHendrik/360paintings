@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Painted Worlds</title>
-<meta name="claude:search" content="A gallery of paintings you can walk into. Choose Van Gogh's Wheatfield, with Cypresses or Seurat's Bathers at Asnières, and the painting opens into a moving 3D world made of brush strokes or dots. First-person exploration with keyboard and mouse, or with a phone as controller on the website.">
+<meta name="claude:search" content="A gallery of paintings you can walk into. Choose Van Gogh's Wheatfield, with Cypresses or Irises, or Seurat's Bathers at Asnières or Le Bec du Hoc, and the painting opens into a moving 3D world made of brush strokes or dots. First-person exploration with keyboard and mouse, or with a phone as controller on the website.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e2b03c">
 <style>
 @font-face{font-family:"Young Serif";src:url({{font}}) format("woff2");font-display:swap}
@@ -9,9 +9,9 @@ html,body{height:100%;overflow:hidden}body{background:var(--wall);color:var(--in
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;visibility:hidden}.in #c,.fade #c{visibility:visible}
 #menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:4vw;padding:5vh 4.5vw;transition:opacity .5s}
 #text{display:flex;flex-direction:column;justify-content:space-between;min-height:0;gap:3vh}
-#names{list-style:none;padding:0;display:grid;gap:1.6vh}#names button{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:block;opacity:.5;font-size:clamp(20px,2vw,38px);line-height:1.1;transition:opacity .4s}#names button:hover{opacity:.85}
+#names{list-style:none;padding:0;display:grid;gap:1.6vh}#names button{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:block;opacity:.5;font-size:clamp(18px,1.7vw,32px);line-height:1.15;transition:opacity .4s}#names button:hover{opacity:.85}
 #names [aria-current=true]{opacity:1;font-size:clamp(44px,6.6vw,128px);line-height:.98;letter-spacing:-.02em;margin:.08em 0}
-#names b{font-weight:400;display:block}#names span{display:none;font-size:clamp(18px,1.7vw,32px);line-height:1.3;letter-spacing:0;margin-top:.5em}#names [aria-current=true] span{display:block}
+#names b{font-weight:400}#names span{font-size:.72em;margin-left:.55em}#names small{display:none}#names [aria-current=true] b{display:block}#names [aria-current=true] span{display:block;font-size:clamp(18px,1.7vw,32px);line-height:1.3;letter-spacing:0;margin:.5em 0 0}#names [aria-current=true] small{display:block;font-size:clamp(12px,.85vw,16px);line-height:1.4;letter-spacing:0;opacity:.75;margin-top:.5em}
 .go{appearance:none;border:0;border-radius:4px;min-height:52px;padding:.5em 1.4em;background:var(--accent);color:var(--on);font:inherit;cursor:pointer;margin-top:2.6vh}.go:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 #join{display:none;gap:1.4vw;align-items:center}.online #join{display:flex}#qr{width:clamp(110px,11.5vw,220px);height:auto;aspect-ratio:1;display:block;background:#fff;border-radius:4px;image-rendering:pixelated;flex:none}#join b{font-weight:400;letter-spacing:.12em}#join small{display:block;font-size:.8em;opacity:.8;margin-top:.5em}.phone #join{display:none}
 #keys{font-size:.8em;opacity:.8}

@@ -5,7 +5,9 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Painting | Made of |
 |---|---|
 | Van Gogh, *A Wheatfield, with Cypresses* (1889) | brush strokes that flow along the painted directions |
+| Van Gogh, *Irises* (1890) | petals with a dark contour, a bouquet as big as a tree, the lost pink of the wall behind you |
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
+| Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
 
 ```
 npm install
@@ -23,4 +25,4 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The two paintings are in the public domain. The Van Gogh photo is from The Met (open access), the Seurat photo from Wikimedia Commons. Typeface: Young Serif, SIL Open Font License.
+The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened). Typeface: Young Serif, SIL Open Font License.

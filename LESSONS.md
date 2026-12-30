@@ -14,8 +14,7 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Sky colours taken straight from the photo | Grey and flat: a photo holds averages | No |
 | Photo colours snapped to a palette of about 18 pure colours | Clear shapes again | Yes |
 | One wind for everything (gusts that travel) | Wheat, trees and flowers react one after the other | Yes |
-| Seurat: dots that move | Looks like insects | No |
-| Seurat: dots that stay and change colour, size and share of light | Alive, still calm | Yes |
+| Seurat: dots that stay in place and change colour, size and share of light | 0 to 0.8 px/s became 0.2 to 6, with colour change everywhere | Yes |
 | Smoke in the map and in the animation | Twice as dark | Only one of the two |
 | Strong relief and streaks per mark | Neighbouring marks 2 to 4 times too different | Reduced |
 

@@ -12,6 +12,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Rousseau, *The Dream* (1910) | no visible marks: thousands of smooth leaves with a light edge; behind you the Paris hothouse where he painted it |
 | Caillebotte, *Paris Street; Rainy Day* (1877) | the painting taken apart: his own paint on the houses and the wet cobbles, his figures cut out and walking |
 | Hokusai, *The Great Wave* (about 1831) | the woodcut in layers, every layer with its own distance; the sea beyond the frame in the same four inks |
+| Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
 
 ```
 npm install
@@ -30,4 +31,4 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain). Typeface: Young Serif, SIL Open Font License.
+The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain), Composition 8 Wikimedia Commons (public domain in the EU since 2015). Typeface: Young Serif, SIL Open Font License.

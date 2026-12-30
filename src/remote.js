@@ -13,10 +13,13 @@ export function Remote(o){const P=[],zero={mx:0,my:0,lx:0,ly:0};let code=null,la
    pc.onicecandidate=e=>{if(e.candidate)link.send({t:'m',id:p.id,d:{ice:e.candidate}})};pc.ondatachannel=e=>{const ch=e.channel;if(ch.label==='s')p.s=ch;ch.onmessage=m=>{try{got(p,JSON.parse(m.data))}catch(_){}};ch.onopen=()=>{p.sent=''}};
    await pc.setRemoteDescription({type:'offer',sdp:d.sdp});const a=await pc.createAnswer();await pc.setLocalDescription(a);link.send({t:'m',id:p.id,d:{sdp:a.sdp}});for(const c of p.ice)await pc.addIceCandidate(c);p.ice=null}
   else if(d.ice&&p.pc){if(p.ice)p.ice.push(d.ice);else await p.pc.addIceCandidate(d.ice)}}catch(e){}};
- let key='';for(let i=0;i<24;i++)key+='abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0];
- const link=relayTo(()=>({t:'host',code,key}),m=>{if(m.t==='code'){if(m.code!==code){code=m.code;qr()}}
+ let key='';for(let i=0;i<24;i++)key+='abcdefghjkmnpqrstuvwxyz23456789'[crypto.getRandomValues(new Uint32Array(1))[0]%31];
+ const link=relayTo(()=>({t:'host',code,key}),m=>{if(m.t==='code'){code=m.code;qr()}
   else if(m.t==='join'){let p=P.find(q=>q.id===m.id);if(!p){if(P.length>=4){link.send({t:'m',id:m.id,d:{full:1}});return}p={id:m.id,q:-1,v:zero,sent:''};P.push(p)}p.at=performance.now();p.sent='';link.send({t:'m',id:m.id,d:{hi:1}});o.changed(P.length)}
   else if(m.t==='m'){const p=P.find(q=>q.id===m.id);if(!p)return;const d=m.d||{};if(d.sdp||d.ice)rtc(p,d);else got(p,d)}});
  // while a world is being built the page is busy: silence then says nothing about the phone
  let tick=performance.now();setInterval(()=>{const now=performance.now(),late=now-tick;tick=now;if(late>1000)for(const p of P)p.at=Math.max(p.at,now-300);for(const p of[...P]){const q=now-p.at;if(q>600)p.v=zero;if(q>20000)quit(p);else{const s=o.state(),j=JSON.stringify(s);if(j!==p.sent||now-(p.last||0)>1000){p.sent=j;p.last=now;out(p,s)}}}},80);
+  // only connected while the QR code is in sight, or a phone is: an open connection costs, and most visitors use no phone
+ let seen=performance.now();for(const e of['pointermove','keydown','wheel','pointerdown'])addEventListener(e,()=>{seen=performance.now()},{passive:true});
+ setInterval(()=>{const want=P.length||!document.hidden&&o.state().s==='menu'&&performance.now()-seen<6e5;if(want)link.resume();else if(!link.stop){link.pause();document.body.classList.remove('online')}},400);
  return{input:()=>last?last.v:zero,get code(){return code},get n(){return P.length}}}

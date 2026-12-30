@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Painted Worlds</title>
-<meta name="description" content="Walk into paintings with your phone as controller."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e2b03c">
+<meta name="description" content="Walk into famous paintings by Van Gogh, Seurat, Rousseau and Caillebotte. With mouse and keys, or with your phone as controller."><link rel="canonical" href="https://360paintings.vercel.app/"><meta property="og:type" content="website"><meta property="og:url" content="https://360paintings.vercel.app/"><meta property="og:title" content="Painted Worlds"><meta property="og:description" content="Walk into famous paintings by Van Gogh, Seurat, Rousseau and Caillebotte. With mouse and keys, or with your phone as controller."><meta property="og:image" content="https://360paintings.vercel.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e2b03c">
 <style>
 @font-face{font-family:"Young Serif";src:url(/fonts/young-serif.woff2) format("woff2");font-display:swap}
 :root{--wall:#e2b03c;--ink:#17302c;--accent:#17302c;--on:#fff3cf}*{box-sizing:border-box;margin:0}
@@ -21,9 +21,11 @@ html,body{height:100%;overflow:hidden}body{background:var(--wall);color:var(--in
 #hint,#note{position:fixed;left:50%;bottom:28px;translate:-50% 0;padding:10px 18px;border-radius:4px;background:#14191bd0;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .6s;max-width:94vw;text-align:center}.in.hint #hint,#note.on{opacity:1}#note{bottom:84px}
 @media(max-width:760px),(max-aspect-ratio:1/1){#menu{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:3vh;padding:3vh 5vw}#hang{order:2;margin-top:6vh}#join{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#c{touch-action:none}#out,#thumb{display:none;position:fixed;z-index:2}.touch.in #out{display:block;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#14191bd0;color:#fff;font:inherit;font-size:16px}
+.touch.in #thumb.on{display:block;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fff9;pointer-events:none}#thumb i{position:absolute;inset:32px;border-radius:50%;background:#fffb}
 </style></head><body><canvas id="c" tabindex="-1" aria-label="The painted world"></canvas>
 <div id="menu"><div id="text"><div><ul id="names"></ul><button class="go" id="enter">Step inside</button></div>
 <div><div id="join"><canvas id="qr" role="img" aria-label="QR code to connect a phone"></canvas><p>Scan to walk with your phone<small>or go to <span id="url"></span> and type <b id="code"></b></small></p></div><p id="keys" hidden></p></div></div>
 <div id="hang"></div></div><div id="load" role="status"><p><span>Opening the painting</span><span id="pct">0%</span></p><div><i id="bar" style="display:block"></i></div></div>
-<div id="note" role="status"></div><div id="hint"></div>
+<button id="out">Paintings</button><div id="thumb"><i></i></div><div id="note" role="status"></div><div id="hint"></div>
 <script type="module" src="/screen.js"></script></body></html>

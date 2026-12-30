@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Painted Worlds</title>
-<meta name="claude:search" content="A gallery of paintings you can walk into. Choose Van Gogh's Wheatfield, with Cypresses or Irises, Seurat's Bathers at Asnières or Le Bec du Hoc, or Rousseau's The Dream, and the painting opens into a moving 3D world made of brush strokes or dots. First-person exploration with keyboard and mouse, or with a phone as controller on the website.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e2b03c">
+<meta name="claude:search" content="A gallery of paintings you can walk into. Choose Van Gogh's Wheatfield, with Cypresses or Irises, Seurat's Bathers at Asnières or Le Bec du Hoc, Rousseau's The Dream, or Caillebotte's Paris Street; Rainy Day, and the painting opens into a moving 3D world made of brush strokes or dots. First-person exploration with keyboard and mouse, or with a phone as controller on the website.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e2b03c">
 <style>
 @font-face{font-family:"Young Serif";src:url({{font}}) format("woff2");font-display:swap}
 :root{--wall:#e2b03c;--ink:#17302c;--accent:#17302c;--on:#fff3cf}*{box-sizing:border-box;margin:0}
@@ -22,9 +22,11 @@ html,body{height:100%;overflow:hidden}body{background:var(--wall);color:var(--in
 #hint,#note{position:fixed;left:50%;bottom:28px;translate:-50% 0;padding:10px 18px;border-radius:4px;background:#14191bd0;color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .6s;max-width:94vw;text-align:center}.in.hint #hint,#note.on{opacity:1}#note{bottom:84px}
 @media(max-width:760px),(max-aspect-ratio:1/1){#menu{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:3vh;padding:3vh 5vw}#hang{order:2;margin-top:6vh}#join{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#c{touch-action:none}#out,#thumb{display:none;position:fixed;z-index:2}.touch.in #out{display:block;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#14191bd0;color:#fff;font:inherit;font-size:16px}
+.touch.in #thumb.on{display:block;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fff9;pointer-events:none}#thumb i{position:absolute;inset:32px;border-radius:50%;background:#fffb}
 </style></head><body><canvas id="c" tabindex="-1" aria-label="The painted world"></canvas>
 <div id="menu"><div id="text"><div><ul id="names"></ul><button class="go" id="enter">Step inside</button></div>
 <div><div id="join"><canvas id="qr" role="img" aria-label="QR code to connect a phone"></canvas><p>Scan to walk with your phone<small>or go to <span id="url"></span> and type <b id="code"></b></small></p></div><p id="keys" hidden></p></div></div>
 <div id="hang"></div></div><div id="load" role="status"><p><span>Opening the painting</span><span id="pct">0%</span></p><div><i id="bar" style="display:block"></i></div></div>
-<div id="note" role="status"></div><div id="hint"></div>
+<button id="out">Paintings</button><div id="thumb"><i></i></div><div id="note" role="status"></div><div id="hint"></div>
 <script type="module">/*CODE*/</script></body></html>

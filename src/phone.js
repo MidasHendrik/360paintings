@@ -2,11 +2,11 @@ import{relayTo,ICE}from'./link.js';import LIST from'./paintings.js';
 /* The phone: scroll through the paintings, step inside, walk with the left thumb and look with the right. */
 const $=i=>document.getElementById(i),pages=['pJoin','pList','pLoad','play','pWait'];let cur='pJoin',code='',link=null,pc=null,sc=null,ic=null,tv=null,tvAt=0,misses=0,q=0,ice=null,sel=0,touchAt=0;
 const mem={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
-let id=mem.get('id');if(!id){id='';for(let i=0;i<12;i++)id+='abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0];mem.set('id',id)}
+let id=mem.get('id');if(!id){id='';for(let i=0;i<12;i++)id+='abcdefghjkmnpqrstuvwxyz23456789'[crypto.getRandomValues(new Uint32Array(1))[0]%31];mem.set('id',id)}
 const view=p=>{if(cur===p)return;for(const x of pages)$(x).hidden=x!==p;cur=p;document.body.dataset.page=p;if(p==='pList'){lay();at=sel;turn()}if(p==='play'){lay();wake()}else stop()};
 const cmd=o=>{const s=JSON.stringify(o);if(sc&&sc.readyState==='open'){try{sc.send(s);return}catch(e){}}link&&link.send({t:'m',d:o})},buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function connect(c){code=c.toUpperCase();tv=null;if(link){link.stop=true;link.ws&&link.ws.close()}view('pWait');const L=link=relayTo(()=>({t:'join',code,id}),m=>{if(L!==link)return;
- if(m.t==='ok'){misses=0;offer()}else if(m.t==='none'){if(++misses>3&&!tv){link.stop=true;link.ws.close();$('jt').textContent='That code does not exist, or the screen is off. Look at the screen again.';view('pJoin');return}setTimeout(()=>{if(L===link)L.send({t:'join',code,id})},1200)}
+ if(m.t==='ok'){misses=0;offer()}else if(m.t==='none'){if(++misses>4&&!tv){link.stop=true;link.ws.close();$('jt').textContent='That code does not exist, or the screen is off. Look at the screen again.';view('pJoin');return}setTimeout(()=>{if(L===link)L.ws.close()},700)}
  else if(m.t==='m'){const d=m.d||{};if(d.sdp||d.ice)answer(d);else if(d.full){link.stop=true;link.ws.close();$('jt').textContent='Four phones are connected already.';view('pJoin')}else got(d)}})}
 async function offer(){if(pc&&(pc.connectionState||pc.iceConnectionState)==='connected')return;try{if(pc)pc.close();sc=ic=null;if(!self.RTCPeerConnection)return;const p=pc=new RTCPeerConnection(ICE);ice=[];
  const s=p.createDataChannel('s'),i=p.createDataChannel('i',{ordered:false,maxRetransmits:0});s.onmessage=e=>{try{got(JSON.parse(e.data))}catch(_){}};s.onopen=()=>{if(pc===p)sc=s};i.onopen=()=>{if(pc===p)ic=i};s.onclose=()=>{if(sc===s)sc=null};i.onclose=()=>{if(ic===i)ic=null};
@@ -41,7 +41,7 @@ function stop(){for(const s of Object.values(st))if(s.id!=null)free(s)}
 let lastT=0,due=0;function push(){if(!link)return;const now=performance.now(),gap=ic&&ic.readyState==='open'?14:33;if(now-lastT<gap){if(!due)due=setTimeout(()=>{due=0;push()},gap);return}lastT=now;const d={i:[++q,st.L.x,st.L.y,st.R.x,st.R.y]};if(ic&&ic.readyState==='open'){try{if(ic.bufferedAmount<2000)ic.send(JSON.stringify(d));return}catch(e){}}link.send({t:'m',d})}
 setInterval(()=>{if(cur==='play'&&performance.now()-lastT>90)push()},50);
 setInterval(()=>{if(!link||link.stop)return;cmd({p:Math.round(performance.now())});if(tv&&performance.now()-tvAt>(tv.s==='load'?40000:6000)&&cur!=='pWait')view('pWait')},700);
-const enter=()=>{const c=$('code').value.trim();if(/^[a-z]{4}$/i.test(c))connect(c);else $('jt').textContent='The code has four letters.'};$('join').onclick=enter;$('code').addEventListener('input',()=>{if($('code').value.trim().length===4){$('code').blur();enter()}});$('other').onclick=()=>{if(link){link.stop=true;link.ws.close();link=null}view('pJoin')};
+const enter=()=>{const c=$('code').value.trim();if(/^[a-z]{6}$/i.test(c))connect(c);else $('jt').textContent='The code has six letters.'};$('join').onclick=enter;$('code').addEventListener('input',()=>{if($('code').value.trim().length===6){$('code').blur();enter()}});$('other').onclick=()=>{if(link){link.stop=true;link.ws.close();link=null}view('pJoin')};
 let wl=null;async function wake(){try{if(navigator.wakeLock&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(cur==='play')wake()});
-{const c=(/[?&]c=([a-z]{4})\b/i.exec(location.search)||[])[1];if(c)connect(c)}
+{const c=(/[?&]c=([a-z]{6})\b/i.exec(location.search)||[])[1];if(c)connect(c)}
 self.__k={get cur(){return cur},get tv(){return tv},get sel(){return sel},get at(){return at},get direct(){return!!sc}};

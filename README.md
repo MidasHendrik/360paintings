@@ -13,6 +13,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Caillebotte, *Paris Street; Rainy Day* (1877) | the painting taken apart: his own paint on the houses and the wet cobbles, his figures cut out and walking |
 | Hokusai, *The Great Wave* (about 1831) | the woodcut in layers, every layer with its own distance; the sea beyond the frame in the same four inks |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
+| *The House That Closes Once* (own design, 2026) | an impossible building: three figures, each closed from one marked spot in the square; drawn in hatching. Not a work by M.C. Escher |
 
 ```
 npm install

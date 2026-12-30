@@ -8,4 +8,5 @@ export default[
  {id:'rousseau',artist:'Rousseau',title:'The Dream',year:'1910',wall:'#2f4a3a',ink:'#f0e6c8',accent:'#e0a43c',on:'#1b2a22',fov:42,ratio:2645/1791,credit:'Photo: The Yorck Project, public domain'},
  {id:'caillebotte',artist:'Caillebotte',title:'Paris Street; Rainy Day',year:'1877',wall:'#c9c3ab',ink:'#26302f',accent:'#23594d',on:'#f6f1de',fov:56.87,ratio:2496/1891,credit:'Photo: Google Art Project, public domain'},
  {id:'hokusai',artist:'Hokusai',title:'The Great Wave',year:'about 1831',wall:'#ecd3a2',ink:'#1d3557',accent:'#1f3f70',on:'#fbf5e6',fov:50.01,ratio:3234/2172,credit:'Photo: Library of Congress, public domain'},
- {id:'kandinsky',artist:'Kandinsky',title:'Composition 8',year:'1923',wall:'#e9dfc4',ink:'#1b1720',accent:'#c42d26',on:'#fff8ea',fov:38.59,ratio:3122/2186,credit:'Photo: Wikimedia Commons, public domain'}];
+ {id:'kandinsky',artist:'Kandinsky',title:'Composition 8',year:'1923',wall:'#e9dfc4',ink:'#1b1720',accent:'#c42d26',on:'#fff8ea',fov:38.59,ratio:3122/2186,credit:'Photo: Wikimedia Commons, public domain'},
+ {id:'impossible',artist:'Impossible',title:'The House That Closes Once',year:'2026',wall:'#cfc8b6',ink:'#1f1c1a',accent:'#1f1c1a',on:'#f3eddc',fov:46,ratio:1.4,credit:'Own design, a tribute to impossible figures. Not a work by M.C. Escher'}];

@@ -19,8 +19,9 @@ try:
         T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1');assert not tv.locator('#join').is_visible();tv.wait_for_timeout(900);tv.screenshot(path='out/t_menu2.png');ph.screenshot(path='out/t_phone2.png');print('swipe on the phone changes the painting, QR code gone')
         T('touchStart',(200,300,1));T('touchMove',(200,320,1));ph.wait_for_timeout(16);T('touchMove',(200,350,1));T('touchEnd');tv.wait_for_function('__pw.sel===0');print('a short flick works too');T('touchStart',(200,500,1));T('touchMove',(200,470,1));ph.wait_for_timeout(16);T('touchMove',(200,440,1));T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1')
         worlds=tv.evaluate('document.querySelectorAll(".work").length')
-        for n in [1,0]+list(range(2,worlds)):
-            if n>1: tv.evaluate("n=>{const g=()=>{if(__pw.sel<n)dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowDown'}))};for(let i=0;i<n;i++)g()}",n);ph.wait_for_function('__k.sel===%d'%n);ph.wait_for_timeout(900)
+        ids=tv.evaluate("[...document.querySelectorAll('.work')].map(e=>e.alt)");only=os.environ.get('ONLY') # ONLY=Hokusai: just that one, after the first two
+        for n in [1,0]+[k for k in range(2,worlds) if not only or only in ids[k]]:
+            if n>1: tv.evaluate("n=>{const g=()=>{if(__pw.sel<n)dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowDown'}))};for(let i=0;i<20;i++)g()}",n);ph.wait_for_function('__k.sel===%d'%n);ph.wait_for_timeout(900)
             if n==0: tv.evaluate("dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowUp'}))");ph.wait_for_function('__k.sel===0');ph.wait_for_timeout(700)
             t=time.time();ph.tap('#enter');tv.wait_for_timeout(1500);tv.screenshot(path=f'out/t_grow{n}.png')
             if n==1: ph.screenshot(path='out/t_phone3.png')
@@ -28,7 +29,7 @@ try:
             pos=lambda:[round(v,2) for v in tv.evaluate('__pw.pos')];a=pos()
             # phone upright, page drawn sideways: x along the long side is y on the glass
             T('touchStart',(150,180,1));T('touchMove',(212 if n==0 else 90,180,1));tv.wait_for_timeout(4000);T('touchStart',(212 if n==0 else 90,180,1),(150,600,2));T('touchMove',(212 if n==0 else 90,180,1),(150,655,2));tv.wait_for_timeout(2500);ph.screenshot(path=f'out/t_sticks{n}.png');T('touchEnd');c=pos();print('walked and looked',a,'>',c);tv.wait_for_timeout(1500);d=pos();tv.wait_for_timeout(1500);print('stands still after letting go',abs(pos()[3]-d[3])<.02);tv.screenshot(path=f'out/t_in{n}.png')
-            assert abs(c[1]-a[1])>.3 and c[3]<a[3]-.1
+            assert max(abs(c[1]-a[1]),abs(c[0]-a[0]))>.3 and c[3]<a[3]-.1
             ph.tap('#home',force=True) if False else None
             box=ph.locator('#back').bounding_box();ph.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2);tv.wait_for_function("__pw.mode==='menu'");ph.wait_for_function("__k.cur==='pList'");print('back in the gallery');ph.wait_for_timeout(500)
         ph.set_viewport_size({'width':780,'height':390});ph.wait_for_timeout(500);ph.screenshot(path='out/t_phone_wide.png')

@@ -32,11 +32,23 @@ float gustAt(vec2 p){vec2 q=p-vec2(.93,.36)*uTime*3.1;return (wn(q*.1)*.75+wn(q*
 vec3 bend(vec3 p,float sway){float a=gustAt(p.xz);return vec3(.93,0,.36)*sway*uLive*(a*.75+.18+.12*sin(uTime*1.7+p.x*.6+p.z*.5));}
 uniform vec2 uFlap;uniform vec3 uWag;vec3 wag(vec3 p,vec3 n,float s){return uWag.x>0.?vec3(.25,.1,1.)*sin(uTime*uWag.y+s*3.)*uWag.x*s*max(0.,sin(uTime*.37)+.35)+n*sin(uTime*1.25)*uWag.z:n*0.;}
 uniform float uCloud;float cloudAt(vec2 p){return uCloud<=0.?0.:uCloud*smoothstep(25.,60.,uTime)*smoothstep(.02,.42,wn(p*.028-vec2(uTime*.045+4.3,uTime*.012+1.7))+.25*wn(p*.09-vec2(uTime*.06,0.)));}
+uniform sampler2D uAlign;uniform vec3 uSpP,uSpR,uSpU,uSpF;uniform vec4 uSpT;uniform float uAl; // tangent of half the height, width/height, on, -
+// the painter bent his perspective: move everything a little, so that from his spot the world covers the painting exactly
+vec3 spot(vec3 p){vec3 r=p-uSpP;float z=dot(r,uSpF);return vec3(vec2(dot(r,uSpR)/uSpT.y,dot(r,uSpU))/max(z,.01)/uSpT.x*.5+.5,z);}
+vec3 align(vec3 p){if(uSpT.z*uAl<=0.)return p;vec3 s=spot(p);if(s.z<.15)return p;vec2 q=(s.xy+.25)/1.5;if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return p;vec2 d=textureLod(uAlign,q,0.).xy*2.*uSpT.x*s.z;return p+uSpR*d.x*uSpT.y+uSpU*d.y;}
+`;
+const PHOTO=/*glsl*/`
+// the original painting, thrown onto the world from the painter's spot like a slide.
+// uPh: how much the strokes take over at first, how much stays afterwards, how much the underpainting takes over, detail
+uniform sampler2D uPhoto,uDepth;uniform vec4 uPh;uniform float uDraw,uKeep,uTr;uniform vec3 uGain,uAdd;uniform vec3 uWall;uniform vec2 uTol;
+// a slide is only right near its own viewpoint: 1 when something is seen from almost the same side as from the spot, 0 from about 25 degrees away
+float same(vec3 p){return dot(normalize(p-cameraPosition),normalize(p-uSpP));}
+float outside(vec3 s){if(s.z<.05)return 1.4;return min(1.4,length(max(abs(s.xy-.5)-.5,0.)));}
 `;
 const VERT=/*glsl*/`
 precision highp float;precision highp sampler2D;
-uniform float uTime,uPx,uWmin,uRim,uSway,uFlow,uHaze,uMaxS,uSpread,uLift;uniform vec3 uRimCol,uHazeCol,uPlayer;
-${WIND}
+uniform float uTime,uPx,uWmin,uRim,uSway,uFlow,uHaze,uMaxS,uSpread,uLift,uLoose;uniform vec3 uRimCol,uHazeCol,uPlayer;
+${WIND}${PHOTO}
 uniform float uStreak2,uVibe,uPulse,uRipple,uFoam,uSwell;uniform vec4 uRings[4];
 out vec2 vUv;out vec3 vCol,vCol2,vT,vS,vV;out float vThick;
 #ifdef FIELD
@@ -86,6 +98,7 @@ void main(){
  if(uVibe>0.){vec2 pv=vec2((floor(fract(r3+.37+r1*.5)*8.)+.5)/8.,pu.y);float q=sin(uTime*(.45+.8*r2)*uLive+r1*40.);C=mix(C,texture(uPal,pv).rgb,smoothstep(-.35,.35,q)*uVibe);g*=1.+.1*uVibe*q;}
  C*=1.+(r1-.5)*.1;C*=mix(vec3(1),vec3(.84,.88,.98),cs*.6);
  if(a.z>0.)C*=1.+gust*.24;else if(uPulse>0.&&b.y<=0.){float q=sin(uTime*(.5+.6*r2)*uLive+r1*30.);g*=1.+.12*q;cv+=.3*q;}
+ if(b.y<=0.)P=align(P);
  #ifdef WATER
  if(b.y>0.){vec4 c=projectionMatrix*viewMatrix*vec4(w.x,0.,w.y,1.);vec2 ru=c.xy/c.w*.5+.5;ru+=vec2((r1-.5)*.012+uLive*.007*sin(w.y*2.1+uTime*1.5+w.x*.5),(r2-.6)*.05+uLive*.01*sin(w.y*1.1-uTime*1.1));
   vec3 rf=texture(uRefl,clamp(ru,.002,.998)).rgb;float k=b.y*mix(.55,1.,smoothstep(3.,40.,d));C=mix(C,rf*(.94+.12*r2),k*step(r4,.86));
@@ -108,6 +121,7 @@ void main(){
  {float per=uSky.y*(.75+.5*hq),ck=uTime/per+seed*7.,cyc=floor(ck),ph=ck-cyc;vec2 rr=vec2(h1(vec2(cyc,seed*91.)),h1(vec2(cyc+3.1,seed*57.)));
   vec3 d0=normalize(iPos.xyz+vec3(0,6,0)),te=normalize(vec3(-d0.z,0,d0.x)+1e-5),ue=cross(te,d0);if(ue.y<0.)ue=-ue;d0=normalize(d0+(te*(rr.x-.5)+ue*(rr.y-.5))*uSky.w*2.5);
   vec2 su=skyUv(d0);vec3 cc=textureLod(uSkyCol,su+vec2(.0016*sin(uTime*.07+d0.y*9.),.008*sin(uTime*.09+d0.x*7.))*uLive,0.).rgb;
+  cc=cc*uGain+uAdd;float fromPh=0.;if(uPh.y>0.){vec3 sb=spot(uSpP+d0*uSky.z);if(sb.z>0.&&all(greaterThan(sb.xy,vec2(.004)))&&all(lessThan(sb.xy,vec2(.996)))&&abs(texture(uDepth,sb.xy).a)>uSky.z*.6){if(uTr>0.&&min(sb.y,1.-sb.y)>.012&&min(sb.x,1.-sb.x)>.012+.15*fract(seed*57.3)){kill();return;}fromPh=uPh.y*smoothstep(0.,.05,min(min(sb.x,1.-sb.x),1.-sb.y));cc=mix(cc,textureLod(uPhoto,sb.xy,uPh.w).rgb,fromPh);}}
   float len=uSky.x*per*uLive;vec3 q=d0,v=te;float ph2=ph-.5;
   #ifdef DOTS
   {te=normalize(vec3(-q.z,0,q.x)+1e-5);ue=cross(te,q);if(ue.y<0.)ue=-ue;vec2 f=textureLod(uSkyDir,skyUv(q),0.).xy;v=te*f.x+ue*f.y;q=normalize(q+v*len*ph2);}float st=1.;D=v;N=-q;vec3 kk=cross(N,D);cv=0.;
@@ -118,16 +132,17 @@ void main(){
   N=-q;D=v;vec3 kk=cross(N,D);cv=clamp(-dot(v2,kk)*1.5,-.9,.9);
   #endif
   P=q*uSky.z*(1.+.012*seed)-vec3(0,6,0);if(P.y<-22.)g=0.;
-  C=cc*(1.+(hq-.5)*uWmin);
+  C=(cc*(1.+(hq-.5)*uWmin)-uAdd)/uGain;
   #ifdef DOTS
    if(uSmoke>0.){float az=atan(q.x,-q.z),el=asin(q.y),t=(el-.088)/.36;if(t>0.&&abs(az)<1.2){float mv=uTime*.03*uLive,sx=-.026+t*.17+t*t*.14+.035*t*sin(t*9.-uTime*.22*uLive)+.02*t*wn(vec2(t*7.-mv*9.,2.)),wd=.007+t*.075;float k=exp(-(az-sx)*(az-sx)/(wd*wd))*smoothstep(-.01,.07,t)*smoothstep(1.2,.25,t)*(.72+.6*wn(vec2(az*24.,t*11.-mv*22.)));C=mix(C,vec3(.55,.56,.62),clamp(k*uSmoke,0.,.85));}}
-   float r=fract(seed*77.7+cyc*.37);vec3 ac=r<.22?vec3(.42,.57,.87):r<.4?vec3(.97,.87,.69):r<.52?vec3(.82,.66,.76):r<.64?vec3(.64,.8,.74):r<.78?vec3(1.):C;C=mix(C,ac,.2);C+=.03*sin(uTime*(.5+hq)*uLive+seed*50.);
+   float r=fract(seed*77.7+cyc*.37);vec3 ac=r<.22?vec3(.42,.57,.87):r<.4?vec3(.97,.87,.69):r<.52?vec3(.82,.66,.76):r<.64?vec3(.64,.8,.74):r<.78?vec3(1.):C;C=mix(C,ac,.2*(1.-.75*fromPh));C+=.03*sin(uTime*(.5+hq)*uLive+seed*50.);
    D=normalize(D+kk*(rr.x-.5)*1.6);g*=smoothstep(0.,.12,ph)*smoothstep(1.,.88,ph);
   #else
    L*=.8+.5*rr.y;g*=smoothstep(1.,.86,ph);float gr=smoothstep(0.,.16,ph);P-=D*L*.5*(1.-gr);L*=gr;L*=mix(.55,1.,smoothstep(.2,.8,st));
   #endif
  }
 #endif
+ P=align(P);
 #endif
  vec3 Vw=normalize(cam-P);
 #ifndef FIELD
@@ -135,16 +150,34 @@ void main(){
  if(uRim>0.){float rm=smoothstep(.42,.12,nv);vec3 e=cross(N,Vw);if(dot(e,D)<0.)e=-e;D=normalize(mix(D,normalize(e+1e-5),rm*.75));C=mix(C,uRimCol*(.8+.5*fract(seed*13.)),rm*uRim*step(.25,fract(seed*5.)));}
 #endif
  g*=smoothstep(.22,.75,d);
+ vec3 sp=spot(P);if(uDraw<3.){float th=.62*fract(seed*61.3+rank*7.)+.3*(vn(sp.xy*vec2(7.,5.)+3.)*.5+.5);g*=smoothstep(th,th+.12,uDraw-1.2*outside(sp));}
  D=normalize(D-Vw*dot(D,Vw)*.6);
  vec3 K=normalize(cross(N,D)+1e-5);
  float t=position.x,v=position.y;
  vec3 T=normalize(D-K*cv*2.*t);vec3 Sd=normalize(cross(Vw,T));
+#ifdef SKY
+ if(uTr>0.&&sp.z>0.&&sp.y>.015&&sp.y<.985&&min(sp.x,1.-sp.x)>.012+.15*fract(seed*57.3))g=0.;
+#endif
+#ifndef FIELD
+ if(uLoose<=0.){float th=mix(.9,.975,fract(seed*91.7+rank*13.));g*=smoothstep(th-.012,th+.004,same(P));}
+#endif
+#ifdef TRACED
+ if(uTr>0.&&sp.z>.1&&all(greaterThan(sp.xy,vec2(.002)))&&all(lessThan(sp.xy,vec2(.998)))&&sp.z<abs(texture(uDepth,sp.xy).a)*1.03+.35){float th=mix(.915,.985,fract(seed*91.7+rank*13.));g*=1.-smoothstep(th-.012,th+.004,same(P));} // seen from here the strokes traced from the original take over
+#endif
  L*=g;W*=g;
  P+=D*L*t+K*cv*L*(.0833-t*t)+Sd*W*v;
- P+=Vw*(W*(.35+uLift+seed*.7)+uSpread*seed);
+ P+=Vw*(W*(.35+uLift+seed*uLoose)+uSpread*seed);
  vUv=vec2(t+.5,(v+.5)*.25*.94+.0075+floor(fract(seed*17.3)*4.)*.25);
  vT=T;vS=Sd;vV=Vw;vThick=thick;
- vCol=mix(C,uHazeCol,(1.-exp(-d*uHaze)));vCol2=vCol+(fract(seed*23.1+rank*3.)-.5)*uStreak2*vec3(.9,.55,-.8);
+ C=C*uGain+uAdd;vCol=mix(C,uHazeCol,(1.-exp(-d*uHaze)));
+ if(uPh.x+uPh.y>0.&&sp.z>.1&&all(greaterThan(sp.xy,vec2(.002)))&&all(lessThan(sp.xy,vec2(.998)))){vec3 ph=textureLod(uPhoto,sp.xy,uPh.w).rgb;float vis=step(sp.z,abs(texture(uDepth,sp.xy).a)*1.03+.3),kp=uKeep;
+  #ifdef WATER
+  if(b.y>0.){kp*=.6;ph=mix(textureLod(uPhoto,sp.xy,4.6).rgb,ph,uPh.x);}/* only the tone of the water stays: painted boats would be left behind when the real ones sail away */
+  #endif
+  #ifdef SKY
+  kp=0.;vis=1.;
+  #endif
+  float eg=smoothstep(0.,.16,min(sp.x,1.-sp.x)-.1*fract(seed*43.7+rank*5.)+.02);vCol=mix(vCol,ph,vis*max(uPh.x,eg*uPh.y*kp*smoothstep(.9,.985,same(P))*(1.-smoothstep(uTol.x,uTol.y,distance(ph,vCol)))));}vCol2=vCol+(fract(seed*23.1+rank*3.)-.5)*uStreak2*vec3(.9,.55,-.8);
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
 const FRAG=/*glsl*/`
@@ -155,25 +188,28 @@ void main(){vec4 b=texture(uBrush,vUv);float a=(b.r-.42)/max(fwidth(b.r),.08)+.5
  float df=dot(n,uSun)-dot(normalize(vV),uSun);float sp=pow(max(dot(n,normalize(uSun+vV)),0.),26.)*uGloss;
  vec3 c=mix(vCol,vCol2,smoothstep(.3,.5,b.g))*(1.+df*.85+(b.g-.37)*uStreak)+sp;o=vec4(c,clamp(a,0.,1.));}`;
 
-const UNDER_V=/*glsl*/`precision highp float;in vec3 color;in float sway;uniform float uTime,uSwayB;out vec3 vC,vP;out float vCs;${WIND}void main(){vC=color;vec4 p=modelMatrix*vec4(position,1.);p.xyz+=wag(p.xyz,vec3(0),sway);p.y+=uFlap.x*sway*sin(uTime*uFlap.y);if(sway>0.&&uSwayB>0.)p.xyz+=bend(p.xyz,sway*uSwayB);vP=p.xyz;vCs=cloudAt(p.xz);gl_Position=projectionMatrix*viewMatrix*p;}`;
-const UNDER_F=/*glsl*/`precision highp float;in vec3 vC,vP;in float vCs;out vec4 o;uniform float uClip,uHaze;uniform vec3 uHazeCol;
+const UNDER_V=/*glsl*/`precision highp float;in vec3 color;in float sway;uniform float uTime,uSwayB;out vec3 vC,vP,vS;out float vY;out float vCs;${WIND}void main(){vC=color;vec4 p=modelMatrix*vec4(position,1.);p.xyz+=wag(p.xyz,vec3(0),sway);p.y+=uFlap.x*sway*sin(uTime*uFlap.y);if(sway>0.&&uSwayB>0.)p.xyz+=bend(p.xyz,sway*uSwayB);vY=p.y;p.xyz=align(p.xyz);vP=p.xyz;vS=vec3(dot(p.xyz-uSpP,uSpR)/uSpT.y/uSpT.x,dot(p.xyz-uSpP,uSpU)/uSpT.x,dot(p.xyz-uSpP,uSpF));vCs=cloudAt(p.xz);gl_Position=projectionMatrix*viewMatrix*p;}`;
+const UNDER_F=/*glsl*/`precision highp float;precision highp sampler2D;in vec3 vC,vP,vS;in float vCs,vY;uniform float uFloor;out vec4 o;uniform float uAl,uPass,uGr,uCarve;uniform vec3 uSpP;${PHOTO}uniform float uClip,uHaze;uniform vec3 uHazeCol;
 float h(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void main(){if(uClip>.5&&vP.y<.0)discard;float d=length(vP-cameraPosition);vec3 q=vP*clamp(24./d,.05,14.);o=vec4(mix(vC*(.9+.2*n(q))*mix(vec3(1),vec3(.74,.79,.92),vCs*.7),uHazeCol,1.-exp(-d*uHaze)),1.);}`;
+void main(){if(vY<uFloor||uClip>.5&&vP.y<.0)discard;float d=length(vP-cameraPosition);vec3 q=vP*clamp(24./d,.05,14.);o=vec4(mix((vC*uGain+uAdd)*(.9+.2*n(q))*mix(vec3(1),vec3(.74,.79,.92),vCs*.7),uHazeCol,1.-exp(-d*uHaze)),1.);
+ if(uPass>.5){o=vec4(vC,vS.z*uGr);return;}
+ vec3 s=vec3(vS.xy/max(vS.z,.01)*.5+.5,vS.z);float e=outside(s);if(e<=0.){if(uPh.y+uPh.z>0.){vec3 ph=mix(textureLod(uPhoto,s.xy,uAl<.5&&uTr<.5?4.6:0.).rgb,texture(uPhoto,s.xy).rgb,uPh.z);float vis=step(s.z,abs(texture(uDepth,s.xy).a)*1.03+.3)*smoothstep(0.,.14,min(s.x,1.-s.x)+.01);if(uCarve>0.&&uPh.z<.5&&same(vP)>.955&&distance(ph,vC)>uCarve)discard;o.rgb=mix(o.rgb,ph,max(uPh.z,vis*uPh.y*uKeep*.9*smoothstep(.9,.985,same(vP))*(1.-smoothstep(uTol.x,uTol.y,distance(ph,o.rgb)))));}}
+ else if(uDraw<3.)o.rgb=mix(uWall,o.rgb,smoothstep(.1,.35,uDraw-1.2*e+.25*(n(vec3(s.xy*9.,1.))-.5)));}`;
 
 export class World{
  constructor(R,o){this.R=R;this.o=o;this.scene=new THREE.Scene();this.scene.matrixWorldAutoUpdate=true;this.batches=[];this.block=[];this.t=0;
   const c=v=>new THREE.Vector3(...v);
-  this.U={uTime:{value:0},uPx:{value:.01},uBrush:{value:brushTexture(o.brush)},uSun:{value:c(o.sun).normalize()},uHaze:{value:o.haze||0},uHazeCol:{value:c(o.hazeCol||[1,1,1])},uPlayer:{value:new THREE.Vector3()},uRelief:{value:o.relief},uStreak:{value:o.streak},uGloss:{value:o.gloss},uClip:{value:0},uLive:{value:1},uGust:{value:o.gust??1},uCloud:{value:o.cloud||0},uVibe:{value:o.vibe||0},uPulse:{value:o.pulse||0},uRipple:{value:1},uStreak2:{value:o.streak2||0},uRings:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uWag:{value:new THREE.Vector3()},uFlap:{value:new THREE.Vector2()},uFoam:{value:o.foam||0},uSwell:{value:o.swell||1}};this.sun0=this.U.uSun.value.clone();this.group=null;this.anim=[];
+  this.U={uTime:{value:0},uPx:{value:.01},uBrush:{value:brushTexture(o.brush)},uSun:{value:c(o.sun).normalize()},uHaze:{value:o.haze||0},uHazeCol:{value:c(o.hazeCol||[1,1,1])},uPlayer:{value:new THREE.Vector3()},uRelief:{value:o.relief},uStreak:{value:o.streak},uGloss:{value:o.gloss},uClip:{value:0},uLive:{value:1},uGust:{value:o.gust??1},uCloud:{value:o.cloud||0},uVibe:{value:o.vibe||0},uPulse:{value:o.pulse||0},uRipple:{value:1},uStreak2:{value:o.streak2||0},uRings:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uWag:{value:new THREE.Vector3()},uFlap:{value:new THREE.Vector2()},uFoam:{value:o.foam||0},uSwell:{value:o.swell||1},uAlign:{value:null},uAl:{value:1},uPhoto:{value:null},uDepth:{value:null},uPh:{value:new THREE.Vector4(0,0,0,1)},uDraw:{value:9},uKeep:{value:1},uWall:{value:new THREE.Vector3()},uPass:{value:0},uTol:{value:new THREE.Vector2(...(o.tol||[1.1,1.4]))},uFloor:{value:-1e9},uGr:{value:1},uLoose:{value:.7},uGain:{value:new THREE.Vector3(1,1,1)},uAdd:{value:new THREE.Vector3()},uCarve:{value:0},uTr:{value:0},uSpP:{value:new THREE.Vector3()},uSpR:{value:new THREE.Vector3()},uSpU:{value:new THREE.Vector3()},uSpF:{value:new THREE.Vector3()},uSpT:{value:new THREE.Vector4(1,1,0,0)}};this.sun0=this.U.uSun.value.clone();this.group=null;this.anim=[];
   this.under=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:UNDER_V,fragmentShader:UNDER_F,side:THREE.DoubleSide,uniforms:{...this.U,uSwayB:{value:0}}});
   const seg=o.brush==='dot'?1:5,p=[],ix=[];for(let i=0;i<=seg;i++){p.push(i/seg-.5,-.5,0,i/seg-.5,.5,0);if(i<seg){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}
   this.quad={p:new THREE.BufferAttribute(new Float32Array(p),3),i:new THREE.BufferAttribute(new Uint16Array(ix),1)}}
  material(def,extra){const u={...this.U};for(const k in extra)u[k]=extra[k]&&extra[k].value!==undefined?extra[k]:{value:extra[k]};
   return new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERT,fragmentShader:FRAG,defines:def,uniforms:u,side:THREE.DoubleSide,alphaToCoverage:true})}
  // plain underpainting: positions, indices, colours per point
- base(m,col,far,mv){const g=new THREE.BufferGeometry(),n=m.pos.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const q=typeof col==='function'?col([m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2]]):col;c.set(q,i*3)}
-  g.setAttribute('position',new THREE.BufferAttribute(m.pos instanceof Float32Array?m.pos:new Float32Array(m.pos),3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const sw=new Float32Array(n);if(mv&&mv.at)for(let i=0;i<n;i++)sw[i]=mv.at([m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2]]);g.setAttribute('sway',new THREE.BufferAttribute(sw,1));g.setIndex(m.idx);const o=new THREE.Mesh(g,mv?this.underMat(mv):this.under);o.layers.enable(1);if(this.group)this.group.push(o);if(far){o.frustumCulled=false}this.scene.add(o);return o}
- underMat(mv){return new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:UNDER_V,fragmentShader:UNDER_F,side:THREE.DoubleSide,uniforms:{...this.U,uSwayB:{value:mv.sway||0},uWag:{value:new THREE.Vector3(...(mv.wag||[0,0,0]))},uFlap:{value:new THREE.Vector2(...(mv.flap||[0,0]))}}})}
+ base(m,col,far,mv,fixed){const g=new THREE.BufferGeometry(),n=m.pos.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++){const q=typeof col==='function'?col([m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2]]):col;c.set(q,i*3)}
+  g.setAttribute('position',new THREE.BufferAttribute(m.pos instanceof Float32Array?m.pos:new Float32Array(m.pos),3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const sw=new Float32Array(n);if(mv&&mv.at)for(let i=0;i<n;i++)sw[i]=mv.at([m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2]]);g.setAttribute('sway',new THREE.BufferAttribute(sw,1));g.setIndex(m.idx);const o=new THREE.Mesh(g,mv||fixed||this.group?this.underMat(mv||{},fixed):this.under);o.layers.enable(1);if(this.group)this.group.push(o);if(far){o.frustumCulled=false}if(fixed&&m.pos.length>1200&&Math.abs(m.pos[1])>9)o.userData.dome=true;this.scene.add(o);return o}
+ underMat(mv,fixed){return new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:UNDER_V,fragmentShader:UNDER_F,side:THREE.DoubleSide,uniforms:{...this.U,uSwayB:{value:mv.sway||0},uWag:{value:new THREE.Vector3(...(mv.wag||[0,0,0]))},uFlap:{value:new THREE.Vector2(...(mv.flap||[0,0]))},...(fixed?{uAl:{value:0},uCarve:{value:0}}:{}),...(mv.carve?{uCarve:{value:mv.carve}}:{}),...(this.group?{uKeep:{value:0},uCarve:{value:0}}:{})}})}
  // things that travel: everything made inside fn moves together. path(t) gives [x, y, z, turn]
  travel(pivot,path,fn){this.group=[];fn();const g=this.group;this.group=null;const A=new THREE.Matrix4(),B=new THREE.Matrix4().makeTranslation(-pivot[0],-pivot[1],-pivot[2]),Rr=new THREE.Matrix4();for(const o of g)o.matrixAutoUpdate=false;this.anim.push(t=>{const[x,y,z,a,r]=path(t);A.makeTranslation(pivot[0]+x,pivot[1]+y,pivot[2]+z).multiply(Rr.makeRotationFromEuler(new THREE.Euler(0,a||0,r||0,'YXZ'))).multiply(B);for(const o of g){o.matrix.copy(A);o.matrixWorldNeedsUpdate=true}})}
  /* split: cut a large group into blocks of that many metres, so that what is far away or out of sight costs little */
@@ -182,7 +218,7 @@ export class World{
   list.forEach((m,i)=>{P.set([...m.p,(i+.5)/n],i*4);D.set([q(m.d[0]),q(m.d[1]),q(m.d[2]),q((m.cv||0)/2)],i*4);N.set([q(m.n[0]),q(m.n[1]),q(m.n[2]),q(m.sway||0)],i*4);S.set([m.L,m.W],i*2);C.set([...m.c.map(x=>Math.round(clamp(x)*255)),Math.floor(rnd()*255)],i*4);b.expandByPoint(v.set(...m.p));wm+=m.W/n});
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.quad.p);g.setIndex(this.quad.i);const A=(k,a,s,nm)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(a,s,nm));A('iPos',P,4);A('iDir',D,4,true);A('iNor',N,4,true);A('iSize',S,2);A('iCol',C,4,true);
   g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.boundingSphere.radius+=opt.pad||1;g.instanceCount=n;
-  const mat=this.material(opt.sky?{SKY:1,...(this.o.brush==='dot'?{DOTS:1}:{})}:{},{...(opt.sky||{}),...(opt.wag?{uWag:new THREE.Vector3(...opt.wag)}:{}),...(opt.flap?{uFlap:new THREE.Vector2(...opt.flap)}:{}),...(opt.vibe!==undefined?{uVibe:opt.vibe}:{}),...(opt.pulse!==undefined?{uPulse:opt.pulse}:{}),uRim:opt.rim||0,uRimCol:new THREE.Vector3(...(opt.rimCol||[0,0,0])),uSway:opt.sway||0,uFlow:opt.flow||0,uMaxS:opt.maxS||8,uSpread:opt.spread||0,uLift:opt.lift||0,uWmin:opt.sky?.09:.01});
+  const mat=this.material(opt.sky?{SKY:1,...(this.o.brush==='dot'?{DOTS:1}:{})}:opt.traced?{TRACED:1}:{},{...(opt.sky||{}),...(opt.wag?{uWag:new THREE.Vector3(...opt.wag)}:{}),...(opt.flap?{uFlap:new THREE.Vector2(...opt.flap)}:{}),...(opt.vibe!==undefined?{uVibe:opt.vibe}:{}),...(opt.pulse!==undefined?{uPulse:opt.pulse}:{}),...(opt.loose!==undefined?{uLoose:opt.loose}:{}),...(opt.loose===0?{uKeep:0,uHaze:0}:{}),uAl:opt.sky||opt.fixed?0:1,uKeep:this.group||opt.sky||opt.loose===0?0:1,uRim:opt.rim||0,uRimCol:new THREE.Vector3(...(opt.rimCol||[0,0,0])),uSway:opt.sway||0,uFlow:opt.flow||0,uMaxS:opt.maxS||8,uSpread:opt.spread||0,uLift:opt.lift||0,uWmin:opt.sky?.09:.01});
   const o=new THREE.Mesh(g,mat);this.scene.add(o);if(this.group)this.group.push(o);this.batches.push({o,n,w:wm,s:g.boundingSphere,maxS:opt.maxS||8});return o}
  // ground. fn(x,z) gives {h, m, s, a}: height, material number, shadow 0..1, direction. mats: list of {pal, shade, ...}
  field(fn,mats,f){this.f=f;this.fn=fn;const make=(size,n)=>{const d=new Uint16Array(n*n*4),F=THREE.DataUtils.toHalfFloat;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=fn(f.cx+((i+.5)/n-.5)*size,f.cz+((j+.5)/n-.5)*size),k=(j*n+i)*4;d[k]=F(q.h);d[k+1]=F(q.m);d[k+2]=F(q.s||0);d[k+3]=F(q.a||0)}
@@ -190,12 +226,12 @@ export class World{
   const near=make(f.near,f.nearN||1024),far=make(f.far,768),pd=new Uint8Array(8*32*4).fill(255),m1=[],m2=[];
   for(let k=0;k<16;k++){const m=mats[k];m1.push(new THREE.Vector4(...(m?[m.len||1.6,m.wid||1,m.up||0,m.bend||0]:[1,1,0,0])));m2.push(new THREE.Vector4(...(m?[m.spread??1,m.reflect||0,m.tilt||0,m.dens||1]:[1,0,0,1])));if(m)for(let i=0;i<8;i++){pd.set(m.pal[i%m.pal.length].map(x=>x*255),(k*16+i)*4);pd.set((m.shade||m.pal)[i%(m.shade||m.pal).length].map(x=>x*255),(k*16+8+i)*4)}}
   const pt=new THREE.DataTexture(pd,8,32,THREE.RGBAFormat);pt.needsUpdate=true;
-  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{})},{uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
+  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{})},{uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uAl:f.fixed?0:1,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
   // underpainting of the ground: fine grid near the middle, coarse further away
   const ax=[];for(let v=-f.far/2;v<f.far/2;){ax.push(v);const a=Math.abs(v);v+=a<f.fine?f.step:Math.min(f.coarse||12,f.step+(a-f.fine)*.12)}ax.push(f.far/2);const n=ax.length,pos=new Float32Array(n*n*3),idx=[],col=[],mean=mats.map(m=>[m.pal,m.shade||m.pal].map(p=>[0,1,2].map(i=>p.reduce((s,c)=>s+c[i],0)/p.length*(m.dark||.86))));
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=f.cx+ax[i],z=f.cz+ax[j],q=(f.baseFn||fn)(x,z);const wet=f.water&&!!(mats[q.m]&&mats[q.m].reflect);pos.set([x,(wet?f.raw(x,z)-.03:q.h-(mats[q.m].drop??.02)),z],(j*n+i)*3);const a=mean[wet?1:q.m];col.push([0,1,2].map(k=>a[0][k]+(a[1][k]-a[0][k])*(q.s||0)));if(i<n-1&&j<n-1){const a=j*n+i;idx.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
-  let ci=0;const g=this.base({pos,idx},()=>col[ci++],true);g.layers.disable(1);this.groundMesh=g;
-  if(f.water){const h=f.far/2,wp=[];const k=24,wi=[];for(let j=0;j<=k;j++)for(let i=0;i<=k;i++){wp.push(f.cx-h+i/k*2*h,-.008,f.cz-h+j/k*2*h);if(i<k&&j<k){const a=j*(k+1)+i;wi.push(a,a+k+1,a+1,a+1,a+k+1,a+k+2)}}this.base({pos:wp,idx:wi},mean[2][0],true).layers.disable(1)}
+  let ci=0;const g=this.base({pos,idx},()=>col[ci++],true,null,f.fixed);g.layers.disable(1);this.groundMesh=g;if(f.water){0}g.material=this.underMat({},f.fixed);g.material.uniforms.uGr={value:-1};g.material.uniforms.uCarve={value:0};if(f.water)g.material.uniforms.uFloor={value:-.55};
+  if(f.water){const h=f.far/2,wp=[];const k=24,wi=[];for(let j=0;j<=k;j++)for(let i=0;i<=k;i++){wp.push(f.cx-h+i/k*2*h,-.008,f.cz-h+j/k*2*h);if(i<k&&j<k){const a=j*(k+1)+i;wi.push(a,a+k+1,a+1,a+1,a+k+1,a+k+2)}}this.base({pos:wp,idx:wi},mean[2][0],true,null,true).layers.disable(1)}
   // rings of cells; every ring has its own set of random places
   this.rings=[];for(let k=0;k<(f.rings||7);k++){const R=R0*2**k,S=R*.75;this.rings.push({R,S,pool:[],attr:null,n:0})}this.makeRings()}
  extent(k,i,j,S){const c=this.ext||(this.ext=new Map()),q=k*1e8+(i+5e3)*1e4+j+5e3;let e=c.get(q);if(!e){let lo=1e9,hi=-1e9;const n=S>4?8:4;for(let a=0;a<=n;a++)for(let b=0;b<=n;b++){const h=this.fn((i+a/n)*S,(j+b/n)*S).h;lo=Math.min(lo,h);hi=Math.max(hi,h)}c.set(q,e=[lo-.3,hi+.3])}return e}
@@ -210,6 +246,32 @@ export class World{
    const o=(j*W+i)*4;for(let n=0;n<3;n++)c[o+n]=Math.round(clamp(col[n])*255);c[o+3]=255;v[o]=F(a);v[o+1]=F(b);v[o+3]=F(1)}
   const T=(d,t,f)=>{const x=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,t);x.wrapS=THREE.RepeatWrapping;x.minFilter=x.magFilter=f;x.needsUpdate=true;return x};
   return{col:T(c,THREE.UnsignedByteType,THREE.NearestFilter),dir:T(v,THREE.HalfFloatType,THREE.LinearFilter),at(az,el){const i=((Math.floor((az/6.28318+.5)*W)%W)+W)%W,j=Math.max(0,Math.min(H-1,Math.floor((el+.12)/1.69*H))),o=(j*W+i)*4;return[c[o]/255,c[o+1]/255,c[o+2]/255]}}}
+ // the painter's spot: position, direction, angle of view, shape of the painting, and the measured corrections (tools/align.py)
+ spot(p,yaw,pitch,fov,ratio,map){const U=this.U,m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));U.uSpP.value.set(...p);m.extractBasis(U.uSpR.value,U.uSpU.value,U.uSpF.value);U.uSpF.value.negate();U.uSpT.value.set(Math.tan(fov*Math.PI/360),ratio,map?1:0,0);
+  const n=map?map.w*map.h:1,d=new Uint16Array(n*4),F=THREE.DataUtils.toHalfFloat;if(map){const b=Uint8Array.from(atob(map.data),x=>x.charCodeAt(0)),v=new Int16Array(b.buffer);for(let i=0;i<n;i++){d[i*4]=F(v[i*2]/65536);d[i*4+1]=F(v[i*2+1]/65536)}}const t=new THREE.DataTexture(d,map?map.w:1,map?map.h:1,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.uAlign.value=t}
+
+ // the original as a slide: load it, and store how far away everything is, so that nothing behind something else gets its colour
+ photo(img,keep){const U=this.U,t=new THREE.Texture(img);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;U.uPhoto.value=t;
+  const rt=new THREE.WebGLRenderTarget(1024,768,{type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),c=new THREE.PerspectiveCamera(2*Math.atan(U.uSpT.value.x)*180/Math.PI,U.uSpT.value.y,.05,20000),m=new THREE.Matrix4().makeBasis(U.uSpR.value,U.uSpU.value,U.uSpF.value.clone().negate());c.position.copy(U.uSpP.value);c.quaternion.setFromRotationMatrix(m);c.updateMatrixWorld();
+  const was=[];this.scene.traverse(o=>{if(o.isMesh){was.push([o,o.visible]);if(!('uPass' in o.material.uniforms)||o.geometry.isInstancedBufferGeometry)o.visible=false}});for(const f of this.anim)f(this.t);U.uDepth.value=null;U.uPass.value=1;this.R.setRenderTarget(rt);this.R.setClearColor(0xffffff);this.R.clear();this.R.render(this.scene,c);this.R.setRenderTarget(null);this.R.setClearColor(0);U.uPass.value=0;for(const[o,v]of was)o.visible=v;U.uDepth.value=rt.texture;this.pd=rt;U.uPh.value.set(0,keep,0,1.2);this.match(img)}
+ // beyond the frame the sky and the ground get the same tone as in the original: compare averages of what is seen inside the frame
+ match(img){const W=256,H=192,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);const ph=x.getImageData(0,0,W,H).data,px=new Float32Array(1024*768*4);this.R.readRenderTargetPixels(this.pd,0,0,1024,768,px);this.px=px;
+  const st=[0,1].map(()=>({n:0,a:[0,0,0],b:[0,0,0],aa:[0,0,0],bb:[0,0,0]}));for(let j=4;j<H-4;j++)for(let i=4;i<W-4;i++){const q=((767-j*4-2)*1024+i*4+2)*4,z=px[q+3],s=z<0?st[1]:z>(this.o.sky||250)?st[0]:null;if(!s)continue;s.n++;for(let c=0;c<3;c++){const a=px[q+c]/(z<0?this.o.dark||.9:1),b=ph[(j*W+i)*4+c]/255;if(c===0&&Math.hypot(...[0,1,2].map(e=>px[q+e]/(z<0?this.o.dark||.9:1)-ph[(j*W+i)*4+e]/255))>.42){s.n--;break}s.a[c]+=a;s.b[c]+=b;s.aa[c]+=a*a;s.bb[c]+=b*b}}
+  const tone=st.map(s=>{if(s.n<400)return null;const g=[],o=[];for(let c=0;c<3;c++){const A=s.a[c]/s.n,B=s.b[c]/s.n,sa=Math.sqrt(Math.max(1e-6,s.aa[c]/s.n-A*A)),sb=Math.sqrt(Math.max(1e-6,s.bb[c]/s.n-B*B)),k=clamp(sb/sa,.8,1.1);g.push(k);o.push(B-A*k)}return[new THREE.Vector3(...g),new THREE.Vector3(...o)]});this.tone=tone;
+  const set=(m,t)=>{if(!t||!m.uniforms)return;m.uniforms.uGain={value:t[0]};m.uniforms.uAdd={value:t[1]}};this.scene.traverse(q=>{if(!q.isMesh)return;const m=q.material;if(m.defines&&m.defines.SKY)set(m,tone[0]);else if(m===this.fieldMat||q===this.groundMesh)set(m,tone[1]);else if(q.userData.dome)set(m,tone[0])})}
+ /* strokes traced from the original (tools/trace.py), laid onto the world: every stroke looks around its own place for the surface whose colour suits it best.
+    Seen from the painter's spot the picture stays exactly the same, whatever the distance. o.sway(p), o.flow for the sky */
+ trace(buf,o={}){const U=this.U,rt=this.pd,Wd=rt.width,Hd=rt.height,px=this.px;const v=new DataView(buf),n=buf.byteLength/12,tn=U.uSpT.value.x,ra=U.uSpT.value.y,Rr=U.uSpR.value.toArray(),Uu=U.uSpU.value.toArray(),Ff=U.uSpF.value.toArray(),P0=U.uSpP.value.toArray(),far=o.far||300;
+  const at=(x,y)=>{const i=Math.min(Wd-1,Math.max(0,Math.floor(x*Wd))),j=Math.min(Hd-1,Math.max(0,Math.floor((1-y)*Hd)));return(j*Wd+i)*4},un=(x,y,z)=>{const a=(x*2-1)*tn*ra*z,b=(1-y*2)*tn*z;return[0,1,2].map(i=>P0[i]+Rr[i]*a+Uu[i]*b+Ff[i]*z)},near=[],sky=[],ring=[[0,0,0]];for(const r of[6,13,22,34])for(let k=0;k<8;k++)ring.push([Math.cos(k*.785+r)*r/1000,Math.sin(k*.785+r)*r/1000,r]);
+  for(let i=0;i<n;i++){const q=i*12,x=v.getUint16(q,true)/65535,y=v.getUint16(q+2,true)/65535,a=v.getUint8(q+4)/255*Math.PI,bend=v.getInt8(q+5)/127,len=v.getUint8(q+6)/1000,wd=v.getUint8(q+7)/8000,c=[v.getUint8(q+8)/255,v.getUint8(q+9)/255,v.getUint8(q+10)/255];
+   let best=9,z=0,gr=false;for(const[dx,dy,r]of ring){const k=at(x+dx/ra,y+dy),e=Math.hypot(px[k]-c[0],px[k+1]-c[1],px[k+2]-c[2])+r*.011;if(e<best&&px[k+3]){best=e;z=Math.abs(px[k+3]);gr=px[k+3]<0}}
+   if(!z||gr&&!o.ground||x<.012||x>.988||y<.012||y>.988||z>far&&((i*.618)%1)*.16>Math.min(x,1-x)+.004)continue;const dx=Math.cos(a)*len/2,dy=Math.sin(a)*len/2;const end=s=>{const k=at(x+s*dx/ra,y+s*dy),w=Math.abs(px[k+3]);return w&&Math.abs(w-z)<z*.05?w:z},lift=1-(o.order??.012)*i/n,z0=end(-1)*lift,z1=end(1)*lift,A=un(x-dx/ra,y-dy,z0),B=un(x+dx/ra,y+dy,z1),d=[0,1,2].map(j=>B[j]-A[j]),L=Math.hypot(...d),p=[0,1,2].map(j=>(A[j]+B[j])/2),m=p.map((t,j)=>P0[j]-t),l=Math.hypot(...m);
+   (z>far?sky:near).push({p,d:d.map(t=>t/L),n:m.map(t=>t/l),cv:-bend,L:L*1.08,W:wd*2*tn*z*1.12,c,sway:o.sway&&z<far?o.sway(p):0})}
+  const k={fixed:true,maxS:1.5,streak2:o.streak2,loose:0,lift:0,pulse:0,pad:1};this.marks(near,{...k,sway:1,split:o.split||0});this.marks(sky,{...k,flow:o.flow||0,pad:60});U.uTr.value=1;U.uCarve.value=o.carve??.5;return near.length+sky.length}
+ /* the entrance, t in seconds. First only the original; then its strokes come loose one by one in the original colours; the world grows on beyond the frame;
+    the colours settle; and only then time starts to run. Gives back how fast time runs, 0..1 */
+ enter(t){const U=this.U,s=(a,b)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)},end=6.2;if(t>=end){U.uDraw.value=9;U.uPh.value.x=U.uPh.value.z=0;return 1}
+  U.uDraw.value=t<.5?0:Math.min(2.98,.0001+(t-.5)*.42+Math.pow(clamp((t-2.6)/3.4),1.6)*1.7);U.uPh.value.x=1-s(3.6,5.8);U.uPh.value.z=1-s(2.6,4.6);return s(3.4,6)}
  update(cam,dt,px){this.t+=dt;const U=this.U;U.uTime.value=this.t;for(const f of this.anim)f(this.t);if(this.o.glint){const s=this.sun0,a=Math.sin(this.t*.23)*this.o.glint*U.uLive.value,c=Math.cos(a),n=Math.sin(a);U.uSun.value.set(s.x*c-s.z*n,s.y+.12*Math.sin(this.t*.31)*this.o.glint,s.x*n+s.z*c).normalize()}U.uPx.value=px;const p=cam.position;
   if(this.rings){if(Math.abs(px/this.ringPx-1)>.08)this.makeRings();
    for(const[k,r]of this.rings.entries()){let c=0;const S=r.S,max=r.R*2.3,min=k?r.R*.86:0,x0=Math.floor((p.x-max)/S),x1=Math.floor((p.x+max)/S),z0=Math.floor((p.z-max)/S),z1=Math.floor((p.z+max)/S),gy=this.fn(p.x,p.z).h,dy=p.y-gy;
@@ -220,6 +282,6 @@ export class World{
  reflect(cam){const R=this.R;if(!this.rt){this.rt=new THREE.WebGLRenderTarget(512,320);this.rc=new THREE.PerspectiveCamera();this.rc.matrixAutoUpdate=false;this.rc.matrixWorldAutoUpdate=false;this.rc.layers.set(1);this.fieldMat.uniforms.uRefl.value=this.rt.texture}
   const m=new THREE.Matrix4().makeScale(1,-1,1);cam.updateMatrixWorld();this.rc.projectionMatrix.copy(cam.projectionMatrix);this.rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);this.rc.matrixWorldInverse.copy(cam.matrixWorldInverse).multiply(m);this.rc.matrixWorld.copy(m).multiply(cam.matrixWorld);
   this.fieldMat.uniforms.uRefl.value=null;this.U.uClip.value=1;R.setRenderTarget(this.rt);R.clear();R.render(this.scene,this.rc);R.setRenderTarget(null);this.U.uClip.value=0;this.fieldMat.uniforms.uRefl.value=this.rt.texture}
- render(cam){if(this.f&&this.f.water)this.reflect(cam);this.R.render(this.scene,cam)}
- dispose(){this.scene.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});this.rt&&this.rt.dispose()}
+ render(cam){if(this.f&&this.f.water&&this.f.mirror!==false)this.reflect(cam);this.R.render(this.scene,cam)}
+ dispose(){this.scene.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});this.rt&&this.rt.dispose();this.pd&&this.pd.dispose();this.U.uPhoto.value&&this.U.uPhoto.value.dispose()}
 }

@@ -6,6 +6,7 @@ fs.mkdirSync('out',{recursive:true});const code=await bundle('src/main.js','esm'
 fs.writeFileSync('public/screen.js',code);
 fs.writeFileSync('public/index.html',html.replace('{{font}}','/fonts/young-serif.woff2').replace('<script type="module">/*CODE*/</script>','<script type="module" src="/screen.js"></script>').replace(/<meta name="claude:search"[^>]*>\n/,'').replace('<meta name="viewport"','<meta name="description" content="Walk into paintings with your phone as controller."><meta name="viewport"'));
 fs.writeFileSync('public/k.html',read('src/phone.html').replace('/*CODE*/',await bundle('src/phone.js','iife').then(c=>()=>c)));
+const tr=Object.fromEntries(LIST.filter(p=>fs.existsSync(`public/strokes/${p.id}.bin`)).map(p=>[p.id,b64(`public/strokes/${p.id}.bin`)]));
 const img=Object.fromEntries(LIST.map(p=>[p.id,'data:image/jpeg;base64,'+b64(`public/paintings/${p.id}.jpg`)]));
-fs.writeFileSync('out/index.html',html.replace('{{font}}','data:font/woff2;base64,'+b64('public/fonts/young-serif.woff2')).replace('<script type="module">',()=>`<script>var IMAGES=${JSON.stringify(img)}</script>\n<script type="module">`).replace('/*CODE*/',()=>code));
+fs.writeFileSync('out/index.html',html.replace('{{font}}','data:font/woff2;base64,'+b64('public/fonts/young-serif.woff2')).replace('<script type="module">',()=>`<script>var IMAGES=${JSON.stringify(img)},STROKES=${JSON.stringify(tr)}</script>\n<script type="module">`).replace('/*CODE*/',()=>code));
 for(const f of['public/screen.js','public/index.html','public/k.html','out/index.html'])console.log(f,Math.round(fs.statSync(f).size/1024)+' kB');

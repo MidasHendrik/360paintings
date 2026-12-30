@@ -1,10 +1,10 @@
 import{THREE}from'./engine.js';import vangogh from'./worlds/vangogh.js';import seurat from'./worlds/seurat.js';import{Sound}from'./sound.js';import LIST from'./paintings.js';import{Remote}from'./remote.js';
-const $=s=>document.querySelector(s),cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=true;R.info.autoReset=true;
+const $=s=>document.querySelector(s),cv=$('#c');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace}catch(e){console.warn('no WebGL',e)}
 const cam=new THREE.PerspectiveCamera(50,1,.08,1400),Q=new URLSearchParams(location.search);
 const NONE={mx:0,my:0,lx:0,ly:0},FAST=Q.has('fast');let jx=0,jy=0;
 const WORLDS={vangogh,seurat},STEPS=[{dpr:2,m:1},{dpr:1.5,m:1},{dpr:1,m:1},{dpr:1,m:1.3},{dpr:.8,m:1.6},{dpr:.65,m:2}];
 let live=0,W=null,q=Q.has('quality')?+Q.get('quality'):0,auto=!Q.has('quality'),yaw=0,pitch=0,px=0,pz=0,vx=0,vz=0,eye=1.6,gy=0,bob=0,key={},last=0,busy=false,paused=true,sat=true,glide=null;const snd=Sound();
-const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio||1,STEPS[q].dpr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;
+const size=()=>{if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,STEPS[q].dpr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;
  if(W){const v=W.fov*Math.PI/180;cam.fov=cam.aspect<1.25?2*Math.atan(Math.tan(v/2)*1.25/Math.max(cam.aspect,.6))*180/Math.PI:W.fov}cam.updateProjectionMatrix()};addEventListener('resize',size);
 const frame=()=>new Promise(r=>setTimeout(r,0));
 // ---- the gallery
@@ -15,7 +15,7 @@ function show(n){sel=Math.max(0,Math.min(LIST.length-1,n));const p=LIST[sel],s=d
 addEventListener('resize',()=>{if(mode==='menu')hang()});
 const cls=(...a)=>{const b=document.body.classList;b.remove('enter','fade','in','hint');b.add(...a.filter(Boolean))};
 // step inside: the painting grows to the full height, the world is built behind it, and appears from the same spot
-async function open(n){if(busy)return;const i=typeof n==='number'?n:Math.max(0,LIST.findIndex(p=>p.id===n));busy=true;mode='load';prog=0;show(i);const p=LIST[i];$('#bar').style.transform='scaleX(0)';
+async function open(n){if(busy)return;if(!R){note('This browser cannot show 3D. Turn on hardware acceleration in its settings, or try another browser.');return}const i=typeof n==='number'?n:Math.max(0,LIST.findIndex(p=>p.id===n));busy=true;mode='load';prog=0;show(i);const p=LIST[i];$('#bar').style.transform='scaleX(0)';
  const a=$('#art'),b=a.getBoundingClientRect(),k=innerHeight/b.height;cls('enter');a.style.transform=`translate(${(innerWidth-b.width*k)/2-b.left}px,${-b.top}px) scale(${k})`;snd.start(p.id);await wait(FAST?30:1200);
  if(W){W.world.dispose();W=null}try{W=await WORLDS[p.id](R,async f=>{prog=f;$('#bar').style.transform=`scaleX(${f})`;await frame()})}catch(e){console.error(e);note('This browser could not build the world: '+e.message);busy=false;menu();return}
  W.world.U.uLive.value=[1,1.7,.5][live];home();size();draw(.016);paused=false;slow=warm=0;last=performance.now();busy=false;mode='play';cls('enter','fade');if(!FAST)await wait(2200);if(mode!=='play')return;cls('in');hint(!(remote&&remote.n))}
@@ -30,7 +30,7 @@ document.addEventListener('pointerlockerror',()=>canLock=false);document.addEven
 addEventListener('mouseup',()=>drag=null);addEventListener('mousemove',e=>{if(paused)return;if(locked)turn(Math.max(-150,Math.min(150,e.movementX)),Math.max(-150,Math.min(150,e.movementY)));else if(drag){turn(-(e.clientX-drag[0])*1.4,-(e.clientY-drag[1])*1.4);drag=[e.clientX,e.clientY]}});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;if(mode==='menu'){if(/ArrowDown|ArrowRight|KeyS/.test(e.code))show(sel+1);if(/ArrowUp|ArrowLeft|KeyW/.test(e.code))show(sel-1);if(e.code==='Enter'&&e.target===document.body)open(sel);return}if(e.code==='Escape'&&!e.repeat){menu();return}if(paused)return;key[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyP'){home()}if(e.code==='KeyM')snd.mute();if(e.code==='KeyQ'){auto=false;q=(q+1)%STEPS.length;size();note('Quality '+(STEPS.length-q)+' of '+STEPS.length)}if(e.code==='KeyL'){live=(live+1)%3;W.world.U.uLive.value=[1,1.7,.5][live];note('Movement: '+['normal','strong','calm'][live])}if(e.code==='KeyH')hint(!document.body.classList.contains('hint'))});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{key={}});
-let noteT=0;const note=t=>{$('#note').textContent=t;$('#note').className='on';clearTimeout(noteT);noteT=setTimeout(()=>$('#note').className='',1600)};
+let noteT=0;const note=t=>{$('#note').textContent=t;$('#note').className='on';clearTimeout(noteT);noteT=setTimeout(()=>$('#note').className='',Math.max(1600,t.length*70))};
 function walk(dt){const j=remote?remote.input():NONE,hold=Math.hypot(j.mx,j.my);if(j.lx||j.ly){const e=1-Math.exp(-dt*14);jx+=(j.lx-jx)*e;jy+=(j.ly-jy)*e}else{const e=1-Math.exp(-dt*18);jx-=jx*e;jy-=jy*e}yaw-=jx*1.9*dt;pitch=Math.max(-1.35,Math.min(1.35,pitch-jy*1.15*dt));
  const f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-j.my*1.5,s=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+j.mx*1.5,l=hold?1:Math.hypot(f,s)||1,sp=W.speed*(key.ShiftLeft||key.ShiftRight?2.3:1),sn=Math.sin(yaw),cs=Math.cos(yaw),wet=Math.max(0,-W.ground(px,pz)),k=sp*(1-.55*Math.min(1,wet/.6));
  const tx=(-sn*f+cs*s)/l*k,tz=(-cs*f-sn*s)/l*k,e=1-Math.exp(-dt*7);vx+=(tx-vx)*e;vz+=(tz-vz)*e;let nx=px+vx*dt,nz=pz+vz*dt;if(f||s)sat=false;

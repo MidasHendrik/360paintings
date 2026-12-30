@@ -1,6 +1,6 @@
 # 360 paintings
 
-Paintings you can walk into. The big screen shows the gallery; a phone scans the QR code, scrolls through the paintings and walks through them with two thumbs. A keyboard and mouse work too.
+Paintings you can walk into. The big screen shows the gallery; a phone scans the QR code, swipes through the paintings and walks through them with two thumbs. A keyboard and mouse work too.
 
 | Painting | Made of |
 |---|---|

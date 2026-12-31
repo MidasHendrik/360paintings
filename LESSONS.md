@@ -113,6 +113,14 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - A play test that only just misses its limit is a message about the drawing time. Do not repeat it until it passes.
 - Two sessions worked on the same project. Fetch before the push, keep both sides, build again and test the combined version.
 
+## Franz Marc, The Red Horses: second round on the horses
+- The first horses matched the painting and were still balloons from the side. A match at the painter's spot says nothing about the other seven directions.
+- Real anatomy decided it: skull with cheek, eye socket, nostril and mouth, shoulder blade, forearm, knee, cannon bone with tendons, fetlock, hoof, buttock and hamstrings. Judged in plain clay before any paint.
+- Joints first, outline second: with the joints right, the skin only had to move 2 cm on average to reach the painted outline (overlap 0.83 to 0.95). With the joints wrong, the same step crumpled the head.
+- Made once on the computer, sent as a file (4 MB for three red horses, two blue ones and the cow). The browser only unpacks.
+- His skin colour does not belong on their hair, nor his tail on the rump: compare the painted colour with the colour of the part before laying it on.
+- Thin slits (mouth, ears) and thin tips fray when they are thinner than the grid. Make them wider and shallower, or paint them.
+
 ## Hands of Fire: hands that are flames
 - Three ways compared. Opaque brush marks on a body: hair, and later solid flesh. The painting on a smooth body: clear hands, but human. The skin of the hand 18 times over, each layer further out and eaten away more by rising noise: real fire you look through. The last one won.
 - Judge the skeleton first in plain grey from four sides (tools/turn_hands.py shows the painted version). Joints get their place in the picture and a distance each; then the first view stays right.

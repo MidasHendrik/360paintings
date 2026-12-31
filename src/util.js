@@ -24,7 +24,9 @@ export function shape(parts,k=.04){const f=p=>{let d=1e9;for(const q of parts)d=
  f.parts=parts;f.at=p=>{let b=1e9,r=parts[0];for(const q of parts){const d=q.d(p)-(q.pri||0);if(d<b){b=d;r=q}}return r};
  f.grad=(p,e=.004)=>V.norm([f([p[0]+e,p[1],p[2]])-f([p[0]-e,p[1],p[2]]),f([p[0],p[1]+e,p[2]])-f([p[0],p[1]-e,p[2]]),f([p[0],p[1],p[2]+e])-f([p[0],p[1],p[2]-e])]);return f}
 // surface nets: one point per cell that the surface passes through
-export function mesh(f,lo,hi,s){const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/s)+1),[X,Y,Z]=n,g=new Float32Array(X*Y*Z),id=(x,y,z)=>x+X*(y+Y*z);
+export function mesh(f,lo,hi,s,fast){const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/s)+1),[X,Y,Z]=n,g=new Float32Array(X*Y*Z),id=(x,y,z)=>x+X*(y+Y*z);
+ // fast: look per block of 4 first, and skip blocks far from the surface
+ if(fast){const B=4,far=B*s*.87*1.5;for(let z=0;z<Z;z+=B)for(let y=0;y<Y;y+=B)for(let x=0;x<X;x+=B){const d=f([lo[0]+(x+1.5)*s,lo[1]+(y+1.5)*s,lo[2]+(z+1.5)*s]),sk=Math.abs(d)>far;for(let k=z;k<Math.min(Z,z+B);k++)for(let j=y;j<Math.min(Y,y+B);j++)for(let i=x;i<Math.min(X,x+B);i++)g[id(i,j,k)]=sk?d:f([lo[0]+i*s,lo[1]+j*s,lo[2]+k*s])}}else
  for(let z=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++)g[id(x,y,z)]=f([lo[0]+x*s,lo[1]+y*s,lo[2]+z*s]);
  const pos=[],idx=[],map=new Int32Array(X*Y*Z).fill(-1);
  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){let c=0,a=[0,0,0],m=0;const v=[];for(let i=0;i<8;i++){v[i]=g[id(x+(i&1),y+(i>>1&1),z+(i>>2))];if(v[i]<0)m|=1<<i}if(!m||m===255)continue;

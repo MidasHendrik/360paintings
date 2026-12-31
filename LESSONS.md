@@ -107,6 +107,23 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Marks on models: watch the `max` of a batch. Large flat faces go bare when the limit is reached, small parts do not, so it looks like a fault in the normals.
 - Things that travel now get their detail from where they are, not from where they were made.
 
+## Seurat, third time: all three worlds built again
+| Experiment | Result | Kept |
+|---|---|---|
+| Figures cut from the painting and blown up | Good from the front, bottles without a neck from behind | No |
+| Bodies from measurements: every joint a place in the picture, a distance and metres towards the painter (`src/figs.js`) | Falls into place at the spot, sound from every side | Yes |
+| His paint on the front, modelled paint behind, hard border | A seam down the middle of every face and coat | No: let the share of his paint fall with the angle, `smooth(.1, .5, facing)` |
+| Colour of sides and backs looked up at the same height | Bands: a hand, a string or someone in front of the coat colours the whole back | Only from places that belong to the figure itself, away from its edge; for skirts one clean column of the painting |
+| His paint wherever the outline of the figure says so | Light specks along the edges | 5 to 11 pixels inside the outline, and only if it resembles the modelled colour |
+| Ground outside the picture: a random place of the same kind | Squares, one per cell of the map | Out of nine tries the one closest to the average of that kind and height |
+| Far water with the paint of its own place | Streaks towards the painter's spot, seen from the side | Scatter the place more with distance, up to 16 pixels |
+| Large sea from a height, one map of 130 m | Beyond it cells of 20 m, light on the water gone | Near map 220 m, and further away a wide scatter per dot |
+| A cliff wall that also bends inwards | The coarse ground showed through as bare patches | The wall never behind the edge of the ground |
+| People who walk a fixed round | They walk straight through the visitor | They wait when he is near (`w.visitor`) |
+- The old photo of the Bec du Hoc had been stretched 5 percent. Check width against height with the size of the canvas before measuring anything.
+- A photo of the whole frame by a visitor of the museum gave twice the detail of the best cropped scan.
+- Film with `QUAL=0`: same pictures, two to three times as fast.
+
 ## Franz Marc, The Red Horses: drawing time
 - Work out first whose paint a place gets, and only then the paint itself. Most of the first view is the painter's own, so the other half of the work can be skipped.
 - Ground seen from above needs the brushwork texture once, not from three sides.

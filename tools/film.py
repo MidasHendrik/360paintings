@@ -13,7 +13,7 @@ def add(img,what):
 wrap=lambda a:(a+math.pi)%(2*math.pi)-math.pi
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':W,'height':H});g.on('pageerror',lambda e:print('ERR',e));g.on('console',lambda m:print('LOG',m.text[:300]) if m.type=='error' else None)
-    g.goto('file://'+os.getcwd()+'/out/index.html?quality=2'+('&fast' if run==2 else ''));g.wait_for_timeout(700);shot=lambda:cv2.imdecode(np.frombuffer(g.screenshot(type='jpeg',quality=88),np.uint8),1)
+    g.goto('file://'+os.getcwd()+'/out/index.html?quality='+os.environ.get('QUAL','2')+('&fast' if run==2 else ''));g.wait_for_timeout(700);shot=lambda:cv2.imdecode(np.frombuffer(g.screenshot(type='jpeg',quality=88),np.uint8),1)
     pos=lambda:g.evaluate('__pw.pos')
     def step(what,keys='',turn=0,up=0):
         r=g.evaluate("([k,d,a,u])=>{const o={};for(const c of k)o['Key'+c]=1;__pw.keys(o);__pw.look(a,u);const w=__pw.W.world,r=w.render;w.render=()=>{};__pw.draw(d/3);__pw.draw(d/3);w.render=r;__pw.draw(d/3);return __pw.R.domElement.toDataURL('image/jpeg',.9)}",[list(keys),1/FPS,turn,up]);S['t']+=1/FPS;S['turn']=abs(turn)*FPS;add(cv2.imdecode(np.frombuffer(base64.b64decode(r.split(',')[1]),np.uint8),1),what)

@@ -7,9 +7,9 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky and strokes on every side; behind you a farm, an olive grove and the harvest |
 | Van Gogh, *Irises* (1890) | life size on a table in a room: the bouquet cut along his own contours into 386 petals and leaves, the lost pink of the wall behind you |
 | Van Gogh, *Sunflowers* (1888) | life size in Gauguin's room in the Yellow House: every painted flower a bent sheet of his own paint, whole sunflowers behind it and on the far side, the vase unrolled |
-| Seurat, *Bathers at Asnières* (1884) | dots that change colour |
-| Seurat, *A Sunday on La Grande Jatte* (1884) | 45 figures, animals and boats cut out, given volume and covered with dots in their own paint |
-| Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
+| Seurat, *Bathers at Asnières* (1884) | seven bodies measured in the painting, the boy on the bank finest of all; short crossed strokes for grass, long flat ones for water, all in his own paint |
+| Seurat, *A Sunday on La Grande Jatte* (1884) | about 40 people and animals as bodies with a front, sides and back, every joint measured in the painting; dots in its own paint |
+| Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from 47 measured points, paint from the painting; behind the painter a meadow, a farm and someone else at his easel |
 | Lemmen, *The Beach at Heist* (1891) | every dot takes its colour from a dot in the painting: inside the frame from the same place, elsewhere from a place where the same thing is painted |
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |

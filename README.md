@@ -6,6 +6,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 |---|---|
 | Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky and strokes on every side; behind you a farm, an olive grove and the harvest |
 | Van Gogh, *Irises* (1890) | life size on a table in a room: the bouquet cut along his own contours into 386 petals and leaves, the lost pink of the wall behind you |
+| Van Gogh, *Sunflowers* (1888) | life size in Gauguin's room in the Yellow House: every painted flower a bent sheet of his own paint, whole sunflowers behind it and on the far side, the vase unrolled |
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
 | Seurat, *A Sunday on La Grande Jatte* (1884) | 45 figures, animals and boats cut out, given volume and covered with dots in their own paint |
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
@@ -21,6 +22,7 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 - `src/paintings.js` the list in the gallery
 - `src/worlds/` one file per painting, with its sky map made from the painting by `tools/extract_sky.py`
+- `src/room.js` what rooms are made of: blocks, bars, turned things, canvases
 - `src/engine.js` the paint engine: marks, ground, sky, wind, movement
 - `src/remote.js`, `src/phone.*`, `src/link.js`, `lib/relay.js`, `api/ws.js` the phone and its connection. Nothing is stored: no accounts, no cookies, no statistics, no outside servers
 - `tools/align.py`, `tools/trace.py`, `tools/intro.py` make the first view equal to the original; `tools/cost.py` shows what costs drawing time
@@ -29,4 +31,4 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The paintings are in the public domain. Photos: both Van Goghs The Met (open access), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain), Composition 8 Wikimedia Commons (public domain in the EU since 2015). Typeface: Young Serif, SIL Open Font License.
+The paintings are in the public domain. Photos: Wheatfield and Irises The Met (open access), Sunflowers The National Gallery, London (via Wikimedia Commons, public domain), The Harvest Van Gogh Museum and the Munich Sunflowers The Yorck Project (both via Wikimedia Commons, public domain), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain), Composition 8 Wikimedia Commons (public domain in the EU since 2015). Typeface: Young Serif, SIL Open Font License.

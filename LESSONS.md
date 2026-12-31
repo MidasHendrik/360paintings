@@ -75,3 +75,16 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Mirrored copies turn their triangles inside out and the outline shell covers the shape. Mirror the shape itself, not its place.
 - The film drew three pictures for every one it kept. Move the world in small steps, draw only the last.
 - A test on a frozen copy of the build lets the next work go on. Copy the test server too, and read the log for errors, not only for the word DONE.
+
+
+## Sunflowers (Van Gogh)
+
+| Experiment | Result | Kept |
+|---|---|---|
+| Cutting between the petals, as in Irises | 530 scraps: here petals lie wet over each other without a dark line | No |
+| One sheet per flower, petals bent in depth by a smooth field | Holds together from the side, petal tips stay free | Yes |
+| Hidden parts tested against the outline only | Petals came through the painted sheets | No |
+| Hidden parts tested against a depth map of the sheets | Nothing comes through | Yes |
+| Vase: his paint thrown on from the front, mirrored at the back | Smears and a seam at the sides | No |
+| Vase unrolled into one strip: his front, joined glaze and clay for the rest, contour drawn by the shader | Sound all round, name and highlight only in front | Yes |
+| Long florets on the hidden heads | Thistles | No: short, broad and one and a half times as many |

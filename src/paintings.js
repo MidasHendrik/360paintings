@@ -2,6 +2,7 @@
 export default[
  {id:'vangogh',artist:'Van Gogh',title:'A Wheatfield, with Cypresses',year:'1889',wall:'#e2b03c',ink:'#17302c',accent:'#17302c',on:'#fff3cf',fov:50,ratio:2000/1582,credit:'Photo: The Met, open access'},
  {id:'irises',artist:'Van Gogh',title:'Irises',year:'1890',wall:'#e3b5b4',ink:'#22294a',accent:'#4a5fa6',on:'#fff6ea',fov:38.372,ratio:2000/1579,credit:'Photo: The Met, open access'},
+ {id:'sunflowers',artist:'Van Gogh',title:'Sunflowers',year:'1888',wall:'#d9c874',ink:'#3a2a12',accent:'#2c6f98',on:'#fff8dc',fov:34.11,ratio:1566/2000,credit:'Photo: The National Gallery, London, via Wikimedia Commons, public domain'},
  {id:'seurat',artist:'Seurat',title:'Bathers at Asnières',year:'1884',wall:'#a3b8cf',ink:'#2b1a2a',accent:'#b23a2a',on:'#fff6ea',fov:40,ratio:1187/788,credit:'Photo: Wikimedia Commons, public domain'},
  {id:'jatte',artist:'Seurat',title:'A Sunday on La Grande Jatte',year:'1884',wall:'#c9b845',ink:'#23264f',accent:'#2c2f63',on:'#fff6d8',fov:36.59,ratio:3180/2103,credit:'Photo: Art Institute of Chicago, public domain'},
  {id:'becduhoc',artist:'Seurat',title:'Le Bec du Hoc, Grandcamp',year:'1885',wall:'#a9bdb2',ink:'#2f2033',accent:'#6a3a2c',on:'#fff3da',fov:40,ratio:1300/975,credit:'Photo: Sailko, CC BY 3.0, cropped'},

@@ -65,8 +65,8 @@ for i,n in enumerate(name):
     dtt=cv2.distanceTransform(np.pad(b,1),cv2.DIST_L2,5)[1:-1,1:-1]/up;V_,I=[],[];gs=(10 if i<7 else 11)
     cs,hi=cv2.findContours(b,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE)
     for q,h in zip(cs,hi[0]):
-        if h[3]>=0 or cv2.contourArea(q)<60:continue
-        rings=[q]+[cs[k] for k in range(len(cs)) if hi[0][k][3]>=0 and cs[hi[0][k][3]] is q and cv2.contourArea(cs[k])>40]
+        if h[3]>=0 or cv2.contourArea(q)<300:continue # smaller bits would float in the air once somebody walks round
+        rings=[q]+[cs[k] for k in range(len(cs)) if hi[0][k][3]>=0 and cs[hi[0][k][3]] is q and cv2.contourArea(cs[k])>220]
         solid=np.zeros_like(b);cv2.drawContours(solid,rings[:1],-1,1,-1);[cv2.drawContours(solid,[k],-1,0,-1) for k in rings[1:]];solid|=0;pts=[]
         for k in rings:
             ap=cv2.approxPolyDP(k,1.0,True)[:,0,:].astype(float)
@@ -90,7 +90,7 @@ F2=cv2.resize(fg,(im.shape[1],im.shape[0]),interpolation=1)>0;F3=cv2.erode(F2.as
 def fill(img,ok):
     _,lb=cv2.distanceTransformWithLabels(1-ok,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);v,u=np.where(ok>0);lt=np.zeros((lb.max()+1,3),np.uint8);lt[lb[v,u]]=img[v,u];return np.where(ok[...,None]>0,img,lt[lb])
 pt=fill(im,F3);pt[cv2.dilate(F2.astype(np.uint8),np.ones((61,61),np.uint8))==0]=(60,110,150)
-pt=cv2.resize(pt,(2506,3200),interpolation=cv2.INTER_AREA);cv2.imwrite('public/world/sunflowers_paint.webp',pt,[cv2.IMWRITE_WEBP_QUALITY,84])
+pt=cv2.resize(pt,(3200,4086),interpolation=cv2.INTER_AREA);cv2.imwrite('public/world/sunflowers_paint.webp',pt,[cv2.IMWRITE_WEBP_QUALITY,84])
 mk=(cv2.resize(fg.astype(np.float32),(W//3,H//3),interpolation=cv2.INTER_AREA)>.6)
 def quilt(src,ok,Wd,Hd,B,ov,tries=70,flat=.65,turn=False):
     lo=cv2.GaussianBlur(src.astype(np.float32)*ok[...,None],(0,0),42)/np.maximum(cv2.GaussianBlur(ok.astype(np.float32),(0,0),42)[...,None],1e-3);mean=src[ok>0].mean(0);src=np.clip(src-(lo-mean)*flat,0,255).astype(np.uint8)
@@ -123,12 +123,24 @@ def ok(boxes):
     for x0,y0,x1,y1 in boxes: m[int(y0*K):int(y1*K),int(x0*K):int(x1*K)]=1
     return m
 FAR=cv2.dilate(F2.astype(np.uint8),np.ones((31,31),np.uint8))==0
-if 'tex' in sys.argv or not os.path.exists('public/world/sunflowers_wall.webp'):
-    w=quilt(im,ok([(40,14,340,150),(40,400,150,560),(560,14,750,215),(700,440,755,800),(30,560,160,790)])&FAR,2816,1408,230,130,flat=.85);cv2.imwrite('public/world/sunflowers_wall.webp',w,[cv2.IMWRITE_WEBP_QUALITY,80])
-    w=quilt(im,ok([(12,828,262,988),(560,840,770,988)]),2048,1024,190,120,flat=.8);cv2.imwrite('public/world/sunflowers_table.webp',w,[cv2.IMWRITE_WEBP_QUALITY,80])
+if 'tex' in sys.argv and 'keep' not in sys.argv or not os.path.exists('public/world/sunflowers_wall.webp'):
+    w=quilt(im,ok([(40,14,330,150),(560,14,755,215)])&FAR,4096,2048,230,130,flat=.85);w=np.clip((w.astype(np.float32)-w.mean((0,1)))*1.3+w.mean((0,1))+[4,4,4],0,255).astype(np.uint8);cv2.imwrite('public/world/sunflowers_wall.webp',w,[cv2.IMWRITE_WEBP_QUALITY,80])
+    w=quilt(im,ok([(12,828,262,988),(560,840,770,988)]),4096,2048,190,120,flat=.8);w=np.clip((w.astype(np.float32)-w.mean((0,1)))*1.3+w.mean((0,1)),0,255).astype(np.uint8);cv2.imwrite('public/world/sunflowers_table.webp',w,[cv2.IMWRITE_WEBP_QUALITY,80])
     e7=cv2.resize(cv2.erode(((own>0)&(own<8)).astype(np.uint8),np.ones((21,21),np.uint8)),(im.shape[1],im.shape[0]),interpolation=0)
     for x,y,rx,ry in[(268,180,24,24),(490,122,24,20),(322,285,34,34),(385,583,42,32),(484,526,30,38),(376,655,30,18),(722,318,34,18)]: cv2.ellipse(e7,(int(x*K),int(y*K)),(int(rx*K),int(ry*K)),0,0,360,0,-1)
     w=quilt(im,e7,1024,1024,120,70,flat=.75,turn=True);cv2.imwrite('public/world/sunflowers_head.webp',w,[cv2.IMWRITE_WEBP_QUALITY,82])
+# the wall right behind the bouquet is his own; what the flowers hide is filled from the joined wall, and it runs over into that without an edge
+# same numbers as in src/worlds/sunflowers.js: wall 3.1 m away, the joined wall is SW metres wide and starts at X0
+SW,X0,UW=1.744,-2.7,3.1/1630.;WW,HW=2200,2264;px=(np.arange(WW)+.5)/WW*783;py=(np.arange(HW)+.5)/HW*806;PX,PY=np.meshgrid(px,py);mx=(PX-391.5)*UW;my=1.24+(412-PY)*UW
+q_=cv2.imread('public/world/sunflowers_wall.webp');u_=((mx-X0)/SW+.12)%1*4096;v_=(1-(my/SW*2)%1)*2048;jw=cv2.remap(cv2.copyMakeBorder(q_,2,2,2,2,cv2.BORDER_WRAP),(u_+1.5).astype(np.float32),(v_+1.5).astype(np.float32),1).astype(np.float32)*[1.03,1.035,1.03]
+real=cv2.remap(im,(PX*K).astype(np.float32),(PY*K).astype(np.float32),cv2.INTER_AREA).astype(np.float32);free=cv2.remap((~FAR).astype(np.uint8),(PX*K).astype(np.float32),(PY*K).astype(np.float32),0)==0
+free&=PY<800;stray=cv2.GaussianBlur(cv2.cvtColor(real.astype(np.float32)/255,cv2.COLOR_BGR2LAB),(0,0),2);stray=cv2.dilate(((stray[...,0]<67)|(stray[...,1]>4)|(stray[...,1]<-14)).astype(np.uint8),np.ones((25,25),np.uint8))>0;free&=~stray # thin petal tips that are not in the mask
+free&=cv2.remap(cv2.dilate(cv2.resize(P([(255,690),(300,625),(505,625),(552,770),(552,815),(520,880),(300,880),(255,790)]),(im.shape[1],im.shape[0]),interpolation=0),np.ones((31,31),np.uint8)),(PX*K).astype(np.float32),(PY*K).astype(np.float32),0)==0 # the vase
+nz=sum(cv2.resize(rnd.randn(HW//k,WW//k).astype(np.float32),(WW,HW),interpolation=cv2.INTER_CUBIC)*a for k,a in((90,16),(28,7)))
+raw=np.minimum(np.minimum(PX,783-PX),PY);rim=np.minimum(np.minimum(PX,783-PX),PY+14)+nz;dd=cv2.distanceTransform(free.astype(np.uint8),cv2.DIST_L2,5)*783/WW;w_=np.clip((rim-26)/9,0,1)*np.clip((np.minimum(dd,dd+nz*.35)-3)/4,0,1)*(dd>3);w_[(PX<4)|(PX>779)|(PY<2)]=0
+# the hidden part takes the light and dark of the wall round it, so that no shape of the bouquet stays on the wall
+ok_=(w_>.9).astype(np.float32);low=lambda i,k:cv2.GaussianBlur(i,(0,0),k);sm=lambda a:cv2.resize(a,None,fx=.125,fy=.125,interpolation=cv2.INTER_AREA);bk=lambda a:cv2.resize(a,(WW,HW),interpolation=cv2.INTER_CUBIC);o8=sm(ok_);dif=bk(low(sm((real-jw)*ok_[...,None]),16)/np.maximum(low(o8,16),.03)[...,None]);edge_=np.clip(raw/150,0,1)[...,None];edge_=edge_*edge_*(3-2*edge_)*.6
+out=(jw+dif*edge_*.9)*(1-w_[...,None])+(real*edge_+(real-dif*.9)*(1-edge_))*w_[...,None];cv2.imwrite('public/world/sunflowers_behind.webp',np.clip(out,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80])
 # the vase, unrolled: his own front, the sides and the back joined from the same glaze and clay, his blue line running on. Same eye, lens and profile as in src/worlds/sunflowers.js
 D0,F_,HZ,CX,JX,EH=1.5,1630.,412.,391.5,405.,.4875;U=D0/F_
 PRO=np.array([[942,60],[936,72],[915,85],[890,102],[860,117],[830,130],[800,138],[775,140.5],[750,139],[725,131],[705,116],[690,102],[672,94],[652,90],[640,91],[630,92]],float)
@@ -144,10 +156,10 @@ deg=np.degrees(A_);wt=np.where(deg<0,np.clip((79+deg)/6,0,1),np.clip((74-deg)/8,
 wt=cv2.GaussianBlur(wt.astype(np.float32),(0,0),2.5)[...,None]
 out=(front*wt+side*(1-wt)).astype(np.uint8);cv2.imwrite('public/world/sunflowers_jug.webp',out,[cv2.IMWRITE_WEBP_QUALITY,84])
 # the far edge of the table: his blue line without the bits of wall next to it
-y0,y1=int(796*K),int(838*K);e=im[y0:y1].copy();q=cv2.cvtColor(cv2.GaussianBlur(e,(0,0),2).astype(np.float32)/255,cv2.COLOR_BGR2LAB);blue=cv2.dilate((q[...,2]<8).astype(np.uint8),np.ones((9,9),np.uint8));tb_=cv2.imread('public/world/sunflowers_table.webp')[:y1-y0,:e.shape[1]]if im.shape[1]<=2048 else np.tile(cv2.imread('public/world/sunflowers_table.webp')[:y1-y0],(1,2,1))[:,:im.shape[1]]
+y0,y1=int(796*K),int(838*K);e=im[y0:y1].copy();q=cv2.cvtColor(cv2.GaussianBlur(e,(0,0),2).astype(np.float32)/255,cv2.COLOR_BGR2LAB);blue=cv2.dilate((q[...,2]<8).astype(np.uint8),np.ones((9,9),np.uint8));tb_=cv2.imread('public/world/sunflowers_table.webp')[:y1-y0,:e.shape[1]]
 b3=cv2.GaussianBlur(blue.astype(np.float32),(0,0),2)[...,None];e=(e*b3+tb_*(1-b3)).astype(np.uint8);cv2.imwrite('public/world/sunflowers_edge.webp',cv2.resize(e,(2048,e.shape[0]*2048//e.shape[1]),interpolation=3),[cv2.IMWRITE_WEBP_QUALITY,84])
 # the paintings that go with it
 cv2.imwrite('public/paintings/sunflowers.jpg',cv2.resize(im,(1566,2000),interpolation=3),[1,88]);cv2.imwrite('public/world/harvest.webp',cv2.resize(cv2.imread('ref/harvest.png')[6:-6,6:-20],(1800,1380),interpolation=3),[cv2.IMWRITE_WEBP_QUALITY,80]);cv2.imwrite('public/world/munich.webp',cv2.resize(cv2.imread('ref/munich.png'),(900,1180),interpolation=3),[cv2.IMWRITE_WEBP_QUALITY,80])
-for f_ in('sunflowers_paint','sunflowers_wall','sunflowers_table','sunflowers_head','sunflowers_jug','sunflowers_edge','harvest','munich'):print(f_,os.path.getsize(f'public/world/{f_}.webp')//1024,'kB')
+for f_ in('sunflowers_paint','sunflowers_wall','sunflowers_table','sunflowers_head','sunflowers_jug','sunflowers_edge','sunflowers_behind','harvest','munich'):print(f_,os.path.getsize(f'public/world/{f_}.webp')//1024,'kB')
 open('src/worlds/stage_sunflowers.js','w').write('// made by tools/stage_sunflowers.py: a sheet for every flower, leaf and stem of the bouquet\nexport default '+json.dumps(dict(r=R,mw=W//3,mh=H//3,mask=base64.b64encode(np.packbits(mk.ravel(),bitorder='little').tobytes()).decode()),separators=(',',':'))+'\n')
 print(os.path.getsize('src/worlds/stage_sunflowers.js')//1024,'kB of sheets')

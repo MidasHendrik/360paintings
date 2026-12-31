@@ -88,6 +88,11 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Vase: his paint thrown on from the front, mirrored at the back | Smears and a seam at the sides | No |
 | Vase unrolled into one strip: his front, joined glaze and clay for the rest, contour drawn by the shader | Sound all round, name and highlight only in front | Yes |
 | Long florets on the hidden heads | Thistles | No: short, broad and one and a half times as many |
+| Second round: florets that stand up from the painted heads, each corner with the paint of its own place in the picture | Fur from every side, the first view does not change | Yes |
+| Second round: relief read from the light and dark of the paint itself | Ridges catch the window light while walking | Yes |
+| Wall and table in arbitrary scale | Strokes three times too coarse next to the painting | No: the scale of the painting at that distance |
+| His real wall behind the bouquet, holes filled | Flower paint leaked onto it as brown ghosts: the noise on the edge also opened the mask | Only noise that makes the hole larger, and mask the vase and stray petal tips too |
+| New things on the floor | A paint box stood on the starting point and nobody could move | Run tools/walk.py after every new object |
 
 ## Lemmen, The Beach at Heist
 - Colour straight from the painting beats palettes for dot painting. The ground and the sky hold a map that says for every place where in the painting its paint comes from (`ink` in `World.field`, `uInk` in the sky). First view after the entrance: 20 of 21 colour areas within the limits.

@@ -123,3 +123,9 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Tongues only from the outline as the visitor sees it: in front of a hand they hide the fingers.
 - Follow the fingertips in numbers (tools/smooth_hands.py). A cramp of .16 s gave 12 m/s and jerked; .55 s with a soft start still reads as pain.
 - Colours at rest: strength was 40% above the painting. Down to the exact pigment the fire went pink and cold, so it stays a little above.
+- Joints read straight from the picture gave prongs on an arm. A hand with true proportions, fitted to those joints by least squares (tools/fit_hands.py), stays within 3 to 9 pixels at the fingertips and is a hand from every side.
+- Every finger gets its own mesh, or fingers that touch grow webs.
+- Hands disappear behind their own fire. The innermost layer stays on the skin and carries the form (light on ridges, dark between fingers), higher layers show only at the outline.
+- Noise that rises makes blotches. Threads measured from the axis of each finger draw the finger.
+- One rule in the last step keeps all fire warm: green at most a share of red, blue at most a share of green, less when dim.
+- A tall painting starts too far away when it has to fit the screen. `view` in what a world returns (and in paintings.js) is a narrower start view; `glide` carries the visitor in until he moves himself.

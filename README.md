@@ -14,7 +14,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
 | Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses built from their joints, his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
-| MidasHendrik, *Hands of Fire* | nothing solid: nine hands of see-through fire in a black void, shaped by a skeleton nobody sees, in the paint of the original; seven move slowly, two are in pain |
+| MidasHendrik, *Hands of Fire* | nine hands of see-through fire in a black void: a hand with true proportions fitted to every painted one, threads of fire along every finger; seven move slowly, two are in pain; the loose flames stay dark and wild |
 
 ```
 npm install
@@ -29,6 +29,7 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 - `src/worlds/hands.js` fire: the skin of a moving hand drawn 18 times, each time further out and eaten away more, added up in a buffer of its own
 - `src/engine.js` the paint engine: marks, ground, sky, wind, movement
 - `src/remote.js`, `src/phone.*`, `src/link.js`, `lib/relay.js`, `api/ws.js` the phone and its connection. Nothing is stored: no accounts, no cookies, no statistics, no outside servers
+- `tools/fit_hands.py` fits real hands to the painted ones, `tools/smooth_hands.py` checks that they move smoothly
 - `tools/align.py`, `tools/trace.py`, `tools/intro.py` make the first view equal to the original; `tools/cost.py` shows what costs drawing time
 - `tools/measure.py` compares a world with its painting and measures movement
 - `LESSONS.md` what was learned

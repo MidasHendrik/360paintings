@@ -2,7 +2,7 @@
 python3 tools/stage_hands.py   > src/worlds/stage_hands.js (nine hands, joint by joint, and the loose flames), public/world/hands_marks.bin (every brush mark: place, direction, size, colour, owner), out/hands_marks.jpg to check
 Every mark is found by painting the picture again from large to small: where the difference is largest, the next mark is placed. Near-black is left out: that is the void."""
 import json,cv2,numpy as np,sys
-sys.path.insert(0,'tools');from hands_joints import HANDS
+sys.path.insert(0,'tools');HANDS=json.load(open('tools/hands_fit.json')) # from tools/fit_hands.py
 im=cv2.imread('public/world/hands_paint.webp');H,W=im.shape[:2];BLACK=np.array([25,26,28.]);rnd=np.random.RandomState(7)
 lab=cv2.cvtColor(im.astype(np.float32)/255,cv2.COLOR_BGR2LAB);dark=np.maximum(im.astype(np.float32)-BLACK,0)
 # how much paint lies here: light or colour above the black
@@ -11,7 +11,7 @@ paint=np.maximum(dark.max(2),0);soft=cv2.GaussianBlur(paint,(0,0),2.5)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32);D=np.full((len(HANDS),H,W),1e3,np.float32)
 for n,h in enumerate(HANDS):
     w=h['arm'][-1]
-    for q in [h['arm']]+[[w]+f for f in h['f']]:
+    for q in [h['arm']]+[[w]+f for f in h['f']]+h['pads']:
         for a,b in zip(q,q[1:]):
             dx,dy=b[0]-a[0],b[1]-a[1];t=np.clip(((xx-a[0])*dx+(yy-a[1])*dy)/(dx*dx+dy*dy+1e-6),0,1);D[n]=np.minimum(D[n],np.hypot(xx-a[0]-dx*t,yy-a[1]-dy*t)-(a[2]+(b[2]-a[2])*t))
 own=D.argmin(0);near=D.min(0);label=np.where(near<13,own+1,0).astype(np.int32)
@@ -29,8 +29,8 @@ for c in range(1,k):
         if len(q)<60: continue
         i=len(L)+len(HANDS)+1;label[q[:,1].astype(int),q[:,0].astype(int)]=i;c0=q.mean(0);nh=min(D[:,int(c0[1]),int(c0[0])]);hi=int(D[:,int(c0[1]),int(c0[0])].argmin())
         base=HANDS[hi]['arm'][-1][3]
-        # close to a hand: at its distance. further away: anywhere in the void, never between the visitor and the hands
-        d=base+rnd.uniform(-.5,.9) if nh<60 else rnd.uniform(6.2,12.5)
+        # close to a hand: just behind it. further away: anywhere in the void, never between the visitor and the hands
+        d=base+rnd.uniform(.7,1.8) if nh<60 else rnd.uniform(7.5,12.5)
         ev=np.linalg.eigh(np.cov((q-c0).T)+np.eye(2));L.append(dict(x=float(c0[0]),y=float(c0[1]),d=float(d),a=float(len(q)),r=float(2*np.sqrt(ev[0][1])),w=float(2*np.sqrt(ev[0][0])),dir=[float(ev[1][0,1]),float(ev[1][1,1])]))
 print(len(L),'loose flames')
 # direction of the brush

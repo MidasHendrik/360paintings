@@ -36,6 +36,7 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Seurat, Bathers: projection kept while walking | Dark water around the figures became bands across the river; seen at once two steps to the left | No: only during the entrance |
 | Seurat, Bathers: correction field | Bridge and straw hat bent from the side | No: objects moved themselves |
 | Seurat, Bathers: colours chosen by eye | Average strength 16.9 against 11.6 | No: measured per part, now 12.1 against 12.3 |
+| Caillebotte: people and carriage as thick sheets from the front | Good from the spot; blocks and slabs from the side at 1 to 2 metres | No for anything a visitor can walk round |
 | Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
 
 ## Bugs that cost time

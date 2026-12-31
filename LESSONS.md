@@ -44,6 +44,11 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Van Gogh: sky continued with pieces of the painting, joined by graph cut | One sky all round, his own hand | Yes, for everything far away |
 | Van Gogh: outline blown up to a body, traced strokes around it | Right from the spot, sound from the back | Yes |
 | Van Gogh: wheat with its foot on the painted line | Hides hedge and olive | No: the line is the top of the crop |
+| Irises: visitor as small as an insect on the table | Surprising, but not what a still life asks for | No: life size in a room |
+| Irises: painting cut along the dark lines into 386 bent petals | First view exact, real depth | Yes, for the front |
+| Irises: the same pieces copied to the sides and the back | Shredded paper from the side | No |
+| Irises: modelled flowers painted with his petals, behind and around | Iris from every side | Yes |
+| Irises: wall and table joined from his paint in a grid | Squares stay visible | No: loose ragged patches |
 | Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
 
 ## Bugs that cost time

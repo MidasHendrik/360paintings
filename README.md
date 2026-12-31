@@ -4,16 +4,13 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 
 | Painting | Made of |
 |---|---|
-| Van Gogh, *A Wheatfield, with Cypresses* (1889) | brush strokes that flow along the painted directions |
-| Van Gogh, *Irises* (1890) | petals with a dark contour, a bouquet as big as a tree, the lost pink of the wall behind you |
+| Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky and strokes on every side; behind you a farm, an olive grove and the harvest |
+| Van Gogh, *Irises* (1890) | life size on a table in a room: the bouquet cut along his own contours into 386 petals and leaves, the lost pink of the wall behind you |
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
 | Seurat, *A Sunday on La Grande Jatte* (1884) | 45 figures, animals and boats cut out, given volume and covered with dots in their own paint |
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
-| Rousseau, *The Dream* (1910) | no visible marks: thousands of smooth leaves with a light edge; behind you the Paris hothouse where he painted it |
-| Caillebotte, *Paris Street; Rainy Day* (1877) | the painting taken apart: his own paint on the houses and the wet cobbles, his figures cut out and walking |
 | Hokusai, *The Great Wave* (about 1831) | the woodcut in layers, every layer with its own distance; the sea beyond the frame in the same four inks |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
-| *The House That Closes Once* (own design, 2026) | an impossible building: three figures, each closed from one marked spot in the square; drawn in hatching. Not a work by M.C. Escher |
 
 ```
 npm install

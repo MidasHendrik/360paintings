@@ -17,7 +17,7 @@ function got(d){tvAt=performance.now();if(!d.s)return;const first=!tv;tv=d;
  else if(d.s==='load'){view('pLoad');$('fill').style.transform=`scaleX(${d.f||0})`;sel=d.l;paint()}else{sel=d.l;paint();view('play')}}
 // ---- the paintings
 // no pictures here: those are on the big screen. The names move with the finger, and so does the row of paintings
-$('wheel').innerHTML=LIST.map(p=>`<section><h2>${p.artist}</h2><p>${p.title}, ${p.year}</p></section>`).join('');const names=[...$('wheel').children],END=LIST.length-1;let at=0,hold=null,y0=0,at0=0,trail=[],sentAt=0;
+$('wheel').innerHTML=LIST.map(p=>`<section><h2>${p.artist}</h2><p>${p.title}${p.year?', '+p.year:''}</p></section>`).join('');const names=[...$('wheel').children],END=LIST.length-1;let at=0,hold=null,y0=0,at0=0,trail=[],sentAt=0;
 const paint=()=>{const p=LIST[sel],s=document.body.style;for(const k of['wall','ink','accent','on'])s.setProperty('--'+k,p[k]);document.querySelector('meta[name=theme-color]').content=p.wall;$('ln').textContent=p.title;$('prev').classList.toggle('off',sel<1);$('next').classList.toggle('off',sel>=END)};
 const turn=()=>{const H=innerHeight,h=names[0].offsetHeight||H*.4,mid=(innerWidth>innerHeight?H/2:H*.44)-h/2;names.forEach((e,i)=>{const d=i-at;e.style.transform=`translateY(${mid+d*h*.95}px)`;e.style.opacity=Math.max(0,1-Math.abs(d)*1.25)})};
 let s0=0;const span=()=>Math.min(innerHeight*.5,340);

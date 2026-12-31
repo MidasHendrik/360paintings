@@ -21,7 +21,7 @@ with sync_playwright() as p:
         for _ in range(max(1,round(sec*FPS))): step(what,keys,rate/FPS)
     def face(x,z,what,most=2.2):
         for _ in range(6*FPS):
-            q=pos();d=wrap(math.atan2(-(x-q[0]),-(z-q[1]))-q[3]);step(what,'',max(-most/FPS,min(most/FPS,d)),max(-.5/FPS,min(.5/FPS,-math.atan2(max(.2,q[2]-.7),max(.8,math.hypot(x-q[0],z-q[1])))-q[4])))
+            q=pos();d=wrap(math.atan2(-(x-q[0]),-(z-q[1]))-q[3]);step(what,'',max(-most/FPS,min(most/FPS,d)),max(-.5/FPS,min(.5/FPS,-math.atan2((max(.2,q[2]-.7) if 'height' not in R else q[2]-R['height']),max(.8,math.hypot(x-q[0],z-q[1])))-q[4])))
             if abs(d)<.04: break
     if run==1:
         add(shot(),'gallery');i=g.evaluate("id=>[...document.querySelectorAll('.work')].findIndex(e=>e.dataset.id===id)",n);g.locator('#names button').nth(i).click()

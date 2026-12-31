@@ -10,5 +10,6 @@ export default[
  {id:'hokusai',artist:'Hokusai',title:'The Great Wave',year:'about 1831',wall:'#ecd3a2',ink:'#1d3557',accent:'#1f3f70',on:'#fbf5e6',fov:50.01,ratio:3234/2172,credit:'Photo: Library of Congress, public domain'},
  {id:'kandinsky',artist:'Kandinsky',title:'Composition 8',year:'1923',wall:'#e9dfc4',ink:'#1b1720',accent:'#c42d26',on:'#fff8ea',fov:38.59,ratio:3122/2186,credit:'Photo: Wikimedia Commons, public domain'},
  {id:'marc',artist:'Franz Marc',title:'Grazing Horses IV (The Red Horses)',year:'1911',wall:'#e9c65a',ink:'#3a1c2c',accent:'#c2571f',on:'#fff6e4',fov:39.99,ratio:2400/1572,credit:'Photo: Wikimedia Commons, public domain'},
+ {id:'munch',artist:'Munch',title:'The Scream',year:'1893',wall:'#e08a4a',ink:'#17222a',accent:'#a83214',on:'#fff0dc',fov:43.8106,ratio:1200/1528,credit:'Photo: public domain'},
  {id:'hands',artist:'MidasHendrik',title:'Hands of Fire',year:'',wall:'#171112',ink:'#f0d9c4',accent:'#c4522f',on:'#fff3e6',fov:50,ratio:1100/2160,credit:'Own work of the maker of this gallery. All rights reserved'}
 ]

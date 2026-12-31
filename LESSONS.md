@@ -123,3 +123,16 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Tongues only from the outline as the visitor sees it: in front of a hand they hide the fingers.
 - Follow the fingertips in numbers (tools/smooth_hands.py). A cramp of .16 s gave 12 m/s and jerked; .55 s with a soft start still reads as pain.
 - Colours at rest: strength was 40% above the painting. Down to the exact pigment the fire went pink and cold, so it stays a little above.
+
+## Munch, The Scream
+- The perspective of the bridge is exact: all three rails keep one height, all the way. Measure the lines first; a painting that looks wild can be strict underneath.
+- At 1.9 m one pixel of the painting is one millimetre of the figure. Then a body can be built directly in the pixels of the picture.
+- Three ways for the figure: loose strokes on a body (fur, the hands disappear), smooth body with only his colours (looks like plastic), smooth body with his paint, dry lines along the height and a dark contour drawn by the shader. The last one won, for everybody else in the world too.
+- Sky, water and land as one material that throws the picture from the painter's spot onto real ground, with the paint flowing along measured stroke directions. 23 of 24 colour areas right, with about 20 drawing calls.
+- A mirrored sky shows a fold. Better: the left edge follows on the right edge, with the heights of the bands matched in numbers (dynamic time warping), four times round.
+- Where a person stood, the background was filled in darker: one step to the side and there was a stain in his shape. Take the tone of the paint around it, and let darkness belong to the place, not to the picture.
+- The picture format throws away colour under fully transparent places. Keep a little opacity.
+- A shortcut in a distance shape (skip when far from the palm) cut off the fingertips.
+- Everything outside the frame came in at once during the entrance, because its distance to the frame was one fixed number. Use the angle.
+- People who walk a fixed line walk through the visitor. Let them step aside.
+- The scan is a 1200 x 1528 reproduction; the museum's own (6703 x 8322) could not be reached. The colours follow that reproduction. Replace it when possible: tools/stage_munch.py does the rest.

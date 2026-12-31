@@ -14,6 +14,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
 | Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses built from their joints, his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
+| Edvard Munch, *The Scream* (1893) | sky, fjord and land are his own paint on real ground, flowing along his strokes; the bridge rebuilt from his perspective; the figure as a body you can walk round; behind you a moon over the water, girls at the railing, somebody alone on the beach |
 | MidasHendrik, *Hands of Fire* | nothing solid: nine hands of see-through fire in a black void, shaped by a skeleton nobody sees, in the paint of the original; seven move slowly, two are in pain |
 
 ```

@@ -88,3 +88,11 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Vase: his paint thrown on from the front, mirrored at the back | Smears and a seam at the sides | No |
 | Vase unrolled into one strip: his front, joined glaze and clay for the rest, contour drawn by the shader | Sound all round, name and highlight only in front | Yes |
 | Long florets on the hidden heads | Thistles | No: short, broad and one and a half times as many |
+
+## Lemmen, The Beach at Heist
+- Colour straight from the painting beats palettes for dot painting. The ground and the sky hold a map that says for every place where in the painting its paint comes from (`ink` in `World.field`, `uInk` in the sky). First view after the entrance: 20 of 21 colour areas within the limits.
+- Remove the objects from that source first (`tools/ink_lemmen.py`), otherwise the boat stays behind as a stain on the sand.
+- Beyond the frame the picture is mirrored. Mirrored exactly it shows as an arch in the sky; letting one side run on more slowly solves it.
+- Sky dots that drift far with the colour of their birthplace wipe out fine shapes (the fingers of the cloud). Keep the drift under about one dot and a half.
+- Marks on models: watch the `max` of a batch. Large flat faces go bare when the limit is reached, small parts do not, so it looks like a fault in the normals.
+- Things that travel now get their detail from where they are, not from where they were made.

@@ -10,6 +10,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Seurat, *Bathers at Asnières* (1884) | dots that change colour |
 | Seurat, *A Sunday on La Grande Jatte* (1884) | 45 figures, animals and boats cut out, given volume and covered with dots in their own paint |
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
+| Lemmen, *The Beach at Heist* (1891) | every dot takes its colour from a dot in the painting: inside the frame from the same place, elsewhere from a place where the same thing is painted |
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
 

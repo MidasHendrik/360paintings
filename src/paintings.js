@@ -6,6 +6,7 @@ export default[
  {id:'seurat',artist:'Seurat',title:'Bathers at Asnières',year:'1884',wall:'#a3b8cf',ink:'#2b1a2a',accent:'#b23a2a',on:'#fff6ea',fov:40,ratio:1187/788,credit:'Photo: Wikimedia Commons, public domain'},
  {id:'jatte',artist:'Seurat',title:'A Sunday on La Grande Jatte',year:'1884',wall:'#c9b845',ink:'#23264f',accent:'#2c2f63',on:'#fff6d8',fov:36.59,ratio:3180/2103,credit:'Photo: Art Institute of Chicago, public domain'},
  {id:'becduhoc',artist:'Seurat',title:'Le Bec du Hoc, Grandcamp',year:'1885',wall:'#a9bdb2',ink:'#2f2033',accent:'#6a3a2c',on:'#fff3da',fov:40,ratio:1300/975,credit:'Photo: Sailko, CC BY 3.0, cropped'},
+ {id:'lemmen',artist:'Lemmen',title:'The Beach at Heist',year:'1891',wall:'#d9a53f',ink:'#1f2145',accent:'#23285c',on:'#fff0c4',fov:49.046,ratio:1200/958,credit:'Photos: Wikimedia Commons, public domain'},
  {id:'hokusai',artist:'Hokusai',title:'The Great Wave',year:'about 1831',wall:'#ecd3a2',ink:'#1d3557',accent:'#1f3f70',on:'#fbf5e6',fov:50.01,ratio:3234/2172,credit:'Photo: Library of Congress, public domain'},
  {id:'kandinsky',artist:'Kandinsky',title:'Composition 8',year:'1923',wall:'#e9dfc4',ink:'#1b1720',accent:'#c42d26',on:'#fff8ea',fov:38.59,ratio:3122/2186,credit:'Photo: Wikimedia Commons, public domain'},
 ]

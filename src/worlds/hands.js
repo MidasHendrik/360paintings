@@ -3,7 +3,7 @@
 // Seven of them move slowly and sensually, two are in pain.
 import{RNG,V,clamp,mix,smooth,noise,mesh,scatter}from'../util.js';import{Print,THREE,COMMON,tex}from'../print.js';import{load}from'../stage.js';import S from'./stage_hands.js';
 const O=globalThis.__opt||{},{W,H}=S,FOV=50,F=H/2/Math.tan(FOV*Math.PI/360),HZ=1230,E=3,SH=1-2*HZ/H,NB=512,at=(x,y,d)=>[(x-W/2)/F*d,E+(HZ-y)/F*d,-d],V3=THREE.Vector3,UP=[0,1,0];
-const bin=async n=>typeof ASSETS!=='undefined'?Uint8Array.from(atob(ASSETS[n].split(',')[1]),c=>c.charCodeAt(0)).buffer:(await fetch('/world/'+n)).arrayBuffer();
+const bin=async n=>typeof ASSETS!=='undefined'?Uint8Array.from(atob(ASSETS[n].split(',')[1]),c=>c.charCodeAt(0)).buffer:(await fetch('/world/'+n+'?v='+S.n)).arrayBuffer();
 const SHELLS=O.shells||14;
 const PAINT=/*glsl*/`uniform sampler2D uPic;uniform highp sampler2D uBones;uniform float uPulse,uK,uFire1,uLine;uniform vec3 uPlayer;
 // the photo of the painting has grey blacks. In the void black is black

@@ -56,6 +56,10 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Hokusai: drops as a pattern on the surface | Stretched to stripes where the wave bends | No: loose flat drops, always round |
 | Hokusai: dark line drawn where the surface turns away | Broken and of changing width | No: a second, slightly larger dark shell with a width in pixels |
 | Hokusai: backs, birds, ring wave, rock and boats after his other prints | Something of his in every direction | Yes |
+| Marc: every joint of the horses placed in the painting, with a distance | Bodies fell on the painted ones at the first attempt | Yes |
+| Marc: his paint laid on the body without checking what stood in front | The white blaze a second time on the shoulder | No: a depth picture from the spot decides who owns the paint |
+| Marc: only own paint, no projection | 10 of 18 parts off, head without a face | Used for everything he could not see; the front keeps his paint (2 of 18 off) |
+| Marc: painting mirrored beyond its edge | Good at the spot, a reflection in water from close by | Only at the spot, hardly at the bottom |
 | Walking the route without drawing (tools/walk.py) | Finds stuck places in half a minute; the film took ten | Yes, before every film |
 
 ## Bugs that cost time
@@ -75,3 +79,4 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Mirrored copies turn their triangles inside out and the outline shell covers the shape. Mirror the shape itself, not its place.
 - The film drew three pictures for every one it kept. Move the world in small steps, draw only the last.
 - A test on a frozen copy of the build lets the next work go on. Copy the test server too, and read the log for errors, not only for the word DONE.
+- Things behind the visitor were drawn all the time. Give every object a boundary and let it drop out of view: 910,000 to 550,000 triangles with the same picture.

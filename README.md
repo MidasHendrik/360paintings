@@ -11,6 +11,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Seurat, *Le Bec du Hoc, Grandcamp* (1885) | dashes on the sea, criss-cross dabs on land; the headland rebuilt from its contours |
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
+| Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses built from their joints, his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
 
 ```
 npm install

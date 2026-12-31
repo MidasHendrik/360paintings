@@ -1,0 +1,7 @@
+"""Is the movement smooth? Follows every fingertip at 60 steps a second through two rounds and lists the fastest and any jump. python3 tools/smooth_hands.py"""
+import os;from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':200,'height':200})
+    g.goto('file://'+os.getcwd()+'/out/index.html?quality=0&fast');g.evaluate("()=>{window.__d=0;__pw.open('hands').then(()=>{__pw.still();window.__d=1})}");g.wait_for_function('window.__d',timeout=200000)
+    for l in g.evaluate("""()=>{const w=__hands.w,H=__hands.HA,o=[];const P=()=>H.map(h=>h.bones.filter(b=>b.j===2).map(b=>{const e=b.m.elements,p=b.e;return[0,1,2].map(k=>e[k]*p[0]+e[4+k]*p[1]+e[8+k]*p[2]+e[12+k])}));let a=null,v=null;const top=H.map(()=>[0,0,0,0]);for(let i=0;i<8640;i++){w.anim[0](i/60,1/60,null);const q=P();if(a){const V=q.map((h,k)=>Math.max(...h.map((p,j)=>Math.hypot(p[0]-a[k][j][0],p[1]-a[k][j][1],p[2]-a[k][j][2])*60)));V.forEach((x,k)=>{top[k][2]+=x/8640;if(x>top[k][0]){top[k][0]=x;top[k][1]=i/60}if(v)top[k][3]=Math.max(top[k][3],Math.abs(x-v[k]))});v=V}a=q}return H.map((h,k)=>h.h.id.padEnd(9)+' average '+top[k][2].toFixed(2)+' m/s, fastest '+top[k][0].toFixed(2)+' at '+top[k][1].toFixed(1)+' s, largest change between two pictures '+top[k][3].toFixed(3))}"""): print(l)
+    b.close()

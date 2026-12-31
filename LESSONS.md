@@ -112,3 +112,14 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Ground seen from above needs the brushwork texture once, not from three sides.
 - A play test that only just misses its limit is a message about the drawing time. Do not repeat it until it passes.
 - Two sessions worked on the same project. Fetch before the push, keep both sides, build again and test the combined version.
+
+## Hands of Fire: hands that are flames
+- Three ways compared. Opaque brush marks on a body: hair, and later solid flesh. The painting on a smooth body: clear hands, but human. The skin of the hand 18 times over, each layer further out and eaten away more by rising noise: real fire you look through. The last one won.
+- Judge the skeleton first in plain grey from four sides (tools/turn_hands.py shows the painted version). Joints get their place in the picture and a distance each; then the first view stays right.
+- See-through things need no sorting when everything is added up in two buffers and nearer fire weighs more.
+- A flame has a bright torn wall and a dark heart. A closed bright outline looks like glass.
+- Layers seen on their edge add up to stripes. Fade a layer where you see it on its edge, and let separate tongues make the height.
+- Thin fire must be red, or pale paint turns grey-green against black.
+- Tongues only from the outline as the visitor sees it: in front of a hand they hide the fingers.
+- Follow the fingertips in numbers (tools/smooth_hands.py). A cramp of .16 s gave 12 m/s and jerked; .55 s with a soft start still reads as pain.
+- Colours at rest: strength was 40% above the painting. Down to the exact pigment the fire went pink and cold, so it stays a little above.

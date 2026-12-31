@@ -14,6 +14,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
 | Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses built from their joints, his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
+| MidasHendrik, *Hands of Fire* | nothing solid: nine hands of see-through fire in a black void, shaped by a skeleton nobody sees, in the paint of the original; seven move slowly, two are in pain |
 
 ```
 npm install
@@ -25,6 +26,7 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 - `src/paintings.js` the list in the gallery
 - `src/worlds/` one file per painting, with its sky map made from the painting by `tools/extract_sky.py`
 - `src/room.js` what rooms are made of: blocks, bars, turned things, canvases
+- `src/worlds/hands.js` fire: the skin of a moving hand drawn 18 times, each time further out and eaten away more, added up in a buffer of its own
 - `src/engine.js` the paint engine: marks, ground, sky, wind, movement
 - `src/remote.js`, `src/phone.*`, `src/link.js`, `lib/relay.js`, `api/ws.js` the phone and its connection. Nothing is stored: no accounts, no cookies, no statistics, no outside servers
 - `tools/align.py`, `tools/trace.py`, `tools/intro.py` make the first view equal to the original; `tools/cost.py` shows what costs drawing time
@@ -33,4 +35,4 @@ npm run build    # writes public/, which is what Vercel publishes: commit it
 
 Keys: W A S D walk, mouse look, P painter's spot, L more or less movement, M sound, Q quality, Esc gallery.
 
-The paintings are in the public domain. Photos: Wheatfield and Irises The Met (open access), Sunflowers The National Gallery, London (via Wikimedia Commons, public domain), The Harvest Van Gogh Museum and the Munich Sunflowers The Yorck Project (both via Wikimedia Commons, public domain), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain), Composition 8 Wikimedia Commons (public domain in the EU since 2015). Typeface: Young Serif, SIL Open Font License.
+*Hands of Fire* is own work of the maker of this gallery, all rights reserved. The other paintings are in the public domain. Photos: Wheatfield and Irises The Met (open access), Sunflowers The National Gallery, London (via Wikimedia Commons, public domain), The Harvest Van Gogh Museum and the Munich Sunflowers The Yorck Project (both via Wikimedia Commons, public domain), Bathers at Asnières Wikimedia Commons, Le Bec du Hoc by Sailko (Wikimedia Commons, CC BY 3.0, cropped and straightened), The Dream The Yorck Project (public domain), Paris Street Google Art Project (public domain), The Great Wave Library of Congress (public domain), La Grande Jatte Art Institute of Chicago (public domain), Composition 8 Wikimedia Commons (public domain in the EU since 2015). Typeface: Young Serif, SIL Open Font License.

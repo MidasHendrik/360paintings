@@ -83,7 +83,11 @@ const TV=/*glsl*/`${COMMON}in vec4 aL;out vec3 vP,vN;out vec4 vL;void main(){vP=
 const TF=/*glsl*/`${COMMON}${PAINT}in vec3 vP,vN;in vec4 vL;out vec4 o;
 void fam(float k,out vec3 a,out vec3 b,out vec3 c){if(k<1.){a=vec3(.10,.25,.17);b=vec3(.36,.53,.38);c=vec3(.78,.79,.55);}else if(k<2.){a=vec3(.11,.26,.25);b=vec3(.35,.52,.49);c=vec3(.70,.74,.68);}else if(k<3.){a=vec3(.74,.55,.20);b=vec3(.90,.75,.24);c=vec3(.92,.87,.63);}else if(k<4.){a=vec3(.62,.29,.33);b=vec3(.80,.57,.58);c=vec3(.88,.79,.80);}else if(k<5.){a=vec3(.31,.36,.60);b=vec3(.56,.57,.74);c=vec3(.80,.77,.82);}else{a=vec3(.63,.72,.30);b=vec3(.66,.67,.16);c=vec3(.90,.80,.35);}}
 void main(){vec3 s=spot(vP),n=normalize(vN);float d=distance(vP,cameraPosition),k=floor(vL.x+.5),t=vL.y;vec2 q=vP.xz;float L=length(q),sc=mix(.9,.16,smoothstep(6.,45.,L));vec2 w=q*sc;float nn=vn(w*vec2(.9,2.1)+k*7.)*.6+vn(w*4.3+3.)*.4;
- vec3 c;if(k<.5){ // the meadow: orange earth, yellow, green, dark under the ridge
+ // his own paint, where he saw it
+ float fa=dot(n,normalize(uSp-vP)),in_=reach(s)*smoothstep(.15,.85,vL.z+.4*(nn-.5))*(k>1.5?smoothstep(-.10,-.02,fa):smoothstep(.03,.13,fa))*seen(uD2,s,.35);float sp=atSpot();if(k>.5){vec3 hm=textureLod(uMask,s.xy,4.5).rgb;in_*=1.-smoothstep(.30,.55,max(hm.r,max(hm.g,hm.b))+.10*(nn-.5));}in_=max(in_,sp*reach(s));
+ float zone=length((q-vec2(1.05,-3.0))/vec2(1.75,.85))+.7*(vn(q*2.1+5.)-.5)+.5*(nn-.5),st2=smoothstep(1.02,.90,zone)*step(k,.5)*(1.-sp);float zw=smoothstep(1.02,.90,zone)*step(k,.5);in_*=1.-st2;
+ in_*=uOwn;vec3 pp=texture(uPlate,fold(s.xy)).rgb,h1_=(texture(uLand,q*mix(.42,.05,smoothstep(8.,60.,L))).rgb-.502)/2.2,h2_=h1_; vec3 c=pp;if(in_<.99){
+ if(k<.5){ // the meadow: orange earth, yellow, green, dark under the ridge
   float g=vn(q*.45+2.)*.6+vn(q*1.1+9.)*.4,h=t;vec3 oe=vec3(.83,.42,.10),ye=vec3(.905,.725,.06),lg=vec3(.755,.725,.15),gr=vec3(.52,.58,.21),dg=vec3(.13,.25,.14);
   float v=g*.85+h*.50-.17-.42*exp(-(pow(q.x+.9,2.)/2.4+pow(q.y+2.5,2.)/1.3));c=mix(oe,ye,rub(v-.30,.10,nn));c=mix(c,lg,rub(v-.50,.09,nn));c=mix(c,gr,rub(v-.72,.09,nn));c=mix(c,dg,rub(max(v-.92,h-.90),.07,nn));
   float st=vn(vec2(q.x*.55+q.y*.2,q.y*2.4-q.x*.5)+31.)+.25*(nn-.5);c=mix(c,vec3(.56,.60,.77),rub(st-.90,.05,nn)*step(h,.8)*.8);}
@@ -91,11 +95,8 @@ void main(){vec3 s=spot(vP),n=normalize(vN);float d=distance(vP,cameraPosition),
   float w2=smoothstep(.50,.66,f1),w3=smoothstep(.58,.70,f2);fam(i2+.5,A2,B2,C2);A=mix(A,A2,w2);B=mix(B,B2,w2);C=mix(C,C2,w2);fam(i3+.5,A2,B2,C2);A=mix(A,A2,w3*.7);B=mix(B,B2,w3);C=mix(C,C2,w3);
   float u=t+.10*(nn-.5)+.16*(f3-.5);c=mix(C,B,smoothstep(.42,.80,u));c=mix(c,A,smoothstep(.82,.985,t+.10*(nn-.5)));c=mix(c,vec3(.92,.88,.70),rub(.44-u,.14,nn)*.65);c=mix(c,mix(c,vec3(.80,.76,.80),.55),smoothstep(.50,.72,vn(g*2.3+k*2.1+90.)));c=mix(c,mix(B,vec3(.85,.62,.62),.6),rub(f3-.74,.05,nn)*.6*step(t,.85));
   if(k>4.5)c=mix(c,vec3(.89,.88,.80),.22);}
- c+=hand(uLand,vP,n,mix(.42,.05,smoothstep(8.,60.,L)))*(1.-.4*smoothstep(8.,60.,L))*.9;
- // his own paint, where he saw it
- float fa=dot(n,normalize(uSp-vP)),in_=reach(s)*smoothstep(.15,.85,vL.z+.4*(nn-.5))*(k>1.5?smoothstep(-.10,-.02,fa):smoothstep(.03,.13,fa))*seen(uD2,s,.35);float sp=atSpot();if(k>.5){vec3 hm=textureLod(uMask,s.xy,4.5).rgb;in_*=1.-smoothstep(.30,.55,max(hm.r,max(hm.g,hm.b))+.10*(nn-.5));}in_=max(in_,sp*reach(s));
- float zone=length((q-vec2(1.05,-3.0))/vec2(1.75,.85))+.7*(vn(q*2.1+5.)-.5)+.5*(nn-.5),st2=smoothstep(1.02,.90,zone)*step(k,.5)*(1.-sp);c=mix(c,mix(vec3(.47,.52,.68),vec3(.62,.65,.80),nn)+hand(uLand,vP,n,.4)*.9,smoothstep(1.02,.90,zone)*step(k,.5));in_*=1.-st2;
- c=mix(c,texture(uPlate,fold(s.xy)).rgb,in_*uOwn);o=vec4(grow(c,s),1.);}`;
+ c+=h1_*(1.-.4*smoothstep(8.,60.,L))*.9;
+ c=mix(c,mix(vec3(.47,.52,.68),vec3(.62,.65,.80),nn)+h2_*.9,zw);c=mix(c,pp,in_);}o=vec4(grow(c,s),1.);}`;
 const BV=/*glsl*/`${COMMON}in vec3 aC;in vec4 aK;out vec3 vP,vN,vR,vC;out vec4 vK;uniform vec3 uPiv,uAx,uSide,uRoot,uFwd;uniform vec4 uAnim; // nod, swing, tail, phase
 vec3 turn(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
 void main(){vR=position;vC=aC;vK=aK;vec3 p=position,n=normal;float T=uTime+uAnim.w*7.,m=uLive*uRun;
@@ -107,7 +108,8 @@ void main(){vR=position;vC=aC;vK=aK;vec3 p=position,n=normal;float T=uTime+uAnim
  float t=aK.z;if(t>0.){float s=uAnim.z*m*(sin(T*1.1-t*2.2)*.6+sin(T*2.3-t*3.)*.4*step(.3,fract(T*.07)))*t*t;p+=uSide*s*.22+uFwd*s*.06;}
  vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const BF=/*glsl*/`${COMMON}${PAINT}in vec3 vP,vN,vR,vC;in vec4 vK;out vec4 o;uniform vec3 uPick;uniform vec3 uFw;uniform vec4 uTone; // front paint 0..1, strength of light, hair, size
-void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=vR*uTone.w;float nn=n3(r*7.),mm=n3(r*2.3+4.),up=n.y*.62+dot(n,normalize(vec3(-.45,.2,.75)))*.38;vec3 c=vC,b=vC;float lum=dot(b,vec3(.3,.6,.1));
+void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=vR*uTone.w;float nn=n3(r*7.),W=0.;vec3 pp=vec3(0.),hc=hand(uCoat,r,n,.55);if(uTone.x>.0){vec3 s=spot(vR);float f=dot(n,normalize(uSp-vR)),sd=(dot(texture(uMask,s.xy).rgb,uPick)-.5)*85.;pp=texture(uFront,s.xy).rgb;W=uTone.x*smoothstep(-1.,3.,sd)*max(atSpot()*step(-.1,f),smoothstep(.10,.34,f+(nn-.5)*.12))*seen(uD1,s,.07);}
+ vec3 c=pp;if(W<.99){float mm=n3(r*2.3+4.),up=n.y*.62+dot(n,normalize(vec3(-.45,.2,.75)))*.38;vec3 b=vC;c=vC;float lum=dot(b,vec3(.3,.6,.1));
  if(uTone.z<.5){float li=up*1.15+.75*(mm-.5)+.35*(nn-.5);
   vec3 lt=b+vec3(.070,.135,.115)*(1.2-lum),dk=b*vec3(.80,.64,.74);c=mix(c,lt,rub(li-.46,.16,nn)*.85*uTone.y);c=mix(c,dk,rub(-.18-li,.20,nn)*.85*uTone.y);
   // warm yellow places in the coat, a pale rim beside every fold, a dark violet line in it
@@ -116,9 +118,7 @@ void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=vR*uTone.w;flo
   // long soft strokes along the body, light over dark
   float ax=dot(r,uFw),sa=vn(vec2(ax*1.3+r.y*1.9,r.y*3.4-ax*1.6+2.*mm))*.6+vn(vec2(ax*4.+r.y*7.,r.y*13.-ax*9.))*.4,sb=vn(vec2(ax*1.7+r.z*2.+7.,r.y*2.6+ax*1.1+mm))*.65+vn(vec2(ax*7.-r.y*9.,r.y*11.+ax*8.+3.))*.35;c=mix(c,lt*1.02,smoothstep(.48,.78,sa)*.55);c=mix(c,dk*vec3(1.02,.96,.96),smoothstep(.50,.80,sb)*.45);}
  else{float st=vn(vec2(dot(r,vec3(17.,3.,13.)),dot(r,vec3(2.,6.,3.))));c=mix(b,b*1.0+vec3(.17,.11,.22),rub(up*.5+st-.72,.13,nn)*.8);c=mix(c,b*.62,rub(-.2-up*.6+(st-.5),.2,nn)*.7);}
- c+=hand(uCoat,r,n,.55)*.9;
- // his own paint, where he saw it
- if(uTone.x>.0){vec3 s=spot(vR);float f=dot(n,normalize(uSp-vR)),sd=(dot(texture(uMask,s.xy).rgb,uPick)-.5)*85.;c=mix(c,texture(uFront,s.xy).rgb,uTone.x*smoothstep(-1.,3.,sd)*max(atSpot()*step(-.1,f),smoothstep(.10,.34,f+(nn-.5)*.12))*seen(uD1,s,.07));}
+ c+=hc*.9;c=mix(c,pp,W);}
  // the outline: a thin rubbed line of violet
  float rim=1.-abs(dot(n,v)),dd=distance(vP,cameraPosition);c=mix(c,mix(vec3(.42,.27,.38),c*.55,.35),smoothstep(.80,.97,rim+(nn-.5)*.14)*.62);o=vec4(grow(c,spot(vP)),1.);}`;
 const DV=/*glsl*/`${COMMON}out vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
@@ -137,7 +137,7 @@ export default async function(R,step){await step(.03);const NM=['plate','front',
  RT=R0.map((_,i)=>Float32Array.from({length:NA},(_,j)=>ridge(i,j/NA*2*Math.PI)));solve();
  w.mesh(new THREE.SphereGeometry(900,64,32),w.mat(DV,SKY_F,X)).renderOrder=3; // last: only where nothing stands in front
  // ---- land: rings around the spot, close together where a ridge is
- {const rs=[[0,0]];for(let r=.25;r<R0[0];r+=.17)rs.push([r,0]);rs.push([R0[0],0]);for(let i=0;i<4;i++)for(let q=0;q<=46;q++){const t=q/46;rs.push([R0[i]+(R0[i+1]-R0[i])*(1-(1-t)**1.25),i+1])}for(const d of[0,3,10,30,80])rs.push([R0[4]+d,5]);const M=640,n=rs.length,pos=new Float32Array(n*(M+1)*3),aL=new Float32Array(n*(M+1)*4),ix=[],top=new Float32Array(M+1).fill(-9);
+ {const rs=[[0,0]];for(let r=.25;r<R0[0];r+=.17)rs.push([r,0]);rs.push([R0[0],0]);for(let i=0;i<4;i++)for(let q=0;q<=46;q++){const t=q/46;rs.push([R0[i]+(R0[i+1]-R0[i])*(1-(1-t)**1.25),i+1])}for(const d of[0,3,10,30,80])rs.push([R0[4]+d,5]);const M=512,n=rs.length,pos=new Float32Array(n*(M+1)*3),aL=new Float32Array(n*(M+1)*4),ix=[],top=new Float32Array(M+1).fill(-9);
   for(let j=0;j<n;j++)for(let i=0;i<=M;i++){const a=i/M*2*Math.PI,[r,q]=rs[j],x=Math.sin(a)*r,z=-Math.cos(a)*r,y=land(x,z),e=(j*(M+1)+i);pos.set([x,y,z],e*3);const lo=q?R0[q-1]:0,fst=j&&rs[j-1][1]!==q,m=r>1.5?(y-E)/r:-9,vis=fst?0:clamp(1+(m-top[i])/.02);top[i]=Math.max(top[i],m);aL.set([q,q>4?1:clamp((r-lo)/(R0[q]-lo)),q>4?0:vis,a>Math.PI?a-2*Math.PI:a],e*4);if(i<M&&j<n-1&&rs[j+1][1]===q)ix.push(e,e+1,e+M+1,e+1,e+M+2,e+M+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aL',new THREE.BufferAttribute(aL,4));g.setIndex(ix);g.computeVertexNormals();{const N=g.attributes.normal;for(let j=0;j<n;j++){const a=j*(M+1),b=a+M;for(let c=0;c<3;c++){const v=(N.array[a*3+c]+N.array[b*3+c])/2;N.array[a*3+c]=N.array[b*3+c]=v}}}w.mesh(g,w.mat(TV,TF,X)).renderOrder=2}
  await step(.4);

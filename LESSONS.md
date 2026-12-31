@@ -80,3 +80,35 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - The film drew three pictures for every one it kept. Move the world in small steps, draw only the last.
 - A test on a frozen copy of the build lets the next work go on. Copy the test server too, and read the log for errors, not only for the word DONE.
 - Things behind the visitor were drawn all the time. Give every object a boundary and let it drop out of view: 910,000 to 550,000 triangles with the same picture.
+
+
+## Sunflowers (Van Gogh)
+
+| Experiment | Result | Kept |
+|---|---|---|
+| Cutting between the petals, as in Irises | 530 scraps: here petals lie wet over each other without a dark line | No |
+| One sheet per flower, petals bent in depth by a smooth field | Holds together from the side, petal tips stay free | Yes |
+| Hidden parts tested against the outline only | Petals came through the painted sheets | No |
+| Hidden parts tested against a depth map of the sheets | Nothing comes through | Yes |
+| Vase: his paint thrown on from the front, mirrored at the back | Smears and a seam at the sides | No |
+| Vase unrolled into one strip: his front, joined glaze and clay for the rest, contour drawn by the shader | Sound all round, name and highlight only in front | Yes |
+| Long florets on the hidden heads | Thistles | No: short, broad and one and a half times as many |
+| Second round: florets that stand up from the painted heads, each corner with the paint of its own place in the picture | Fur from every side, the first view does not change | Yes |
+| Second round: relief read from the light and dark of the paint itself | Ridges catch the window light while walking | Yes |
+| Wall and table in arbitrary scale | Strokes three times too coarse next to the painting | No: the scale of the painting at that distance |
+| His real wall behind the bouquet, holes filled | Flower paint leaked onto it as brown ghosts: the noise on the edge also opened the mask | Only noise that makes the hole larger, and mask the vase and stray petal tips too |
+| New things on the floor | A paint box stood on the starting point and nobody could move | Run tools/walk.py after every new object |
+
+## Lemmen, The Beach at Heist
+- Colour straight from the painting beats palettes for dot painting. The ground and the sky hold a map that says for every place where in the painting its paint comes from (`ink` in `World.field`, `uInk` in the sky). First view after the entrance: 20 of 21 colour areas within the limits.
+- Remove the objects from that source first (`tools/ink_lemmen.py`), otherwise the boat stays behind as a stain on the sand.
+- Beyond the frame the picture is mirrored. Mirrored exactly it shows as an arch in the sky; letting one side run on more slowly solves it.
+- Sky dots that drift far with the colour of their birthplace wipe out fine shapes (the fingers of the cloud). Keep the drift under about one dot and a half.
+- Marks on models: watch the `max` of a batch. Large flat faces go bare when the limit is reached, small parts do not, so it looks like a fault in the normals.
+- Things that travel now get their detail from where they are, not from where they were made.
+
+## Franz Marc, The Red Horses: drawing time
+- Work out first whose paint a place gets, and only then the paint itself. Most of the first view is the painter's own, so the other half of the work can be skipped.
+- Ground seen from above needs the brushwork texture once, not from three sides.
+- A play test that only just misses its limit is a message about the drawing time. Do not repeat it until it passes.
+- Two sessions worked on the same project. Fetch before the push, keep both sides, build again and test the combined version.

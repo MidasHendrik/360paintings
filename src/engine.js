@@ -62,11 +62,17 @@ out vec2 vUv;out vec3 vCol,vCol2,vT,vS,vV;out float vThick;
 #ifdef FIELD
 in vec4 iA; // x, z inside the cell, rank, seed
 uniform sampler2D uNear,uFar,uPal,uRefl;uniform vec4 uMapSize; // near size, far size, centre
+#ifdef INK
+uniform sampler2D uInk,uInkN,uInkF; // the painting, and for every place on the ground where in the painting its colour comes from: u, v, spread, brightness
+#endif
 uniform vec4 uMat[16];uniform vec4 uMat2[16];uniform float uR0,uEye;uniform mat4 uReflVP;
 #else
 in vec4 iPos,iDir,iNor,iCol;in vec2 iSize;
 #endif
 #ifdef SKY
+#ifdef INK
+uniform sampler2D uInk,uInkS;uniform vec4 uInkV; // inside the picture the place is worked out exactly: focal length across and up, horizon, height of the eye
+#endif
 uniform sampler2D uSkyCol,uSkyDir;uniform vec4 uSky;uniform float uSmoke,uAcc; // uSky: speed (radians/s), life (s), radius, size
 vec2 skyUv(vec3 d){return vec2(atan(d.x,-d.z)/6.28318+.5,(asin(clamp(d.y,-1.,1.))+.12)/1.69);}
 #endif
@@ -105,7 +111,13 @@ void main(){
   else{P.y+=up*(.68+.45*r3)+.1*gust;D=normalize(vec3(fl.x+.5*gust,.03+gust*.28+(r1-.5)*.5,fl.y));L*=.8*(1.+.12*gust);}
  }
  float cs=cloudAt(w);bool sh=r4*.9+.05<max(m.z,cs*.8);if(uEars>0.&&a.z>.5&&!ear&&fract(r4*5.1)>smoothstep(4.,22.,d)*.72+.08)sh=true;vec2 pu=vec2((floor(r3*8.)+.5)/8.,(float(id*2+(sh?1:0))+.5)/32.);C=texture(uPal,pu).rgb;
+ #ifdef INK
+ {vec4 k=near?texture(uInkN,mu):texture(uInkF,mu);vec2 q=k.xy+(vec2(r2,fract(r3*7.31+r1))-.5)*k.z*vec2(1.,.6);if(b.y>0.)q.y+=uLive*(.0030*sin(w.x*.13+w.y*.06-uTime*.55)+.0016*sin(w.x*.31-w.y*.17-uTime*.9))*smoothstep(400.,60.,d);C=textureLod(uInk,q,.6).rgb;
+  if(uVibe>0.){float s=sin(uTime*(.3+.5*r2)*uLive+r1*40.);C=mix(C,textureLod(uInk,q+(vec2(r3,r1)-.5)*.012,.6).rgb,smoothstep(-.2,.2,s));g*=1.+.1*uVibe*s;}
+  vec3 mn=textureLod(uInk,q,4.5).rgb;C=clamp(mn+(C-mn)*1.55,0.,1.)*k.w;}
+ #else
  if(uVibe>0.){vec2 pv=vec2((floor(fract(r3+.37+r1*.5)*8.)+.5)/8.,pu.y);float q=sin(uTime*(.45+.8*r2)*uLive+r1*40.);C=mix(C,texture(uPal,pv).rgb,smoothstep(-.35,.35,q)*uVibe);g*=1.+.1*uVibe*q;}
+ #endif
  C*=1.+(r1-.5)*.1;C*=mix(vec3(1),vec3(.84,.88,.98),cs*.6);
  if(a.z>0.)C*=1.+gust*.24;else if(uPulse>0.&&b.y<=0.){float q=sin(uTime*(.5+.6*r2)*uLive+r1*30.);g*=1.+.12*q;cv+=.3*q;}
  if(b.y<=0.)P=align(P);
@@ -131,6 +143,9 @@ void main(){
  {float per=uSky.y*(.75+.5*hq),ck=uTime/per+seed*7.,cyc=floor(ck),ph=ck-cyc;vec2 rr=vec2(h1(vec2(cyc,seed*91.)),h1(vec2(cyc+3.1,seed*57.)));
   vec3 d0=normalize(iPos.xyz+vec3(0,6,0)),te=normalize(vec3(-d0.z,0,d0.x)+1e-5),ue=cross(te,d0);if(ue.y<0.)ue=-ue;d0=normalize(d0+(te*(rr.x-.5)+ue*(rr.y-.5))*uSky.w*2.5);
   vec2 su=skyUv(d0);vec3 cc=textureLod(uSkyCol,su+vec2(.0016*sin(uTime*.07+d0.y*9.),.008*sin(uTime*.09+d0.x*7.))*uLive,0.).rgb;
+  #ifdef INK
+  {vec2 wo=vec2(.0012*sin(uTime*.05+d0.y*5.),.0006*sin(uTime*.07+d0.x*7.))*uLive;vec4 k=textureLod(uInkS,su+wo,0.);if(uInkV.x>0.&&d0.z<-.1){vec3 e=d0;e.y-=uInkV.w;vec2 f=vec2(.5+e.x/-e.z*uInkV.x,uInkV.z+e.y/-e.z*uInkV.y)+wo*vec2(4.,2.);if(f.x>.003&&f.x<.997&&f.y>uInkV.z+.003&&f.y<.997)k=vec4(f,.0016,1.);}vec2 q=k.xy+(vec2(rr.x,hq)-.5)*k.z*vec2(1.,.6);cc=textureLod(uInk,q,.6).rgb;vec3 mn=textureLod(uInk,q,4.5).rgb;cc=clamp(mn+(cc-mn)*1.25,0.,1.)*k.w;}
+  #endif
   cc=cc*uGain+uAdd;float fromPh=0.;if(uPh.y>0.){vec3 sb=spot(uSpP+d0*uSky.z);if(sb.z>0.&&all(greaterThan(sb.xy,vec2(.004)))&&all(lessThan(sb.xy,vec2(.996)))&&abs(texture(uDepth,sb.xy).a)>uSky.z*.6){if(uTr>0.&&min(sb.y,1.-sb.y)>.012&&min(sb.x,1.-sb.x)>.012+.15*fract(seed*57.3)){kill();return;}fromPh=uPh.y*smoothstep(0.,.05,min(min(sb.x,1.-sb.x),1.-sb.y));cc=mix(cc,textureLod(uPhoto,sb.xy,uPh.w).rgb,fromPh);}}
   float len=uSky.x*per*uLive;vec3 q=d0,v=te;float ph2=ph-.5;
   #ifdef DOTS
@@ -251,15 +266,17 @@ export class World{
     m: {pos, nor, uv, col (tint), sway, idx}. o: amb/dir (how much the light does), rim (dark contour where the form turns away), rep, flut (own movement in metres), shift [x, y] speed of the picture */
  paper(m,img,o={}){const g=new THREE.BufferGeometry(),A=(k,a,n)=>g.setAttribute(k,new THREE.BufferAttribute(a instanceof Float32Array?a:new Float32Array(a),n)),n=m.pos.length/3;A('position',m.pos,3);A('normal',m.nor,3);A('uv',m.uv,2);A('color',m.col||new Float32Array(n*3).fill(1),3);A('sway',m.sway||new Float32Array(n),1);g.setIndex(m.idx);
   const C=this.papers||(this.papers=new Map()),key=[img.src?img.src.slice(-90)+img.width:0,o.rep||0].join();let t=C.get(key);if(!t){t=new THREE.Texture(img);if(o.rep)t.wrapS=t.wrapT=o.rep===2?THREE.MirroredRepeatWrapping:THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;t.needsUpdate=true;C.set(key,t)}
-  const q=new THREE.Mesh(g,new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,side:THREE.DoubleSide,uniforms:{...this.U,uTex:{value:t},uLt:{value:new THREE.Vector2(o.amb??.72,o.dir??.42)},uRimP:{value:o.rim||0},uRimC:{value:new THREE.Vector3(...(o.rimCol||[.1,.15,.27]))},uFlut:{value:o.flut||0},uCurt:{value:o.curtain||0},uFix:{value:o.flat?1:0}},
+  const q=new THREE.Mesh(g,new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,side:THREE.DoubleSide,uniforms:{...this.U,uTex:{value:t},uLt:{value:new THREE.Vector2(o.amb??.72,o.dir??.42)},uRimP:{value:o.rim||0},uRimC:{value:new THREE.Vector3(...(o.rimCol||[.1,.15,.27]))},uFlut:{value:o.flut||0},uCurt:{value:o.curtain||0},uBump:{value:o.bump||0},uFix:{value:o.flat?1:0}},
    vertexShader:`precision highp float;in vec3 color;in float sway;uniform float uTime,uFlut,uCurt;${WIND}out vec3 vC,vN,vP;out vec2 vU;void main(){vec4 p=modelMatrix*vec4(position,1.);float go=smoothstep(0.,5.,uTime)*uLive,t=uTime;
     if(uFlut>0.&&sway>0.){vec3 q=p.xyz*6.;p.xyz+=go*sway*uFlut*vec3(sin(t*.83+p.x*2.1+p.y*1.7)+.35*sin(t*2.1+q.y+q.z),.45*sin(t*1.13+p.x*3.1)+.25*sin(t*1.9+q.x),.8*sin(t*.71+p.y*2.3)+.35*sin(t*2.4+q.x+q.y));}
     if(uCurt>0.){float a=sway*sway;p.x+=go*uCurt*a*(.62+.34*sin(t*.6+position.z*.8)+.18*sin(t*1.3+position.z*7.)+.08*sin(t*2.7+position.y*6.));p.z+=go*uCurt*a*.18*sin(t*.9+position.y*3.);}
     vP=p.xyz;vN=mat3(modelMatrix)*normal;vC=color;vU=uv;gl_Position=projectionMatrix*viewMatrix*p;}`,
-   fragmentShader:`precision highp float;precision highp sampler2D;in vec3 vC,vN,vP;in vec2 vU;out vec4 o;uniform sampler2D uTex;uniform vec2 uLt;uniform vec3 uSun,uRimC,uSpP,uSpR,uSpU,uSpF;uniform vec4 uSpT;uniform float uRimP,uPass,uFix;${PHOTO}
+   fragmentShader:`precision highp float;precision highp sampler2D;in vec3 vC,vN,vP;in vec2 vU;out vec4 o;uniform sampler2D uTex;uniform vec2 uLt;uniform vec3 uSun,uRimC,uSpP,uSpR,uSpU,uSpF;uniform vec4 uSpT;uniform float uRimP,uPass,uFix,uBump,uTime;${PHOTO}
+   float lum(vec2 u){return dot(texture(uTex,u).rgb,vec3(.35,.5,.15));}
    float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
    vec3 spot(vec3 p){vec3 r=p-uSpP;float z=dot(r,uSpF);return vec3(vec2(dot(r,uSpR)/uSpT.y,dot(r,uSpU))/max(z,.01)/uSpT.x*.5+.5+vec2(0.,uSpT.w*.5),z);}
    void main(){vec3 c=texture(uTex,vU).rgb*vC,n=normalize(vN),V=normalize(cameraPosition-vP);if(uFix<.5&&dot(n,V)<0.)n=-n;c*=uLt.x+uLt.y*max(dot(n,uSun),0.);
+    if(uBump>0.){/* thick paint: light paint lies higher. The ridges catch the light of the window and glint as one walks past */vec3 px=dFdx(vP),py=dFdy(vP),r1=cross(py,n),r2=cross(n,px);float dt=dot(px,r1),h=lum(vU),hx=clamp(lum(vU+dFdx(vU))-h,-.2,.2)*uBump,hy=clamp(lum(vU+dFdy(vU))-h,-.2,.2)*uBump;vec3 g=sign(dt)*(hx*r1+hy*r2);vec3 m=normalize(max(abs(dt),1e-12)*n-g);float k=clamp(dot(m,uSun)-dot(n,uSun),-.5,.5);c*=1.+.5*k;c+=vec3(1.,.95,.75)*.22*(pow(max(dot(m,normalize(uSun+V)),0.),30.)-pow(max(dot(n,normalize(uSun+V)),0.),30.))*step(0.,dot(n,uSun)+.3);}
     if(uRimP>0.){float k=abs(dot(n,V)),b=vn(vU*vec2(90.,60.))*.10+vn(vU*vec2(420.,260.))*.06;c=mix(c,uRimC*(.8+.5*vn(vU*vec2(300.,40.))),uRimP*smoothstep(.40,.26,k+b));}
     vec3 s=spot(vP);if(uPass>.5){o=vec4(c,s.z);return;}float e=outside(s);if(e<=0.&&uPh.z>0.)c=mix(c,texture(uPhoto,s.xy).rgb,uPh.z);
     if(uDraw<3.&&e>0.)c=mix(uWall,c,smoothstep(.1,.35,uDraw-1.2*e+.3*(vn(s.xy*vec2(26.,14.))-.5)));o=vec4(c,1.);}`}));q.frustumCulled=!o.always;q.layers.enable(1);if(this.group)this.group.push(q);this.scene.add(q);return q}
@@ -284,18 +301,19 @@ export class World{
   list.forEach((m,i)=>{P.set([...m.p,(i+.5)/n],i*4);D.set([q(m.d[0]),q(m.d[1]),q(m.d[2]),q((m.cv||0)/2)],i*4);N.set([q(m.n[0]),q(m.n[1]),q(m.n[2]),q(m.sway||0)],i*4);S.set([m.L,m.W],i*2);C.set([...m.c.map(x=>Math.round(clamp(x)*255)),Math.floor(rnd()*255)],i*4);b.expandByPoint(v.set(...m.p));wm+=m.W/n});
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',this.quad.p);g.setIndex(this.quad.i);const A=(k,a,s,nm)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(a,s,nm));A('iPos',P,4);A('iDir',D,4,true);A('iNor',N,4,true);A('iSize',S,2);A('iCol',C,4,true);
   g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());g.boundingSphere.radius+=opt.pad||1;g.instanceCount=n;
-  const mat=this.material(opt.sky?{SKY:1,...(this.o.brush==='dot'?{DOTS:1}:{})}:opt.traced?{TRACED:1}:{},{...(opt.sky||{}),...(opt.wag?{uWag:new THREE.Vector3(...opt.wag)}:{}),...(opt.flap?{uFlap:new THREE.Vector2(...opt.flap)}:{}),...(opt.vibe!==undefined?{uVibe:opt.vibe}:{}),...(opt.pulse!==undefined?{uPulse:opt.pulse}:{}),...(opt.loose!==undefined?{uLoose:opt.loose}:{}),...(opt.loose===0?{uKeep:0,uHaze:0}:{}),uAl:opt.sky||opt.fixed?0:1,uKeep:this.group&&!this.keepPhoto||opt.sky||opt.loose===0?0:1,uRim:opt.rim||0,uRimCol:new THREE.Vector3(...(opt.rimCol||[0,0,0])),uSway:opt.sway||0,uFlow:opt.flow||0,uMaxS:opt.maxS||8,uSpread:opt.spread||0,uLift:opt.lift||0,uWmin:opt.sky?.09:.01});
+  const mat=this.material(opt.sky?{SKY:1,...(opt.sky.uInk?{INK:1}:{}),...(this.o.brush==='dot'?{DOTS:1}:{})}:opt.traced?{TRACED:1}:{},{...(opt.sky||{}),...(opt.wag?{uWag:new THREE.Vector3(...opt.wag)}:{}),...(opt.flap?{uFlap:new THREE.Vector2(...opt.flap)}:{}),...(opt.vibe!==undefined?{uVibe:opt.vibe}:{}),...(opt.pulse!==undefined?{uPulse:opt.pulse}:{}),...(opt.loose!==undefined?{uLoose:opt.loose}:{}),...(opt.loose===0?{uKeep:0,uHaze:0}:{}),uAl:opt.sky||opt.fixed?0:1,uKeep:this.group&&!this.keepPhoto||opt.sky||opt.loose===0?0:1,uRim:opt.rim||0,uRimCol:new THREE.Vector3(...(opt.rimCol||[0,0,0])),uSway:opt.sway||0,uFlow:opt.flow||0,uMaxS:opt.maxS||8,uSpread:opt.spread||0,uLift:opt.lift||0,uWmin:opt.sky?.09:.01});
   const o=new THREE.Mesh(g,mat);this.scene.add(o);if(this.group)this.group.push(o);this.batches.push({o,n,w:wm,s:g.boundingSphere,maxS:opt.maxS||8});return o}
  // ground. fn(x,z) gives {h, m, s, a}: height, material number, shadow 0..1, direction. mats: list of {pal, shade, ...}
  field(fn,mats,f){this.f=f;this.fn=fn;const make=(size,n)=>{const d=new Uint16Array(n*n*4),F=THREE.DataUtils.toHalfFloat;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=fn(f.cx+((i+.5)/n-.5)*size,f.cz+((j+.5)/n-.5)*size),k=(j*n+i)*4;d[k]=F(q.h);d[k+1]=F(q.m);d[k+2]=F(q.s||0);d[k+3]=F(q.a||0)}
    const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t};
+  const inkMap=(size,n)=>{const d=new Uint16Array(n*n*4),F=THREE.DataUtils.toHalfFloat;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=fn(f.cx+((i+.5)/n-.5)*size,f.cz+((j+.5)/n-.5)*size).ink,k=(j*n+i)*4;for(let e=0;e<4;e++)d[k+e]=F(q[e])}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t};
   const near=make(f.near,f.nearN||1024),far=make(f.far,768),pd=new Uint8Array(8*32*4).fill(255),m1=[],m2=[];
   for(let k=0;k<16;k++){const m=mats[k];m1.push(new THREE.Vector4(...(m?[m.len||1.6,m.wid||1,m.up||0,m.bend||0]:[1,1,0,0])));m2.push(new THREE.Vector4(...(m?[m.spread??1,m.reflect||0,m.tilt||0,m.dens||1]:[1,0,0,1])));if(m)for(let i=0;i<8;i++){pd.set(m.pal[i%m.pal.length].map(x=>x*255),(k*16+i)*4);pd.set((m.shade||m.pal)[i%(m.shade||m.pal).length].map(x=>x*255),(k*16+8+i)*4)}}
   const pt=new THREE.DataTexture(pd,8,32,THREE.RGBAFormat);pt.needsUpdate=true;
-  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{})},{uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uAl:f.fixed?0:1,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
+  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{}),...(f.ink?{INK:1}:{})},{...(f.ink?{uInk:f.ink,uInkN:inkMap(f.near,f.nearN||1024),uInkF:inkMap(f.far,768)}:{}),uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uAl:f.fixed?0:1,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
   // underpainting of the ground: fine grid near the middle, coarse further away
   const ax=[];for(let v=-f.far/2;v<f.far/2;){ax.push(v);const a=Math.abs(v);v+=a<f.fine?f.step:Math.min(f.coarse||12,f.step+(a-f.fine)*.12)}ax.push(f.far/2);const n=ax.length,pos=new Float32Array(n*n*3),idx=[],col=[],mean=mats.map(m=>[m.pal,m.shade||m.pal].map(p=>[0,1,2].map(i=>p.reduce((s,c)=>s+c[i],0)/p.length*(m.dark||.86))));
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=f.cx+ax[i],z=f.cz+ax[j],q=(f.baseFn||fn)(x,z);const wet=f.water&&!!(mats[q.m]&&mats[q.m].reflect);pos.set([x,(wet?f.raw(x,z)-.03:q.h-(mats[q.m].drop??.02)),z],(j*n+i)*3);const a=mean[wet?1:q.m];col.push([0,1,2].map(k=>a[0][k]+(a[1][k]-a[0][k])*(q.s||0)));if(i<n-1&&j<n-1){const a=j*n+i;idx.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=f.cx+ax[i],z=f.cz+ax[j],q=(f.baseFn||fn)(x,z);const wet=f.water&&!!(mats[q.m]&&mats[q.m].reflect);pos.set([x,(wet?f.raw(x,z)-.03:q.h-(mats[q.m].drop??.02)),z],(j*n+i)*3);const a=mean[wet?1:q.m];if(q.c)col.push(q.c);else col.push([0,1,2].map(k=>a[0][k]+(a[1][k]-a[0][k])*(q.s||0)));if(i<n-1&&j<n-1){const a=j*n+i;idx.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
   let ci=0;const g=this.base({pos,idx},()=>col[ci++],true,null,f.fixed);g.layers.disable(1);this.groundMesh=g;if(f.water){0}g.material=this.underMat({},f.fixed);g.material.uniforms.uGr={value:-1};g.material.uniforms.uCarve={value:0};if(f.water)g.material.uniforms.uFloor={value:-.55};
   if(f.water){const h=f.far/2,wp=[];const k=24,wi=[];for(let j=0;j<=k;j++)for(let i=0;i<=k;i++){wp.push(f.cx-h+i/k*2*h,-.008,f.cz-h+j/k*2*h);if(i<k&&j<k){const a=j*(k+1)+i;wi.push(a,a+k+1,a+1,a+1,a+k+1,a+k+2)}}this.base({pos:wp,idx:wi},mean[2][0],true,null,true).layers.disable(1)}
   // rings of cells; every ring has its own set of random places
@@ -319,7 +337,7 @@ export class World{
  // the original as a slide: load it, and store how far away everything is, so that nothing behind something else gets its colour
  photo(img,keep){const U=this.U,t=new THREE.Texture(img);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;U.uPhoto.value=t;
   const rt=new THREE.WebGLRenderTarget(1024,768,{type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),c=new THREE.PerspectiveCamera(2*Math.atan(U.uSpT.value.x)*180/Math.PI,U.uSpT.value.y,.05,20000),m=new THREE.Matrix4().makeBasis(U.uSpR.value,U.uSpU.value,U.uSpF.value.clone().negate());c.position.copy(U.uSpP.value);c.quaternion.setFromRotationMatrix(m);c.updateMatrixWorld();if(this.o.shift)c.projectionMatrix.elements[9]=-this.o.shift;
-  const was=[];this.scene.traverse(o=>{if(o.isMesh){was.push([o,o.visible]);if(!('uPass' in o.material.uniforms)||o.geometry.isInstancedBufferGeometry)o.visible=false}});for(const f of this.anim)f(this.t);U.uDepth.value=null;U.uPass.value=1;this.R.setRenderTarget(rt);this.R.setClearColor(0xffffff);this.R.clear();this.R.render(this.scene,c);this.R.setRenderTarget(null);this.R.setClearColor(0);U.uPass.value=0;for(const[o,v]of was)o.visible=v;U.uDepth.value=rt.texture;this.pd=rt;U.uPh.value.set(0,keep,0,1.2);this.match(img)}
+  const was=[];this.scene.traverse(o=>{if(o.isMesh){was.push([o,o.visible]);if(!('uPass' in o.material.uniforms)||o.geometry.isInstancedBufferGeometry)o.visible=false}});for(const f of this.anim)f(this.t);U.uDepth.value=null;U.uPass.value=1;this.R.setRenderTarget(rt);this.R.setClearColor(0xffffff);this.R.clear();this.R.render(this.scene,c);this.R.setRenderTarget(null);this.R.setClearColor(0);U.uPass.value=0;for(const[o,v]of was)o.visible=v;U.uDepth.value=rt.texture;this.pd=rt;U.uPh.value.set(0,keep,0,1.2);if(!this.o.own)this.match(img)}
  // beyond the frame the sky and the ground get the same tone as in the original: compare averages of what is seen inside the frame
  match(img){const W=256,H=192,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);const ph=x.getImageData(0,0,W,H).data,px=new Float32Array(1024*768*4);this.R.readRenderTargetPixels(this.pd,0,0,1024,768,px);this.px=px;
   const st=[0,1].map(()=>({n:0,a:[0,0,0],b:[0,0,0],aa:[0,0,0],bb:[0,0,0]}));for(let j=4;j<H-4;j++)for(let i=4;i<W-4;i++){const q=((767-j*4-2)*1024+i*4+2)*4,z=px[q+3],s=z<0?st[1]:z>(this.o.sky||250)?st[0]:null;if(!s)continue;s.n++;for(let c=0;c<3;c++){const a=px[q+c]/(z<0?this.o.dark||.9:1),b=ph[(j*W+i)*4+c]/255;if(c===0&&Math.hypot(...[0,1,2].map(e=>px[q+e]/(z<0?this.o.dark||.9:1)-ph[(j*W+i)*4+e]/255))>.42){s.n--;break}s.a[c]+=a;s.b[c]+=b;s.aa[c]+=a*a;s.bb[c]+=b*b}}
@@ -344,7 +362,7 @@ export class World{
     for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const ax=clamp(p.x,i*S,i*S+S)-p.x,az=clamp(p.z,j*S,j*S+S)-p.z,dn=Math.hypot(ax,az),fx=Math.max(Math.abs(i*S-p.x),Math.abs(i*S+S-p.x)),fz=Math.max(Math.abs(j*S-p.z),Math.abs(j*S+S-p.z));if(dn>max)continue;let lo=gy,hi=gy,near=Math.min(dy,1.2);/* land with large differences in height: know the height of every cell, to skip what is out of sight */if(this.f.relief){const e=this.extent(k,i,j,S);lo=e[0];hi=e[1];near=Math.max(0,lo-p.y,p.y-hi);if(Math.hypot(dn,near)>max||Math.hypot(fx,fz,Math.max(Math.abs(p.y-lo),Math.abs(p.y-hi)))<min)continue}else if(Math.hypot(fx,fz,dy)<min)continue;
      const m=this.cell(r,c++),d=Math.max(Math.hypot(dn,near),k?r.R*.86:.3),d0=k?this.dens(r.R):1/(this.f.wmin*this.f.wmin);m.visible=true;m.geometry.instanceCount=Math.min(r.n,Math.ceil(r.n*Math.min(1,this.dens(d)/d0*1.3*(this.f.maxDens||1))));if(this.f.relief)m.geometry.boundingSphere.radius=.8+(hi-lo)/2/S;m.matrix.set(S,0,0,i*S,0,S,0,(lo+hi)/2,0,0,S,j*S,0,0,0,1);m.matrixWorldNeedsUpdate=true}
     for(;c<r.pool.length;c++)r.pool[c].visible=false}}
-  for(const b of this.batches){const d=Math.max(.3,b.s.center.distanceTo(p)-b.s.radius),s=clamp(px*d/b.w*.8,1,b.maxS);b.o.geometry.instanceCount=Math.min(b.n,Math.ceil(b.n*1.35/(s*s)))}}
+  const at=this.at_||(this.at_=new THREE.Vector3());for(const b of this.batches){at.copy(b.s.center);if(!b.o.matrixAutoUpdate)at.applyMatrix4(b.o.matrix);/* things that travel are where they are now, not where they were made */const d=Math.max(.3,at.distanceTo(p)-b.s.radius),s=clamp(px*d/b.w*.8,1,b.maxS);b.o.geometry.instanceCount=Math.min(b.n,Math.ceil(b.n*1.35/(s*s)))}}
  reflect(cam){const R=this.R;if(!this.rt){this.rt=new THREE.WebGLRenderTarget(512,320);this.rc=new THREE.PerspectiveCamera();this.rc.matrixAutoUpdate=false;this.rc.matrixWorldAutoUpdate=false;this.rc.layers.set(1);this.fieldMat.uniforms.uRefl.value=this.rt.texture}
   const m=new THREE.Matrix4().makeScale(1,-1,1);cam.updateMatrixWorld();this.rc.projectionMatrix.copy(cam.projectionMatrix);this.rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);this.rc.matrixWorldInverse.copy(cam.matrixWorldInverse).multiply(m);this.rc.matrixWorld.copy(m).multiply(cam.matrixWorld);
   this.fieldMat.uniforms.uRefl.value=null;this.U.uClip.value=1;R.setRenderTarget(this.rt);R.clear();R.render(this.scene,this.rc);R.setRenderTarget(null);this.U.uClip.value=0;this.fieldMat.uniforms.uRefl.value=this.rt.texture}

@@ -37,6 +37,9 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Seurat, Bathers: correction field | Bridge and straw hat bent from the side | No: objects moved themselves |
 | Seurat, Bathers: colours chosen by eye | Average strength 16.9 against 11.6 | No: measured per part, now 12.1 against 12.3 |
 | Caillebotte: people and carriage as thick sheets from the front | Good from the spot; blocks and slabs from the side at 1 to 2 metres | No for anything a visitor can walk round |
+| Caillebotte: 3D bodies with the painted front laid on them | Outline and picture right from the spot, real body from the side | Yes |
+| Caillebotte: painted face from every angle | Slid over the head, second moustache | No: hands over within about 17 degrees |
+| Caillebotte: models with plain light | Plastic | No: patches of tone and strokes that follow the form |
 | Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
 
 ## Bugs that cost time

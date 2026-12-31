@@ -50,6 +50,13 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Irises: modelled flowers painted with his petals, behind and around | Iris from every side | Yes |
 | Irises: wall and table joined from his paint in a grid | Squares stay visible | No: loose ragged patches |
 | Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
+| Hokusai, first version: the print cut into sheets with depth | First view close to the print; paper from the side, the same wave copied around | No |
+| Hokusai: the outline of the wave used as its cross section, swept along the crest | Hollow you can stand in, back, lip and crest from every side | Yes |
+| Hokusai: every claw of foam a small 3D shape, set where the foam ends and pointing the way the water falls | His foam from every angle | Yes. Simpler ones past 16 m, none past 62 m |
+| Hokusai: drops as a pattern on the surface | Stretched to stripes where the wave bends | No: loose flat drops, always round |
+| Hokusai: dark line drawn where the surface turns away | Broken and of changing width | No: a second, slightly larger dark shell with a width in pixels |
+| Hokusai: backs, birds, ring wave, rock and boats after his other prints | Something of his in every direction | Yes |
+| Walking the route without drawing (tools/walk.py) | Finds stuck places in half a minute; the film took ten | Yes, before every film |
 
 ## Bugs that cost time
 
@@ -65,3 +72,6 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - The number of corners costs time, not the number of pixels. Fewer corners per stroke, blocks for large groups, real heights for ground pieces: Le Bec du Hoc from 52 to under 30 ms at 2048 x 1536.
 - Ten names in the menu pushed "Step inside" off the screen on phones held sideways and cut the QR code at 1920 x 1000. Check the menu at 667 x 375, 844 x 390, 390 x 844, 1280 x 640 and 1920 x 1000 after every new painting.
 - A push in the same command as the test went out although the test had stopped. Test first, read the result, then push.
+- Mirrored copies turn their triangles inside out and the outline shell covers the shape. Mirror the shape itself, not its place.
+- The film drew three pictures for every one it kept. Move the world in small steps, draw only the last.
+- A test on a frozen copy of the build lets the next work go on. Copy the test server too, and read the log for errors, not only for the word DONE.

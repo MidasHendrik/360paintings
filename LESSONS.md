@@ -33,6 +33,10 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Impossible building: one width for all beams | Ends do not meet | No: width grows with the distance |
 | Impossible building: spacing of lines in metres | Grey far away, thick bars close by | No: spacing chosen per pixel |
 | Impossible building: triangle with an extra return beam | Overlaps itself, unreadable | No: three beams |
+| Seurat, Bathers: projection kept while walking | Dark water around the figures became bands across the river; seen at once two steps to the left | No: only during the entrance |
+| Seurat, Bathers: correction field | Bridge and straw hat bent from the side | No: objects moved themselves |
+| Seurat, Bathers: colours chosen by eye | Average strength 16.9 against 11.6 | No: measured per part, now 12.1 against 12.3 |
+| Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
 
 ## Bugs that cost time
 

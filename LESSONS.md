@@ -113,6 +113,14 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - A play test that only just misses its limit is a message about the drawing time. Do not repeat it until it passes.
 - Two sessions worked on the same project. Fetch before the push, keep both sides, build again and test the combined version.
 
+## Franz Marc, The Red Horses: second round on the horses
+- The first horses matched the painting and were still balloons from the side. A match at the painter's spot says nothing about the other seven directions.
+- Real anatomy decided it: skull with cheek, eye socket, nostril and mouth, shoulder blade, forearm, knee, cannon bone with tendons, fetlock, hoof, buttock and hamstrings. Judged in plain clay before any paint.
+- Joints first, outline second: with the joints right, the skin only had to move 2 cm on average to reach the painted outline (overlap 0.83 to 0.95). With the joints wrong, the same step crumpled the head.
+- Made once on the computer, sent as a file (4 MB for three red horses, two blue ones and the cow). The browser only unpacks.
+- His skin colour does not belong on their hair, nor his tail on the rump: compare the painted colour with the colour of the part before laying it on.
+- Thin slits (mouth, ears) and thin tips fray when they are thinner than the grid. Make them wider and shallower, or paint them.
+
 ## Hands of Fire: hands that are flames
 - Three ways compared. Opaque brush marks on a body: hair, and later solid flesh. The painting on a smooth body: clear hands, but human. The skin of the hand 18 times over, each layer further out and eaten away more by rising noise: real fire you look through. The last one won.
 - Judge the skeleton first in plain grey from four sides (tools/turn_hands.py shows the painted version). Joints get their place in the picture and a distance each; then the first view stays right.
@@ -129,3 +137,16 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Noise that rises makes blotches. Threads measured from the axis of each finger draw the finger.
 - One rule in the last step keeps all fire warm: green at most a share of red, blue at most a share of green, less when dim.
 - A tall painting starts too far away when it has to fit the screen. `view` in what a world returns (and in paintings.js) is a narrower start view; `glide` carries the visitor in until he moves himself.
+
+## Munch, The Scream
+- The perspective of the bridge is exact: all three rails keep one height, all the way. Measure the lines first; a painting that looks wild can be strict underneath.
+- At 1.9 m one pixel of the painting is one millimetre of the figure. Then a body can be built directly in the pixels of the picture.
+- Three ways for the figure: loose strokes on a body (fur, the hands disappear), smooth body with only his colours (looks like plastic), smooth body with his paint, dry lines along the height and a dark contour drawn by the shader. The last one won, for everybody else in the world too.
+- Sky, water and land as one material that throws the picture from the painter's spot onto real ground, with the paint flowing along measured stroke directions. 23 of 24 colour areas right, with about 20 drawing calls.
+- A mirrored sky shows a fold. Better: the left edge follows on the right edge, with the heights of the bands matched in numbers (dynamic time warping), four times round.
+- Where a person stood, the background was filled in darker: one step to the side and there was a stain in his shape. Take the tone of the paint around it, and let darkness belong to the place, not to the picture.
+- The picture format throws away colour under fully transparent places. Keep a little opacity.
+- A shortcut in a distance shape (skip when far from the palm) cut off the fingertips.
+- Everything outside the frame came in at once during the entrance, because its distance to the frame was one fixed number. Use the angle.
+- People who walk a fixed line walk through the visitor. Let them step aside.
+- The scan is a 1200 x 1528 reproduction; the museum's own (6703 x 8322) could not be reached. The colours follow that reproduction. Replace it when possible: tools/stage_munch.py does the rest.

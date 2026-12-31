@@ -40,6 +40,10 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 | Caillebotte: 3D bodies with the painted front laid on them | Outline and picture right from the spot, real body from the side | Yes |
 | Caillebotte: painted face from every angle | Slid over the head, second moustache | No: hands over within about 17 degrees |
 | Caillebotte: models with plain light | Plastic | No: patches of tone and strokes that follow the form |
+| Van Gogh: traced strokes in front, invented ones elsewhere | Painting ends at its own edge two steps to the side | No |
+| Van Gogh: sky continued with pieces of the painting, joined by graph cut | One sky all round, his own hand | Yes, for everything far away |
+| Van Gogh: outline blown up to a body, traced strokes around it | Right from the spot, sound from the back | Yes |
+| Van Gogh: wheat with its foot on the painted line | Hides hedge and olive | No: the line is the top of the crop |
 | Testing with stills from the spot | Missed all of the above | No: film the visitor's route |
 
 ## Bugs that cost time

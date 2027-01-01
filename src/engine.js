@@ -63,7 +63,7 @@ out vec2 vUv;out vec3 vCol,vCol2,vT,vS,vV;out float vThick;
 in vec4 iA; // x, z inside the cell, rank, seed
 uniform sampler2D uNear,uFar,uPal,uRefl;uniform vec4 uMapSize; // near size, far size, centre
 #ifdef INK
-uniform sampler2D uInk,uInkN,uInkF; // the painting, and for every place on the ground where in the painting its colour comes from: u, v, spread, brightness
+uniform float uInkC;uniform sampler2D uInk,uInkN,uInkF; // the painting, and for every place on the ground where in the painting its colour comes from: u, v, spread, brightness
 #endif
 uniform vec4 uMat[16];uniform vec4 uMat2[16];uniform float uR0,uEye;uniform mat4 uReflVP;
 #else
@@ -114,7 +114,7 @@ void main(){
  #ifdef INK
  {vec4 k=near?texture(uInkN,mu):texture(uInkF,mu);vec2 q=k.xy+(vec2(r2,fract(r3*7.31+r1))-.5)*k.z*vec2(1.,.6);if(b.y>0.)q.y+=uLive*(.0030*sin(w.x*.13+w.y*.06-uTime*.55)+.0016*sin(w.x*.31-w.y*.17-uTime*.9))*smoothstep(400.,60.,d);C=textureLod(uInk,q,.6).rgb;
   if(uVibe>0.){float s=sin(uTime*(.3+.5*r2)*uLive+r1*40.);C=mix(C,textureLod(uInk,q+(vec2(r3,r1)-.5)*.012,.6).rgb,smoothstep(-.2,.2,s));g*=1.+.1*uVibe*s;}
-  vec3 mn=textureLod(uInk,q,4.5).rgb;C=clamp(mn+(C-mn)*1.55,0.,1.)*k.w;}
+  vec3 mn=textureLod(uInk,q,4.5).rgb;C=clamp(mn+(C-mn)*uInkC,0.,1.)*k.w;}
  #else
  if(uVibe>0.){vec2 pv=vec2((floor(fract(r3+.37+r1*.5)*8.)+.5)/8.,pu.y);float q=sin(uTime*(.45+.8*r2)*uLive+r1*40.);C=mix(C,texture(uPal,pv).rgb,smoothstep(-.35,.35,q)*uVibe);g*=1.+.1*uVibe*q;}
  #endif
@@ -187,7 +187,12 @@ void main(){
  if(uLoose<=0.){float th=mix(.9,.975,fract(seed*91.7+rank*13.));g*=smoothstep(th-.012,th+.004,same(P));}
 #endif
 #ifdef TRACED
- if(uTr>0.&&sp.z>.1&&all(greaterThan(sp.xy,vec2(.002)))&&all(lessThan(sp.xy,vec2(.998)))&&sp.z<abs(texture(uDepth,sp.xy).a)*1.03+.35){float th=mix(.915,.985,fract(seed*91.7+rank*13.));g*=1.-smoothstep(th-.012,th+.004,same(P));} // seen from here the strokes traced from the original take over
+ #ifdef FIELD
+ float tk=abs(texture(uDepth,sp.xy).a)*1.25+1.5;
+ #else
+ float tk=abs(texture(uDepth,sp.xy).a)*1.03+.35;
+ #endif
+ if(uTr>0.&&sp.z>.1&&all(greaterThan(sp.xy,vec2(.002)))&&all(lessThan(sp.xy,vec2(.998)))&&sp.z<tk){float th=mix(.915,.985,fract(seed*91.7+rank*13.));g*=1.-smoothstep(th-.012,th+.004,same(P));} // seen from here the strokes traced from the original take over
 #endif
  L*=g;W*=g;
  P+=D*L*t+K*cv*L*(.0833-t*t)+Sd*W*v;
@@ -311,7 +316,7 @@ export class World{
   const[near,inkN]=f.ink?both(f.near,f.nearN||1024):[make(f.near,f.nearN||1024)],[far,inkF]=f.ink?both(f.far,f.farN||768):[make(f.far,768)],pd=new Uint8Array(8*32*4).fill(255),m1=[],m2=[];
   for(let k=0;k<16;k++){const m=mats[k];m1.push(new THREE.Vector4(...(m?[m.len||1.6,m.wid||1,m.up||0,m.bend||0]:[1,1,0,0])));m2.push(new THREE.Vector4(...(m?[m.spread??1,m.reflect||0,m.tilt||0,m.dens||1]:[1,0,0,1])));if(m)for(let i=0;i<8;i++){pd.set(m.pal[i%m.pal.length].map(x=>x*255),(k*16+i)*4);pd.set((m.shade||m.pal)[i%(m.shade||m.pal).length].map(x=>x*255),(k*16+8+i)*4)}}
   const pt=new THREE.DataTexture(pd,8,32,THREE.RGBAFormat);pt.needsUpdate=true;
-  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{}),...(f.ink?{INK:1}:{})},{...(f.ink?{uInk:f.ink,uInkN:inkN,uInkF:inkF}:{}),uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uAl:f.fixed?0:1,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
+  const R0=f.R0||3;this.fieldMat=this.material({FIELD:1,...(f.traced?{TRACED:1}:{}),...(f.water?{WATER:1}:{}),...(f.steep?{STEEP:1}:{}),...(f.ink?{INK:1}:{})},{...(f.ink?{uInk:f.ink,uInkN:inkN,uInkF:inkF,uInkC:f.inkC??1.55}:{}),uNear:near,uFar:far,uPal:pt,uRefl:null,uMapSize:new THREE.Vector4(f.near,f.far,f.cx,f.cz),uMat:m1,uMat2:m2,uAl:f.fixed?0:1,uR0:R0,uEye:f.eye||1.6,uWmin:f.wmin,uMaxS:1,uSpread:0,uLift:f.lift||0,uRim:0,uRimCol:new THREE.Vector3(),uSway:0,uFlow:0});
   // underpainting of the ground: fine grid near the middle, coarse further away
   const ax=[];for(let v=-f.far/2;v<f.far/2;){ax.push(v);const a=Math.abs(v);v+=a<f.fine?f.step:Math.min(f.coarse||12,f.step+(a-f.fine)*.12)}ax.push(f.far/2);const n=ax.length,pos=new Float32Array(n*n*3),idx=[],col=[],mean=mats.map(m=>[m.pal,m.shade||m.pal].map(p=>[0,1,2].map(i=>p.reduce((s,c)=>s+c[i],0)/p.length*(m.dark||.86))));
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=f.cx+ax[i],z=f.cz+ax[j],q=(f.baseFn||fn)(x,z);const wet=f.water&&!!(mats[q.m]&&mats[q.m].reflect);pos.set([x,(wet?f.raw(x,z)-.03:q.h-(mats[q.m].drop??.02)),z],(j*n+i)*3);const a=mean[wet?1:q.m];if(q.c)col.push(q.c);else col.push([0,1,2].map(k=>a[0][k]+(a[1][k]-a[0][k])*(q.s||0)));if(i<n-1&&j<n-1){const a=j*n+i;idx.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
@@ -346,11 +351,11 @@ export class World{
   const set=(m,t)=>{if(!t||!m.uniforms)return;m.uniforms.uGain={value:t[0]};m.uniforms.uAdd={value:t[1]}};this.scene.traverse(q=>{if(!q.isMesh)return;const m=q.material;if(m.defines&&m.defines.SKY)set(m,tone[0]);else if(m===this.fieldMat||q===this.groundMesh)set(m,tone[1]);else if(q.userData.dome)set(m,tone[0])})}
  /* strokes traced from the original (tools/trace.py), laid onto the world: every stroke looks around its own place for the surface whose colour suits it best.
     Seen from the painter's spot the picture stays exactly the same, whatever the distance. o.sway(p), o.flow for the sky */
- trace(buf,o={}){const U=this.U,rt=this.pd,Wd=rt.width,Hd=rt.height,px=this.px;const v=new DataView(buf),n=buf.byteLength/12,tn=U.uSpT.value.x,ra=U.uSpT.value.y,Rr=U.uSpR.value.toArray(),Uu=U.uSpU.value.toArray(),Ff=U.uSpF.value.toArray(),P0=U.uSpP.value.toArray(),far=o.far||300;
-  const at=(x,y)=>{const i=Math.min(Wd-1,Math.max(0,Math.floor(x*Wd))),j=Math.min(Hd-1,Math.max(0,Math.floor((1-y)*Hd)));return(j*Wd+i)*4},un=(x,y,z)=>{const a=(x*2-1)*tn*ra*z,b=(1-y*2)*tn*z;return[0,1,2].map(i=>P0[i]+Rr[i]*a+Uu[i]*b+Ff[i]*z)},near=[],sky=[],ring=[[0,0,0]];for(const r of[6,13,22,34])for(let k=0;k<8;k++)ring.push([Math.cos(k*.785+r)*r/1000,Math.sin(k*.785+r)*r/1000,r]);
+ trace(buf,o={}){if(!this.px){this.px=new Float32Array(1024*768*4);this.R.readRenderTargetPixels(this.pd,0,0,1024,768,this.px)}const U=this.U,rt=this.pd,Wd=rt.width,Hd=rt.height,px=this.px;const v=new DataView(buf),n=buf.byteLength/12,tn=U.uSpT.value.x,ra=U.uSpT.value.y,Rr=U.uSpR.value.toArray(),Uu=U.uSpU.value.toArray(),Ff=U.uSpF.value.toArray(),P0=U.uSpP.value.toArray(),far=o.far||300;
+  const at=(x,y)=>{const i=Math.min(Wd-1,Math.max(0,Math.floor(x*Wd))),j=Math.min(Hd-1,Math.max(0,Math.floor((1-y)*Hd)));return(j*Wd+i)*4},un=(x,y,z)=>{const a=(x*2-1)*tn*ra*z,b=(1-y*2-U.uSpT.value.w)*tn*z;return[0,1,2].map(i=>P0[i]+Rr[i]*a+Uu[i]*b+Ff[i]*z)},near=[],sky=[],ring=[[0,0,0]];for(const r of[6,13,22,34])for(let k=0;k<8;k++)ring.push([Math.cos(k*.785+r)*r/1000,Math.sin(k*.785+r)*r/1000,r]);
   for(let i=0;i<n;i++){const q=i*12,x=v.getUint16(q,true)/65535,y=v.getUint16(q+2,true)/65535,a=v.getUint8(q+4)/255*Math.PI,bend=v.getInt8(q+5)/127,len=v.getUint8(q+6)/1000,wd=v.getUint8(q+7)/8000,c=[v.getUint8(q+8)/255,v.getUint8(q+9)/255,v.getUint8(q+10)/255];
    let best=9,z=0,gr=false;for(const[dx,dy,r]of ring){const k=at(x+dx/ra,y+dy),e=Math.hypot(px[k]-c[0],px[k+1]-c[1],px[k+2]-c[2])+r*.011;if(e<best&&px[k+3]){best=e;z=Math.abs(px[k+3]);gr=px[k+3]<0}}
-   if(!z||gr&&!o.ground||z>far&&best>.36||x<.012||x>.988||y<.012||y>.988||z>far&&((i*.618)%1)*.16>Math.min(x,1-x)+.004)continue;const dx=Math.cos(a)*len/2,dy=Math.sin(a)*len/2;const end=s=>{const k=at(x+s*dx/ra,y+s*dy),w=Math.abs(px[k+3]);return w&&Math.abs(w-z)<z*.05?w:z},lift=1-(o.order??.012)*i/n,z0=end(-1)*lift,z1=end(1)*lift,A=un(x-dx/ra,y-dy,z0),B=un(x+dx/ra,y+dy,z1),d=[0,1,2].map(j=>B[j]-A[j]),L=Math.hypot(...d),p=[0,1,2].map(j=>(A[j]+B[j])/2),m=p.map((t,j)=>P0[j]-t),l=Math.hypot(...m);
+   if(!z||gr&&!o.ground||z>far&&o.sky===false||z>far&&best>.36||x<.012||x>.988||y<.012||y>.988||z>far&&((i*.618)%1)*.16>Math.min(x,1-x)+.004)continue;const dx=Math.cos(a)*len/2,dy=Math.sin(a)*len/2;const end=s=>{const k=at(x+s*dx/ra,y+s*dy),w=Math.abs(px[k+3]);return w&&Math.abs(w-z)<z*.05?w:z},lift=1-(o.order??.012)*i/n,z0=end(-1)*lift,z1=end(1)*lift,A=un(x-dx/ra,y-dy,z0),B=un(x+dx/ra,y+dy,z1),d=[0,1,2].map(j=>B[j]-A[j]),L=Math.hypot(...d),p=[0,1,2].map(j=>(A[j]+B[j])/2),m=p.map((t,j)=>P0[j]-t),l=Math.hypot(...m);
    (z>far?sky:near).push({p,d:d.map(t=>t/L),n:m.map(t=>t/l),cv:-bend,L:L*1.08,W:wd*2*tn*z*1.12,c,sway:o.sway&&z<far?o.sway(p):0})}
   const k={fixed:true,maxS:1.5,streak2:o.streak2,loose:0,lift:0,pulse:0,pad:1};this.marks(near,{...k,sway:1,split:o.split||0});this.marks(sky,{...k,flow:o.flow||0,pad:60});U.uTr.value=1;U.uCarve.value=o.carve??.5;return near.length+sky.length}
  /* the entrance, t in seconds. First only the original; then its strokes come loose one by one in the original colours; the world grows on beyond the frame;

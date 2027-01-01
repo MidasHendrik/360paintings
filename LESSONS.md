@@ -168,6 +168,26 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - People who walk a fixed line walk through the visitor. Let them step aside.
 - The scan is a 1200 x 1528 reproduction; the museum's own (6703 x 8322) could not be reached. The colours follow that reproduction. Replace it when possible: tools/stage_munch.py does the rest.
 
+## Franz Marc, The Red Horses: third round, one real horse in three poses
+- The second horses had muscles and a face, and still looked warped when walking round them: humped croup, pillar necks. Cause: every joint was placed by eye on the painting, so bones had any length the picture suggested, and then the skin was bent to the painted outline.
+- Now there is one horse with the measures of a real one (`tools/horse/skeleton.mjs`: height = length = 2.5 heads, croup as high as the withers, chest just under half the height). Judge that one first, standing square, in clay. Everything wrong there comes back in every pose.
+- The pose is solved, not drawn (`solve.mjs`): bones keep their length, joints turn within what a horse can, hooves stand on the land, and the joints have to come as close as possible to the painted ones. Left over: 2 to 5 cm on average. Bones that do not fit show where the painter bent the truth.
+- The body never moves towards the painted outline any more. Only his paint shifts a little to lie on the right place. At his own spot you see his paint; two steps on the horse has its own paint on all sides, so no painted line or mane ends up on the wrong place.
+- The same skeleton gives the blue horses, the cow and the deer: another pose, other measures, horns, an udder.
+- A muscle as a chain of short pieces leaves ripples; one smooth spindle does not. Volumes that stop with a flat end inside the body show as rings: let them taper.
+- Draw the eye as an eye (pupil lying flat, brown around it, small light). A black ball looks like a toy.
+
+## Van Gogh, A Wheatfield, with Cypresses: a smaller world, a whole picture in every direction
+- The world was 50 metres in radius. Every stroke was fine, and still the other directions looked poor: empty grass in front, small things on a flat horizon. Not the detail was missing but the layers.
+- His picture has five of them: something at your feet, a field with a clear direction, a dark hedge with bushes of different shapes, one tall group, hills above it. Every direction now gets these five, with its own subject: farm and flower garden, blossoming orchard, harvest, olives, irises, wheat.
+- From 50 to 21.5 metres. Things stand at 5 to 20 metres instead of 20 to 45, so they are two or three times as large on the screen with the same number of strokes.
+- The land climbs about a metre towards the edge. Fields then stand up like in the painting, and nobody sees the end of the world.
+- The edge itself is three rows of his own bushes and trees, painted only on the inside.
+- Hills cut out of a painting have holes where trees stood in front. Carry on the line of the top, fill the body from a clean part of the same range, and let neighbours overlap by half; otherwise there are sharp notches between them.
+- A tree in blossom needs a block as wide as its crown, or the visitor walks with his face through the strokes.
+- Lines made of strokes must overlap well, or a corner of a house becomes a dashed line from close by.
+- A saved skill can hold at most 200 files. Leave out results of scripts and tools no world uses any more.
+
 ## Vermeer, The Milkmaid
 - A person who looks real in the painting needs a real body first. A free body with bones and 1258 measured shapes (MakeHuman, CC0) was fitted by least squares: the face to points read in her face, the pose to joints in the picture and to real lengths of bones, both hands to the picture and to the skin of the jug at once. Nothing of it was modelled by eye, and it is right from every side.
 - Clothes over that body: cloth under tension is the body made hollow-free (a closing of its distance), loose cloth is hung by a cloth simulation, folds are read from light and dark in the painting.

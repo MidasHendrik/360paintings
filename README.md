@@ -4,7 +4,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 
 | Painting | Made of |
 |---|---|
-| Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky and strokes on every side; behind you a farm, an olive grove and the harvest |
+| Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky, hills and strokes on every side; a small world with a whole picture in every direction: farm with flower garden, orchard in blossom, harvest, olive grove, irises |
 | Van Gogh, *Irises* (1890) | life size on a table in a room: the bouquet cut along his own contours into 386 petals and leaves, the lost pink of the wall behind you |
 | Van Gogh, *Sunflowers* (1888) | life size in Gauguin's room in the Yellow House: every painted flower a bent sheet of his own paint, whole sunflowers behind it and on the far side, the vase unrolled |
 | Seurat, *Bathers at Asnières* (1884) | seven bodies measured in the painting, the boy on the bank finest of all; short crossed strokes for grass, long flat ones for water, all in his own paint |
@@ -13,7 +13,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Lemmen, *The Beach at Heist* (1891) | every dot takes its colour from a dot in the painting: inside the frame from the same place, elsewhere from a place where the same thing is painted |
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
-| Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses modelled muscle by muscle on their joints (`tools/horse/`), his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
+| Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | one anatomically correct horse (`tools/horse/`), its pose solved from the painting, so that it is a real horse from every side; land from his ridge lines; blue horses, a yellow cow and deer behind you |
 | Edvard Munch, *The Scream* (1893) | sky, fjord and land are his own paint on real ground, flowing along his strokes; the bridge rebuilt from his perspective; the figure as a body you can walk round; behind you a moon over the water, girls at the railing, somebody alone on the beach |
 | Vermeer, *The Milkmaid* (about 1660) | the woman as a real body: bones, face, hands and clothes fitted to the painting, daylight worked out for her kitchen, his own paint on everything he could see (`tools/maid/`); behind you the hearth, the painter's easel with the picture half done, a yard with washing and hens, and a canal in Delft |
 | MidasHendrik, *Hands of Fire* | nine hands of see-through fire in a black void: a hand with true proportions fitted to every painted one, threads of fire along every finger; seven move slowly, two are in pain; the loose flames stay dark and wild |

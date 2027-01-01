@@ -167,3 +167,16 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Everything outside the frame came in at once during the entrance, because its distance to the frame was one fixed number. Use the angle.
 - People who walk a fixed line walk through the visitor. Let them step aside.
 - The scan is a 1200 x 1528 reproduction; the museum's own (6703 x 8322) could not be reached. The colours follow that reproduction. Replace it when possible: tools/stage_munch.py does the rest.
+
+## Vermeer, The Milkmaid
+- A person who looks real in the painting needs a real body first. A free body with bones and 1258 measured shapes (MakeHuman, CC0) was fitted by least squares: the face to points read in her face, the pose to joints in the picture and to real lengths of bones, both hands to the picture and to the skin of the jug at once. Nothing of it was modelled by eye, and it is right from every side.
+- Clothes over that body: cloth under tension is the body made hollow-free (a closing of its distance), loose cloth is hung by a cloth simulation, folds are read from light and dark in the painting.
+- Judge her in clay, from eight directions, before any paint. Then lay the outline of the model over the painting in one colour: that showed every mistake of a centimetre.
+- Each piece of clothing takes only its own paint. Beyond the painted edge the paint goes on as in a mirror, so that brush and weave do not stop. That removed every halo.
+- Cast shadows and dark edges are paint that belongs to the spot: the shadow of the cap on her shoulder and the dark wall behind her had to go. The bare wall is worked out as a soft sheet stretched between what he painted round her.
+- Daylight is worked out once (Blender, the window as the only lamp, five bounces) and stored in the sheets. The world itself draws no light, about fifteen drawing calls.
+- White walls are not grey in the shade. Measured: from 10 to 17 in strength, hue 82 to 96, strongest at half light. Every wall of the house follows that line.
+- Pale cracks in dark paint glitter as soon as the picture is scaled down. Take them out before the paint goes on.
+- His vanishing point is left of the middle. The lens moves sideways (`shiftx`) as well as up, and both let go as the visitor walks off.
+- Faults that only a look from the far side shows: surfaces wound the wrong way (black), one material for a whole row of houses, slits of sky between fronts.
+- The scan is 1920 x 2153, Google Art Project. The museum has one of 10 000 points high; it could not be reached.

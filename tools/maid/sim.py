@@ -11,7 +11,7 @@ def cloth(o,pin,mass=.3,tension=15,bend=6,frames=70,quality=6,selfd=.004,coll=.0
     m=o.modifiers.new('cloth','CLOTH');s=m.settings;s.quality=quality;s.mass=mass;s.tension_stiffness=tension;s.compression_stiffness=tension;s.shear_stiffness=tension*.5;s.bending_stiffness=bend;s.tension_damping=damp;s.compression_damping=damp;s.shear_damping=damp;s.bending_damping=.5;s.air_damping=2;s.vertex_group_mass='pin';s.pin_stiffness=5;s.shrink_min=shrink
     c=m.collision_settings;c.use_collision=True;c.distance_min=coll;c.collision_quality=3;c.use_self_collision=selfd>0;c.self_distance_min=max(selfd,.001);c.self_friction=3;c.friction=8;m.point_cache.frame_end=frames;return m
 def collider(o,th=.004):
-    o.modifiers.new('coll','COLLISION');o.collision.thickness_outer=th;o.collision.thickness_inner=.02;o.collision.cloth_friction=8
+    o.modifiers.new('coll','COLLISION');o.collision.thickness_outer=th;o.collision.thickness_inner=.02;o.collision.cloth_friction=5
 def run(frames):
     s=bpy.context.scene;s.frame_start=1;s.frame_end=frames;t=time.time()
     for f in range(1,frames+1):s.frame_set(f)

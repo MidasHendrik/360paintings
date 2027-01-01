@@ -23,8 +23,8 @@ def woman():
     keep=hd.copy()
     for c in 'LR':
         a,b=H['lowerarm01.'+c],H['wrist.'+c];t=((V-a)@(b-a))/((b-a)@(b-a));r=np.linalg.norm(V-a-t[:,None]*(b-a),axis=1);keep|=(t>.02)&(r<.16)&(t<2.2)&(V[:,1]>.9)&(np.linalg.norm(V-b,axis=1)<.24)
-    V,T=vol.compact(V,T[keep[T].all(1)]);cc=trimesh.Trimesh(V,T,process=False).split(only_watertight=False);cc=[c for c in cc if len(c.faces)>150 ];V=np.vstack([c.vertices for c in cc]);k=np.cumsum([0]+[len(c.vertices) for c in cc]);T=np.vstack([c.faces+k[i] for i,c in enumerate(cc)]);S['skin']=(*thin(V,T,26000),'skin')
-    N=dict(jacket=17000,cap=13000,collar=4500,greenL=8500,cuffL=5500,greenR=8500,cuffR=5500,redskirt=18000,blue=23000,blueroll=9000,bluestring=3200,shoes=3000);M=dict(jacket='jacket',cap='linen',collar='linen',greenL='green',greenR='green',cuffL='cuff',cuffR='cuff',redskirt='red',blue='blue',blueroll='blue',bluestring='blue',shoes='shoes')
+    V,T=vol.compact(V,T[keep[T].all(1)]);cc=trimesh.Trimesh(V,T,process=False).split(only_watertight=False);cc=[c for c in cc if len(c.faces)>150 ];V=np.vstack([c.vertices for c in cc]);k=np.cumsum([0]+[len(c.vertices) for c in cc]);T=np.vstack([c.faces+k[i] for i,c in enumerate(cc)]);S['skin']=(*thin(V,T,90000),'skin')
+    N=dict(jacket=52000,cap=26000,collar=9000,greenL=20000,cuffL=13000,greenR=20000,cuffR=13000,redskirt=30000,blue=42000,blueroll=24000,bluestring=3600,shoes=5000);M=dict(jacket='jacket',cap='linen',collar='linen',greenL='green',greenR='green',cuffL='cuff',cuffR='cuff',redskirt='red',blue='blue',blueroll='blue',bluestring='blue',shoes='shoes')
     for k,(v,fc) in D.items():
         t=vol.tri(fc) if not isinstance(fc,np.ndarray) or fc.shape[1]!=3 else fc;S[k]=(*thin(v,t,N[k]),M[k])
         if k=='cap':v,t,m=S[k];n=vol.normals(v,t);t=t if (n*(v-v.mean(0))).sum(1).mean()>0 else t[:,::-1];S[k]=(*thick(v,t,.0016),m)

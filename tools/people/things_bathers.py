@@ -94,7 +94,7 @@ def rug():
 # ---------------------------------------------------------------- boats
 def hull(L,B,H,m,inner,n=46,k=17,bow=.35,stern=.2,keel=.06,trans=.45,rim='wood',planks=5,name='hull'):
     """along x, water at y=0. a real hull: outside, inside, gunwale, seats"""
-    s=np.linspace(-1,1,n);w=B/2*(1-np.abs(s)**2.6)**.8;w=np.maximum(w,np.where(s<0,trans*B/2*(s<-.96),0)+.012);sh=H*(1+.45*np.clip(s,0,1)**2.5*bow*2.2+.25*np.clip(-s,0,1)**2.5*stern*2.2);bt=-keel*(1-np.abs(s)**4)+H*.55*np.clip((np.abs(s)-.72)/.28,0,1)**2;a=np.linspace(-1,1,k);O=[]
+    s=np.linspace(-1,1,n);w=B/2*(1-np.abs(s)**2.6)**.8;w=np.maximum(w,np.where(s<0,trans*B/2,0)+.012);sh=H*(1+.45*np.clip(s,0,1)**2.5*bow*2.2+.25*np.clip(-s,0,1)**2.5*stern*2.2);bt=-keel*(1-np.abs(s)**4)+H*.55*np.clip((np.abs(s)-.72)/.28,0,1)**2;a=np.linspace(-1,1,k);O=[]
     def g(off):
         R=[]
         for i in range(n):
@@ -103,7 +103,9 @@ def hull(L,B,H,m,inner,n=46,k=17,bow=.35,stern=.2,keel=.06,trans=.45,rim='wood',
     o=grid(g(0),m,False,name=name,flow=np.array([1.,0,0]));v=o.V;t=np.tile(np.abs(a),n);o.T*=(1-.16*(np.abs((t*planks)%1-.5)>.44))[:,None];O.append(o);q=grid(g(.018),inner,False,name=name,flip=True,flow=np.array([1.,0,0]));q.T*=.9;O.append(q);e=g(.009)
     for j in(0,k-1):O.append(tube(e[:,j]+[0,.006,0],.020,rim,7,flat=.7,up=[0,1,0],name='gunwale'))
     for x in np.linspace(-.55,.6,4):
-        i=int((x+1)/2*(n-1));O.append(slab([x*L/2,sh[i]*.62,0],[.11,.014,w[i]*.93],rim))
+        i=int((x+1)/2*(n-1));O.append(slab([x*L/2,sh[i]*.62,0],[.11,.014,w[i]*.80],rim))
+    if trans>.1:
+        for q_,m_ in((g(0)[0],m),(g(.018)[0]+[.02,0,0],inner)):v=np.r_[[q_.mean(0)*[1,0,0]+[0,sh[0],0]],q_];f=np.array([[0,i,i+1] for i in range(1,len(q_))]);O.append(Piece(v,np.r_[f,f[:,::-1]],m_,name='transom'))
     for x in np.linspace(-.8,.8,11):i=int((x+1)/2*(n-1));e2=g(.026)[i];O.append(tube(e2,.010,rim,5,cap=False,name='rib'))
     return O
 def slab(c,r,m,R=None,bevel=.12,tint=None,flow=(1,0,0),name='slab'):

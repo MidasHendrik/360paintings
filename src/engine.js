@@ -58,7 +58,7 @@ uniform float uEars,uFk;
 #define PX uPx
 #endif
 uniform float uStreak2,uVibe,uPulse,uRipple,uFoam,uSwell;uniform vec4 uRings[4];
-out vec2 vUv;out vec3 vCol,vCol2,vT,vS,vV;out float vThick;
+out vec2 vUv;out vec3 vCol,vCol2,vT,vS,vV;out float vThick;out vec4 vF;
 #ifdef FIELD
 in vec4 iA; // x, z inside the cell, rank, seed
 uniform sampler2D uNear,uFar,uPal,uRefl;uniform vec4 uMapSize; // near size, far size, centre
@@ -197,6 +197,7 @@ void main(){
  L*=g;W*=g;
  P+=D*L*t+K*cv*L*(.0833-t*t)+Sd*W*v;
  P+=Vw*(W*(.35+uLift+seed*uLoose)+uSpread*seed);
+ vF=vec4(t,v,seed*61.+rank*17.,max(1.,floor(L/max(W,1e-5)*1.1+.5)));
  vUv=vec2(t+.5,(v+.5)*.25*.94+.0075+floor(fract(seed*17.3)*4.)*.25);
  vT=T;vS=Sd;vV=Vw;vThick=thick;
  C=C*uGain+uAdd;vCol=mix(C,uHazeCol,(1.-exp(-d*uHaze)));
@@ -212,11 +213,16 @@ void main(){
 }`;
 const FRAG=/*glsl*/`
 precision highp float;uniform sampler2D uBrush;uniform vec3 uSun;uniform float uRelief,uStreak,uGloss;
-in vec2 vUv;in vec3 vCol,vCol2,vT,vS,vV;in float vThick;out vec4 o;
+in vec2 vUv;in vec3 vCol,vCol2,vT,vS,vV;in float vThick;in vec4 vF;uniform vec3 uFine;out vec4 o;
+vec3 hf(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 void main(){vec4 b=texture(uBrush,vUv);float a=(b.r-.42)/max(fwidth(b.r),.08)+.5;if(a<.12)discard;
  vec2 sl=(b.ba-.5)*uRelief*vThick;vec3 n=normalize(vV-vS*sl.x-vT*sl.y);
  float df=dot(n,uSun)-dot(normalize(vV),uSun);float sp=pow(max(dot(n,normalize(uSun+vV)),0.),26.)*uGloss;
- vec3 c=mix(vCol,vCol2,smoothstep(.3,.5,b.g))*(1.+df*.85+(b.g-.37)*uStreak)+sp;o=vec4(c,clamp(a,0.,1.));}`;
+ vec3 c=mix(vCol,vCol2,smoothstep(.3,.5,b.g))*(1.+df*.85+(b.g-.37)*uStreak)+sp;
+ // one stroke of the field is a small bundle of touches, each with its own lightness and hue, and now and then one in the opposite colour
+ if(uFine.x>0.){vec2 q=vec2(vF.x*vF.w*1.6,vF.y*2.3);q.x+=.5*mod(floor(q.y+8.),2.)+fract(vF.z);q.y+=.25*sin(q.x*2.+vF.z);vec2 k=floor(q),e=fract(q)-.5;vec3 r=hf(vec3(k+40.,vF.z)),r2=hf(vec3(k+71.,vF.z+3.));float m=smoothstep(.55,.25,length(e*vec2(.9,1.)));float L=dot(c,vec3(.3,.59,.11));
+  c*=1.+(r.x-.5)*uFine.x*(.4+.6*m);c+=(r.y-.5)*uFine.y*vec3(.95,-.05,-1.)*(.25+.75*L)*m;c=mix(c,mix(vec3(L*1.25),c.b>c.r?vec3(1.05,.78,.52)*L*1.35:vec3(.55,.72,1.1)*L*1.1,.75),step(1.-uFine.z,r2.x)*m*.8);}
+ o=vec4(c,clamp(a,0.,1.));}`;
 
 const UNDER_V=/*glsl*/`precision highp float;in vec3 color;in float sway;uniform float uTime,uSwayB,uPush;uniform vec3 uPlayer;out vec3 vC,vP,vS;out float vY;out float vCs;${WIND}void main(){vC=color;vec4 p=modelMatrix*vec4(position,1.);p.xyz+=wag(p.xyz,vec3(0),sway);p.y+=uFlap.x*sway*sin(uTime*uFlap.y);if(sway>0.&&uSwayB>0.)p.xyz+=bend(p.xyz,sway*uSwayB);vY=p.y;p.xyz=align(p.xyz);if(uPush>0.&&sway>0.){vec2 q=p.xz-uPlayer.xz;float l=length(q);p.xz+=q/max(l,.05)*smoothstep(1.,.1,l)*uPush*min(1.,sway*4.);}vP=p.xyz;vS=vec3(dot(p.xyz-uSpP,uSpR)/uSpT.y/uSpT.x,dot(p.xyz-uSpP,uSpU)/uSpT.x,dot(p.xyz-uSpP,uSpF));vCs=cloudAt(p.xz);gl_Position=projectionMatrix*viewMatrix*p;}`;
 const UNDER_F=/*glsl*/`precision highp float;precision highp sampler2D;in vec3 vC,vP,vS;in float vCs,vY;uniform float uFloor;out vec4 o;uniform float uSh,uGrain,uAl,uTime,uLive,uPass,uGr,uCarve;uniform vec3 uSpP;${PHOTO}uniform float uClip,uHaze;uniform vec3 uHazeCol;
@@ -234,7 +240,7 @@ void main(){if(vY<uFloor||uClip>.5&&vP.y<.0)discard;float d=length(vP-cameraPosi
 export class World{
  constructor(R,o){this.R=R;this.o=o;this.scene=new THREE.Scene();this.scene.matrixWorldAutoUpdate=true;this.batches=[];this.block=[];this.t=0;
   const c=v=>new THREE.Vector3(...v);
-  this.U={uTime:{value:0},uPx:{value:.01},uBrush:{value:brushTexture(o.brush)},uSun:{value:c(o.sun).normalize()},uHaze:{value:o.haze||0},uHazeCol:{value:c(o.hazeCol||[1,1,1])},uPlayer:{value:new THREE.Vector3()},uRelief:{value:o.relief},uStreak:{value:o.streak},uGloss:{value:o.gloss},uClip:{value:0},uAcc:{value:o.accent??.2},uEars:{value:o.ears||0},uFk:{value:o.fieldPx||1},uLive:{value:1},uGust:{value:o.gust??1},uCloud:{value:o.cloud||0},uVibe:{value:o.vibe||0},uPulse:{value:o.pulse||0},uRipple:{value:1},uStreak2:{value:o.streak2||0},uRings:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uWag:{value:new THREE.Vector3()},uFlap:{value:new THREE.Vector2()},uFoam:{value:o.foam||0},uSwell:{value:o.swell||1},uAlign:{value:null},uAl:{value:1},uPhoto:{value:null},uDepth:{value:null},uPh:{value:new THREE.Vector4(0,0,0,1)},uDraw:{value:9},uKeep:{value:1},uWall:{value:new THREE.Vector3()},uPass:{value:0},uTol:{value:new THREE.Vector2(...(o.tol||[1.1,1.4]))},uFloor:{value:-1e9},uHand:{value:new THREE.Vector2(...(o.hand||[.9,.985]))},uStir:{value:new THREE.Vector4(o.stir||0,0,0,0)},uStill:{value:(o.still||[]).concat(Array(4).fill([9,9,.01,.01])).slice(0,4).map(q=>new THREE.Vector4(...q))},uGr:{value:1},uLoose:{value:.7},uPush:{value:o.push||0},uSh:{value:o.shift||0},uGrain:{value:o.grain??1},uGain:{value:new THREE.Vector3(1,1,1)},uAdd:{value:new THREE.Vector3()},uCarve:{value:0},uTr:{value:0},uSpP:{value:new THREE.Vector3()},uSpR:{value:new THREE.Vector3()},uSpU:{value:new THREE.Vector3()},uSpF:{value:new THREE.Vector3()},uSpT:{value:new THREE.Vector4(1,1,0,0)}};this.sun0=this.U.uSun.value.clone();this.group=null;this.anim=[];
+  this.U={uTime:{value:0},uPx:{value:.01},uBrush:{value:brushTexture(o.brush)},uSun:{value:c(o.sun).normalize()},uHaze:{value:o.haze||0},uHazeCol:{value:c(o.hazeCol||[1,1,1])},uPlayer:{value:new THREE.Vector3()},uFine:{value:new THREE.Vector3(...(o.fine||[0,0,0]))},uRelief:{value:o.relief},uStreak:{value:o.streak},uGloss:{value:o.gloss},uClip:{value:0},uAcc:{value:o.accent??.2},uEars:{value:o.ears||0},uFk:{value:o.fieldPx||1},uLive:{value:1},uGust:{value:o.gust??1},uCloud:{value:o.cloud||0},uVibe:{value:o.vibe||0},uPulse:{value:o.pulse||0},uRipple:{value:1},uStreak2:{value:o.streak2||0},uRings:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uWag:{value:new THREE.Vector3()},uFlap:{value:new THREE.Vector2()},uFoam:{value:o.foam||0},uSwell:{value:o.swell||1},uAlign:{value:null},uAl:{value:1},uPhoto:{value:null},uDepth:{value:null},uPh:{value:new THREE.Vector4(0,0,0,1)},uDraw:{value:9},uKeep:{value:1},uWall:{value:new THREE.Vector3()},uPass:{value:0},uTol:{value:new THREE.Vector2(...(o.tol||[1.1,1.4]))},uFloor:{value:-1e9},uHand:{value:new THREE.Vector2(...(o.hand||[.9,.985]))},uStir:{value:new THREE.Vector4(o.stir||0,0,0,0)},uStill:{value:(o.still||[]).concat(Array(4).fill([9,9,.01,.01])).slice(0,4).map(q=>new THREE.Vector4(...q))},uGr:{value:1},uLoose:{value:.7},uPush:{value:o.push||0},uSh:{value:o.shift||0},uGrain:{value:o.grain??1},uGain:{value:new THREE.Vector3(1,1,1)},uAdd:{value:new THREE.Vector3()},uCarve:{value:0},uTr:{value:0},uSpP:{value:new THREE.Vector3()},uSpR:{value:new THREE.Vector3()},uSpU:{value:new THREE.Vector3()},uSpF:{value:new THREE.Vector3()},uSpT:{value:new THREE.Vector4(1,1,0,0)}};this.sun0=this.U.uSun.value.clone();this.group=null;this.anim=[];
   this.under=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:UNDER_V,fragmentShader:UNDER_F,side:THREE.DoubleSide,uniforms:{...this.U,uSwayB:{value:0}}});
   const seg=o.brush==='dot'?1:3,p=[],ix=[];for(let i=0;i<=seg;i++){p.push(i/seg-.5,-.5,0,i/seg-.5,.5,0);if(i<seg){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}
   this.quad={p:new THREE.BufferAttribute(new Float32Array(p),3),i:new THREE.BufferAttribute(new Uint16Array(ix),1)}}
@@ -299,7 +305,7 @@ export class World{
     vec3 P=uSpP+d*800.,s=spot(P);if(uPass>.5){o=vec4(c,s.z);return;}float e=outside(s);
     if(e<=0.)c=mix(c,texture(uPhoto,s.xy).rgb,uPh.z);if(uDraw<3.&&e>0.)c=mix(uWall,c,smoothstep(.1,.35,uDraw-1.2*e+.3*(vn(s.xy*vec2(26.,9.))-.5)));o=vec4(c,1.);}`}),q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=-5;q.layers.enable(1);this.scene.add(q);return q}
  // things that travel: everything made inside fn moves together. path(t) gives [x, y, z, turn]
- travel(pivot,path,fn,keep){this.group=[];this.keepPhoto=keep;fn();this.keepPhoto=false;const g=this.group;this.group=null;const A=new THREE.Matrix4(),B=new THREE.Matrix4().makeTranslation(-pivot[0],-pivot[1],-pivot[2]),Rr=new THREE.Matrix4();for(const o of g)o.matrixAutoUpdate=false;this.anim.push(t=>{const[x,y,z,a,r]=path(t);A.makeTranslation(pivot[0]+x,pivot[1]+y,pivot[2]+z).multiply(Rr.makeRotationFromEuler(new THREE.Euler(0,a||0,r||0,'YXZ'))).multiply(B);for(const o of g){o.matrix.copy(A);o.matrixWorldNeedsUpdate=true}})}
+ travel(pivot,path,fn,keep){this.group=[];this.keepPhoto=keep;fn();this.keepPhoto=false;const g=this.group;this.group=null;const A=new THREE.Matrix4(),B=new THREE.Matrix4().makeTranslation(-pivot[0],-pivot[1],-pivot[2]),Rr=new THREE.Matrix4();for(const o of g)o.matrixAutoUpdate=false;this.anim.push(t=>{const[x,y,z,a,r]=path(t);A.makeTranslation(pivot[0]+x,pivot[1]+y,pivot[2]+z).multiply(Rr.makeRotationFromEuler(new THREE.Euler(0,a||0,r||0,'YXZ'))).multiply(B);for(const o of g){if(o.userData.m0)o.matrix.multiplyMatrices(A,o.userData.m0);else o.matrix.copy(A);o.matrixWorldNeedsUpdate=true}})}
  /* split: cut a large group into blocks of that many metres, so that what is far away or out of sight costs little */
  marks(list,opt={}){if(!list.length)return;if(opt.split){const g=new Map(),q=opt.split;for(const m of list){const k=m.p.map(v=>Math.floor(v/q)).join();g.has(k)?g.get(k).push(m):g.set(k,[m])}for(const l of g.values())this.marks(l,{...opt,split:0});return}const n=list.length,rnd=RNG(n);for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
   const P=new Float32Array(n*4),D=new Int16Array(n*4),N=new Int16Array(n*4),S=new Float32Array(n*2),C=new Uint8Array(n*4),q=v=>Math.round(clamp(v,-1,1)*32767),b=new THREE.Box3(),v=new THREE.Vector3();let wm=0;

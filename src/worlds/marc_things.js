@@ -1,13 +1,13 @@
 // Stones, bushes and the other animals of the Red Horses
 import{clamp,mix,smooth,noise,mesh,ball,ell,cap,box}from'../util.js';import{THREE}from'../print.js';
-const TOP=[.585,.625,.790],SIDE=[.075,.105,.215],BLU=[.36,.47,.76],BLD=[.10,.14,.33],GRN=[.20,.38,.27],GRD=[.07,.15,.11],ORG=[.88,.52,.18],ORD=[.66,.36,.16];
+const TOP=[.50,.55,.77],SIDE=[.075,.105,.215],BLU=[.36,.47,.76],BLD=[.10,.14,.33],GRN=[.20,.38,.27],GRD=[.07,.15,.11],ORG=[.88,.52,.18],ORD=[.66,.36,.16];
 export function solid(ctx,L,lo,hi,s,c,dk,keep,o={}){const{w,X,SV,SF}=ctx,f=p=>{let d=1e9;for(const q of L){const e=q(p),k=o.k||.08,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}return d+(o.rough||0)*noise(p[0]*(o.fq||5),p[1]*(o.fq||5),p[2]*(o.fq||5))},m=mesh(f,lo,hi,s,true),n=m.pos.length/3,g=new THREE.BufferGeometry(),A=(v)=>new THREE.BufferAttribute(new Float32Array(n*3).map((_,i)=>v[i%3]),3);g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setIndex(m.idx);g.computeVertexNormals();g.setAttribute('aC',A(c));g.setAttribute('aD',A(dk));w.mesh(g,w.mat(SV,SF,{...X,uKeep:{value:new THREE.Vector4(keep,o.size||1,o.cut??.35,o.w||0)}}),true);if(keep)(w.front||(w.front=[])).push(g);return g}
 export function stones(ctx){const{at,land}=ctx;
  // the ledge and the slabs on the right, with their dark sides
- solid(ctx,[box([.50,.14,-3.56],[.62,.19,.36],.05,[.05,0,0]),box([.98,.13,-3.50],[.30,.17,.30],.05,[-.2,0,0]),box([1.92,.12,-3.36],[.62,.17,.30],.06,[-.10,0,0]),box([2.86,.28,-3.86],[.60,.19,.36],.06,[-.16,0,0])],[-.3,-.35,-4.6],[3.3,.8,-2.9],.03,TOP,SIDE,1,{rough:.05,fq:4,cut:.5,k:.03});
- solid(ctx,[box([.75,-.02,-2.95],[.95,.12,.24],.06,[.08,0,0]),box([1.95,.05,-2.85],[.60,.13,.30],.06,[-.1,0,0])],[-.5,-.35,-3.5],[2.9,.4,-2.3],.03,[.47,.53,.65],SIDE,1,{rough:.05,fq:4,cut:.5,k:.03});
+ solid(ctx,[box([.50,.145,-3.55],[.64,.18,.42],.05,[.05,0,0]),box([.98,.14,-3.50],[.32,.17,.36],.05,[-.2,0,0]),box([1.92,.11,-3.36],[.62,.17,.30],.06,[-.10,0,0]),box([2.86,.22,-3.86],[.60,.19,.36],.06,[-.16,0,0])],[-.3,-.35,-4.6],[3.3,.8,-2.9],.03,TOP,SIDE,1,{rough:.03,fq:4,cut:.60,k:.03});
+ solid(ctx,[box([.75,-.03,-2.95],[.95,.12,.24],.06,[.08,0,0]),box([1.95,.05,-2.85],[.60,.13,.30],.06,[-.1,0,0])],[-.5,-.35,-3.5],[2.9,.4,-2.3],.03,[.47,.53,.65],SIDE,1,{rough:.05,fq:4,cut:.5,k:.03});
  // the blue bushes on the left
- {const b=(x,y,d,r,e=[1,1,1])=>ell(at(x,y,d),e.map(v=>v*r));solid(ctx,[b(38,262,5.7,.47,[1,1.02,.9]),b(112,250,6.3,.37),b(100,318,5.6,.36,[1.1,.8,.9]),b(28,322,5.4,.42,[1.2,.8,1])],[-3.9,-.4,-7],[-1.7,1.8,-4.6],.05,BLU,BLD,1,{w:1,rough:.11,fq:3.4,k:.05,cut:.05})}
+ {const b=(x,y,d,r,e=[1,1,1])=>ell(at(x,y,d),e.map(v=>v*r));solid(ctx,[b(18,262,5.75,.45,[1,1.02,.9]),b(62,244,5.8,.42),b(112,250,6.3,.37),b(100,318,5.6,.36,[1.1,.8,.9]),b(28,322,5.4,.42,[1.2,.8,1]),b(60,345,5.6,.36,[1.3,.7,1]),b(66,285,5.95,.60,[1.15,1.15,.8])],[-3.9,-.4,-7],[-1.7,1.8,-4.6],.05,BLU,BLD,1,{w:1,rough:.11,fq:3.4,k:.05,cut:.05})}
 }
 import{animal,stand}from'../horse.js';
 const BC=[.335,.445,.690],BM=[.115,.145,.325],YC=[.905,.715,.110],DR=[.78,.40,.20];

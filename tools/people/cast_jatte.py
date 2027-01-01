@@ -30,15 +30,15 @@ def seat(sex,age,arms,k=1.,lean=.05,look=(0,-.10,1),up=(0,1,.05),turn=0.,legs='f
         if len(arms[a])>2:G['fingers'+a]=R(np.array(arms[a][2])*[g,1,1])
     b.solve(G,tries=3,say=say).pose(*hands);return b
 SKN=lambda w:(w.head+w.neck>.15)|(w.hand['L']+w.hand['R']>.1)
-def lady_(b,h=.011,skirt_='skirt',bodice_='bodice',hat=None,sit=False,bust=.1,over=True,collar='white',hairm='hair',bustle=.14,hem=None,dome_={},sleeve=1.9,cuff=True,btn=True,foot='toigo_ankle_boots_female',flare=.13,bare=False,bun=(0,.25,-1.02),pep=True,low=.03):
+def lady_(b,h=.011,skirt_='skirt',bodice_='bodice',hat=None,sit=False,bust=.1,over=True,collar='white',hairm='hair',bustle=.14,hem=None,dome_={},sleeve=1.9,cuff=True,btn=True,foot='toigo_ankle_boots_female',flare=.13,bare=False,bun=(0,.25,-1.02),pep=True,low=.03,pl=(16,.0055)):
     w=Wear(b,h);T=Tailor(w);sk=w.skin(SKN(w) if not bare else SKN(w)|(w.arm['L']+w.arm['R']>.45)|((w.leg['L']+w.leg['R']>.3)&(w.foot['L']+w.foot['R']<.3)),fine=1);w.face(sk);j=bodice(T,bodice_,sleeve=sleeve);L=[j]
     if sit:follow_all(T,L);dome(T,skirt_,**dome_)
     else:
-        s=skirt(T,skirt_,bustle=bustle,flare=flare,low=low);S_=[s]
+        s=skirt(T,skirt_,bustle=bustle,flare=flare,low=low,pleats=pl[0],depth=pl[1]);S_=[s]
         if over:S_.append(drape_over(T,s,skirt_,0,1,fall=(.50,.34)))
         if hem:
             q=s.copy();hi,lo=q.P[:,1].max(),q.P[:,1].min();q.m=hem;q.name='hem';q.P=q.P+normals(q.P,q.F)*(.014+.010*np.sin(np.arctan2(q.P[:,0],q.P[:,2])*46))[:,None];q.cut(q.P[:,1]-(lo+.15*(hi-lo)));S_.append(q)
-        if pep:L.append(basque(T,bodice_))
+        if pep:L.append(basque(T,bodice_,bustle=.05+bustle*.7,out=.036))
         follow_all(T,S_+L);T.shoes(foot,'black',0)
     if btn:buttons(T,j.piece,'black')
     if collar:w.collar(collar,.032)
@@ -54,18 +54,35 @@ def gent_(b,h=.011,coat='coat',pants='pants',hat=None,hairm='hair',beard=False,b
         for g in(-1,1):w.out.append(tube(spline([w.at([0,-.66,.52]),w.at([g*.16,-.68,.50]),w.at([g*.30,-.78,.40])],9),[.0055,.007,.0065,.006,.005,.004,.003,.002,.001],hairm or 'hair',7,flat=.7,name='locks'))
     if hat:hat(w)
     return w,T
+def glove(w,m='bag'):
+    """long gloves: the skin of hands and lower arms becomes a thing of its own, a little wider, with creases"""
+    b=w.b
+    for p in [p for p in w.out if p.name=='skin']:
+        d=np.full(len(p.V),9.);al=np.zeros(len(p.V))
+        for c in 'LR':
+            L=[b.J('lowerarm01.'+c),b.J('wrist.'+c),b.J('finger3-1.'+c),b.J('finger3-3.'+c)]
+            for i in range(3):u=L[i+1]-L[i];t=np.clip(((p.V-L[i])@u)/(u@u),0,1);e=np.linalg.norm(p.V-L[i]-t[:,None]*u,axis=1);k=e<d;d=np.where(k,e,d);al=np.where(k,i+t,al)
+        k=(d<.10)[p.F].all(1)
+        if not k.any():continue
+        import copy
+        g=copy.copy(p);V,F=vol.compact(p.V,p.F[k]);ix=np.unique(p.F[k]);g.V=p.V[ix];rk=np.full(len(p.V),-1);rk[ix]=np.arange(len(ix));g.F=rk[p.F[k]];g.T=np.ones((len(ix),3));g.D=p.D[ix];g.m=m;g.name='glove';N=g.N();a=al[ix];g.V=g.V+N*(.003+.0016*np.sin(a*46)*(a<1.05))[:,None];p.F=p.F[~k];w.out.append(g)
 cane=lambda w,p,q,m='wood',r=.007:w.out.append(tube([p,np.asarray(p)*.5+np.asarray(q)*.5,q],[r,r,r*.8],m,8,name='cane'))
 # ---------------------------------------------------------------- the couple
 def lady():
-    b,G=stand('female',.52,dict(up=(0,1,.02),face=(.0,-.08,1)),k=1.03,arms=dict(L=((.05,-.27,.02),(.02,-.50,.10)),R=((.10,-.22,.06),(.06,-.10,.30))),muscle=.4,weight=.52,height=.58,cup=.62,prop=.85);b.solve(G,tries=2,say='lady').pose('grip','grip')
-    def hat(w):bonnet(w,'black','black',flower='rose',R=.15,cr=.098,h=.125,c=(0,.66,-.06),tilt=-.02,ribbon=False)
-    w,T=lady_(b,skirt_='blueskirt',bodice_='black',hat=hat,bustle=.30,hem='hem',flare=.15,bun=(0,.10,-.95));p=b.J('finger3-1.R');parasol(w,p,p+np.array([.02,.66,-.46]),'black',R=.50,H=.25,stick='wood',lace=.6);earrings(w)
+    b,G=stand('female',.52,dict(up=(0,1,.02),face=(.0,-.08,1)),k=1.03,arms=dict(L=((.05,-.27,-.02),(.03,-.51,.06)),R=((.09,-.21,.10),(-.02,-.02,.22))),muscle=.4,weight=.52,height=.58,cup=.62,prop=.85);b.solve(G,tries=2,say='lady').pose('grip','grip')
+    def hat(w):bonnet(w,'black','black',R=.15,cr=.098,h=.125,c=(0,.66,-.06),tilt=-.02,ribbon=False)
+    w,T=lady_(b,skirt_='blueskirt',bodice_='black',hat=hat,bustle=.14,hem='hem',flare=.13,bun=(0,.10,-.95),over=False,sleeve=1.2,bare=True,cuff=False,pep=False);glove(w);p=b.J('finger3-1.R');parasol(w,p,p+np.array([-.21,.45,-.50]),'black',R=.305,H=.18,stick='black',lace=.6)
+    # the great round flower on the hat: a ball of petals
+    c=w.at([.56,.80,.30]);rg=np.random.default_rng(4)
+    for i in range(90):
+        y=1-2*(i+.5)/90;a_=i*2.4;s_=np.sqrt(1-y*y);d=np.array([s_*np.cos(a_),y,s_*np.sin(a_)]);w.out.append(ball(c+d*[.045,.050,.045],[.0135,.0135,.0135],'rose',7,tint=rg.uniform(.8,1.2),name='petal'))
+    earrings(w)
     q=b.J('finger3-1.L')
     for g in(-1,1):w.out.append(tube(spline([q+[0,.02,g*.01],q+[.02*g,-.12,.02],q+[.0,-.36,.03+.02*g],q+[-.02*g,-.52,.02]],14),.0035,'gold',5,cap=False,name='cord'))
     w.out.append(ball(q+[0,-.56,.02],[.05,.07,.03],'bag',12,name='bag'));w.out.append(tube(spline([b.J('spine01')+[.13,.05,.05],b.J('spine03')+[.17,-.02,.08],b.J('root')+[.20,-.16,.10]],16),.045,'bag',10,flat=.25,name='strap'));return w
 def gentleman():
-    b,G=stand('male',.58,k=1.04,arms=dict(L=((.08,-.25,.04),(.02,-.22,.28)),R=((.07,-.27,-.02),(.05,-.46,.12))),muscle=.5,weight=.55,height=.62);b.solve(G,tries=2,say='gentleman').pose('grip','hold')
-    w,T=gent_(b,coat='violet',pants='violetd',hat=lambda w:tophat(w,'black',band='black',h=.155),beard=True);p=b.J('finger3-1.L');cane(w,p+[0,.03,.22],p+[.02,-.04,-.55]);m=w.at([0,-.80,.60]);w.out.append(tube([m,m+[0,-.006,.055]],.0055,'bag',7,name='cigar'));f=b.J('spine01')+[.085,.03,.145]
+    b,G=stand('male',.58,k=1.04,arms=dict(L=((.08,-.27,-.03),(.02,-.25,.22)),R=((.07,-.27,-.02),(.05,-.46,.12))),muscle=.5,weight=.55,height=.62);b.solve(G,tries=2,say='gentleman').pose('grip','hold')
+    w,T=gent_(b,coat='violet',pants='violetd',hat=lambda w:tophat(w,'black',band='black',h=.155),beard=True);p=b.J('finger3-1.L');cane(w,p+[-.01,-.015,.05],p+[.13,.30,-1.12],'black');m=b.J('finger2-3.L');w.out.append(tube([m+[0,.0,-.02],m+[.005,.035,.05]],.0065,'bag',7,name='cigar'));f=b.J('spine01')+[.085,.03,.145]
     for i in range(7):w.out.append(ball(f+[.014*np.cos(i),.014*np.sin(i),.004],.010,'rose' if i<6 else 'leaf',7,name='flower'))
     s=skirt(T,'violet',top=.02,low=.34,flare=.02,pleats=6,depth=.004,rows=26,label='coat');follow_all(T,[s]);return w
 def child_white():
@@ -76,11 +93,11 @@ def child_white():
 def mother():
     b,G=stand('female',.5,k=1.02,arms=dict(L=((.07,-.25,.02),(-.03,-.22,.26)),R=((.06,-.27,-.01),(.04,-.50,.05))),muscle=.4,weight=.5,height=.55,cup=.55,prop=.8);b.solve(G,tries=2,say='mother').pose('grip','rest')
     def hat(w):bonnet(w,'lilac','lilac',R=.125,cr=.088,h=.17,c=(0,.52,-.15),tilt=.1,ribbon=False)
-    w,T=lady_(b,skirt_='pink',bodice_='maroon',hat=hat,over=False,bustle=.10,flare=.10);p=b.J('finger3-1.L');parasol(w,p,p+np.array([-.10,.86,-.06]),'redumb',R=.56,H=.26);return w
+    w,T=lady_(b,skirt_='pink',bodice_='maroon',hat=hat,over=False,bustle=.10,flare=.10);p=b.J('finger3-1.L');parasol(w,p,np.array([-.10,2.07,p[2]-.16]),'redumb',R=.43,H=.25);return w
 def fisher():
     b,G=stand('female',.5,k=1.,arms=dict(L=((.06,-.24,.04),(.0,-.26,.27)),R=((.06,-.24,.05),(.02,-.24,.28))),muscle=.4,weight=.5,height=.5,cup=.6,prop=.8);b.solve(G,tries=2,say='fisher').pose('grip','grip')
     def hat(w):bonnet(w,'straw','straw',R=.165,cr=.095,h=.10,c=(0,.52,-.12),tilt=-.05,ribbon=False)
-    w,T=lady_(b,skirt_='orange',bodice_='maroon',hat=hat,bustle=.26,flare=.13);p=b.J('finger3-1.L')*.5+b.J('finger3-1.R')*.5;cane(w,p-[0,-.02,.30],p+[0,-.42,2.5],'wood',.006);e=p+np.array([0,-.42,2.5]);w.out.append(tube([e,e+[0,-.9,.15]],.0015,'white',4,cap=False,name='line'));return w
+    w,T=lady_(b,skirt_='orange',bodice_='maroon',hat=hat,bustle=.25,flare=.13,over=False);p=b.J('finger3-1.L')*.5+b.J('finger3-1.R')*.5;cane(w,p-[0,-.02,.30],p+[0,-.42,2.5],'wood',.006);e=p+np.array([0,-.42,2.5]);w.out.append(tube([e,e+[0,-.9,.15]],.0015,'white',4,cap=False,name='line'));return w
 def ladyumb():
     b,G=stand('female',.5,k=1.,arms=dict(L=((.06,-.25,.02),(-.02,-.14,.24)),R=((.05,-.27,0),(.03,-.48,.10))),muscle=.4,weight=.5,height=.5,cup=.5,prop=.8);b.solve(G,tries=2,say='ladyumb').pose('grip','rest');w,T=lady_(b,skirt_='rosedress',bodice_='blued',bustle=.14,hat=lambda w:bonnet(w,'blued','blued',R=.125,cr=.092,h=.08,c=(0,.60,-.18),tilt=.12,ribbon=False),over=True);p=b.J('finger3-1.L');parasol(w,p,p+np.array([0,.66,-.12]),'brownumb',R=.46,H=.2);return w
 def dancer_f():
@@ -112,7 +129,7 @@ def sewing():
         t=i/15;G.append([q+np.array([(u-.5)*(.10+.16*t),.01-.20*t**1.2+.014*np.sin(u*15+t*4),.02+.06*np.sin(t*3)+.012*np.cos(u*17)]) for u in np.linspace(0,1,22)])
     p=grid(np.array(G),'white',False,name='needlework');p.F=np.r_[p.F,p.F[:,::-1]];w.out.append(p);return w
 def girl_umb():
-    b=seat('female',.48,dict(L=((.08,-.22,.08),(-.02,-.12,.26)),R=((.07,-.24,.02),(.0,-.38,.18))),hands=('grip','rest'),say='girl',muscle=.4,weight=.5,height=.5,cup=.55,prop=.8);w,T=lady_(b,skirt_='lilac',bodice_='maroon',sit=True,dome_=dict(front=.80,side=.60,back=.42),hat=lambda w:bonnet(w,'maroon','maroon',R=.12,cr=.095,h=.13,c=(0,.52,-.12),tilt=.05,ribbon=False));p=b.J('finger3-1.L');parasol(w,p,p+np.array([.04,.72,-.16]),'blueumb',R=.54,H=.20);return w
+    b=seat('female',.48,dict(L=((.08,-.22,.08),(-.02,-.20,.22)),R=((.07,-.24,.02),(.0,-.38,.18))),hands=('grip','rest'),say='girl',muscle=.4,weight=.5,height=.5,cup=.55,prop=.8);w,T=lady_(b,skirt_='lilac',bodice_='maroon',sit=True,dome_=dict(front=.80,side=.60,back=.42),hat=lambda w:bonnet(w,'maroon','maroon',R=.12,cr=.095,h=.13,c=(0,.52,-.12),tilt=.05,ribbon=False));p=b.J('finger3-1.L');parasol(w,p,np.array([.03,1.12,-.03]),'blueumb',R=.37,H=.18);return w
 def girl_flowers():
     b=seat('female',.30,dict(L=((.06,-.20,.10),(-.03,-.16,.28)),R=((.06,-.20,.08),(-.02,-.18,.26))),look=(0,-.55,1),up=(0,1,.45),hands=('pinch','pinch'),say='flowers',muscle=.45,weight=.5,height=.5,cup=.45,prop=.7);w,T=lady_(b,skirt_='brownskirt',bodice_='violetd',sit=True,hairm=None,dome_=dict(front=.55,side=.42,back=.36));w.hair(m='blondd',T=.014,front=.55,side=.15,back=-.5,strand=52,amp=.0028,ear=.1);w.strands(90,(.5,.9),.0042,m='blondd',seed=4,lift=.0015,end=.0,down=-.1,wave=.05,hang=0,flat=.35);a=w.at([0,.0,-1.0])
     for i in range(26):
@@ -159,7 +176,7 @@ def tophat2():return recline()
 def darklady():return recline('hat2','blued',name='darklady',sex='female')
 def rower():
     """the oarsman: lying back on his elbows, cap, pipe, sleeveless red shirt"""
-    b=Body('male',.5,muscle=.74,weight=.55,height=.6);T_=dict(pelvis=(0,.12,0,.02),hipL=(.10,.13,0,.02),hipR=(-.10,.13,0,.02),knL=(.13,.47,.40,.03),knR=(-.11,.13,.50,.04),anL=(.14,.08,.68,.03),anR=(-.14,.07,.98,.04),neck=(.0,.56,-.28,.02),head=(.0,.675,-.25,.02),shL=(.19,.52,-.26,.03),shR=(-.19,.52,-.26,.03),elL=(.25,.20,-.42,.02),elR=(-.25,.19,-.40,.03),wrL=(.22,.05,-.19,.02),wrR=(-.16,.05,-.16,.03),fingersL=(-.2,-.1,1),fingersR=(.2,-.1,1),palmL=(0,-1,0),palmR=(0,-1,0),chest=(0,.62,.80),face=(.0,.0,1),up=(0,1,-.08),k=1.03);b.solve(T_,tries=4,say='rower').pose('rest','rest');w=Wear(b,.010);T=Tailor(w);sk=w.skin(SKN(w)|(w.arm['L']+w.arm['R']>.2)|(T.t(T.r.Y)>.8),fine=1);w.face(sk)
+    b=Body('male',.5,muscle=.74,weight=.55,height=.6);T_=dict(pelvis=(0,.12,0,.02),hipL=(.10,.13,0,.02),hipR=(-.10,.13,0,.02),knL=(.13,.11,.44,.03),knR=(-.11,.44,.34,.03),anL=(.11,.07,.86,.04),anR=(-.13,.08,.60,.03),neck=(.03,.40,-.41,.02),head=(.04,.505,-.385,.02),shL=(.18,.33,-.43,.03),shR=(-.15,.41,-.32,.03),elL=(.26,.055,-.51,.015),elR=(-.25,.17,-.18,.03),wrL=(.19,.05,-.25,.015),wrR=(-.11,.30,-.10,.03),fingersL=(-.1,-.05,1),fingersR=(.6,.5,.6),palmL=(0,-1,0),chest=(.22,.78,.58),face=(.0,.0,1),up=(0,1,-.08),k=1.03);b.solve(T_,tries=4,say='rower').pose('flat','hold');w=Wear(b,.010);T=Tailor(w);sk=w.skin(SKN(w)|(w.arm['L']+w.arm['R']>.2)|(T.t(T.r.Y)>.8),fine=1);w.face(sk)
     ve=T.take('toigo_basic_tucked_t-shirt','redshirt',1,'vest');ve.cut(T.shoulder(ve.P,.06));ve.ease(.005);t=T.t(ve.P);ve.pin=np.where(t>.9,1,.5+.3*S(.8,.9,t));T.drape([T.pants('violet',1.94,.006,.012),ve],ground=((0,.0,0),Y),say='rower');T.shoes('shoes02','bag',0);T.hair('short02');U,Z,hu=w.headframe();c=w.at([0,.57,-.15]);up=unit(U-Z*.10);w.out.append(lathe([(.001,.085),(.06,.084),(.088,.072),(.096,.045),(.094,.012),(.092,.0),(.09,-.004)],c,up,Z,'blued',60,sx=.92,sz=1.1,bend=lambda a,r,y:.008*np.sin(3*a+1)*(y>.04),name='hat'));x=np.cross(U,Z);a=np.linspace(-1.2,1.2,16);G=np.array([[c+Z*np.cos(t)*.102*r+x*np.sin(t)*.086*r+up*(.004-.03*(r-1)) for t in a] for r in(1.,1.25,1.5,1.66)]);p=grid(G,'hat2',False,name='peak');p.F=np.r_[p.F,p.F[:,::-1]];w.out.append(p);tuck(w,c,up,.094,.08)
     m=w.at([.05,-.70,.60]);w.out.append(tube(spline([m,m+[0,-.01,.05],m+[0,-.025,.10],m+[0,-.02,.125]],12),.0045,'black',7,name='pipe'));w.out.append(lathe([(.013,.035),(.016,.03),(.015,.005),(.008,-.006),(.001,-.008)],m+[0,-.02,.128],Y,[0,0,1],'bag',16,name='bowl'));return w
 if __name__=='__main__':

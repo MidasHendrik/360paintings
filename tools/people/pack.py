@@ -39,19 +39,22 @@ lt_=lambda o:bool(o.get('light'))
 def build(objs,mats,sun,cam,out,say=True,gain={}):
     """objs: {name: dict(pieces, n, ground, foot, hide)}; mats: {name: card}; cam F,HZ,EY,CX"""
     MN=list(mats);hdr=dict(mats=[],objs=[]);buf=b'';S=unit(sun);seen={m:[] for m in MN};D=[]
+    for o in objs.values():o['pieces']=[p for p in o['pieces'] if len(p.V) and len(p.F)]
     for name,o in [(k,v) for k,v in objs.items()]+[(k+'_s',{**v,'n':v['small'],'light':1}) for k,v in objs.items() if v.get('small')]:
         P=o['pieces'];tot=sum(len(p.V) for p in P);n=o.get('n',30000);V=[];F=[];T=[];Dr=[];M=[];k=0;big=sum(len(p.V) for p in P if len(p.V)>1500);small=tot-big;r=min(1,max(.05,(n*1.25-small)/max(big,1)));lt=o.get('light')
         for p in P:
             if lt and (p.name in('lash','eye','rib','ring','button','bow','rope') or np.ptp(p.V,0).max()<.02):continue
             v,f,t,d=simplify(p,max(60,int(len(p.V)*n*1.25/tot))) if lt else simplify(p,int(len(p.V)*r)) if len(p.V)>1500 else (p.V,p.F,p.T,p.D);V.append(v);F.append(f+k);T.append(t);Dr.append(d);M.append(np.full(len(v),MN.index(p.m)));k+=len(v)
         V=np.vstack(V);F=np.vstack(F);T=np.vstack(T);Dr=np.vstack(Dr);M=np.concatenate(M);N=normals(V,F);own=o.get('sun');ao,op,su=light(V,N,F,own if own is not None else sun,o.get('ground'),extra=o.get('extra',()))
+        if o.get('shade'):su=su*0
         # a figure with its own light, as the painter gave it: the light is worked out once and for all
         if own is not None:su=-np.maximum(su*np.clip(N@unit(own),0,1),1e-4)
         keep=(op[F]>0).any(1);F=F[keep];u,i=np.unique(F,return_inverse=True);F=i.reshape(-1,3);V,N,T,Dr,M,ao,su=[a[u] for a in(V,N,T,Dr,M,ao,su)]
-        l=.40*ao*(.62+.38*N[:,1])+.62*np.where(su<0,-su,su*np.clip(N@S,0,1))+.10*ao*np.clip(-N[:,1],0,1);e=np.array([0,cam[2],0])-V;vis=(unit(e)*N).sum(1)>.15
+        l=.40*ao*(.62+.38*N[:,1])+.62*np.where(su<0,-su,su*np.clip(N@S,0,1))+.10*ao*np.clip(-N[:,1],0,1);e=np.array([0,cam[2],0])-V if cam else np.tile([-.15,.25,1.],(len(V),1));vis=(unit(e)*N).sum(1)>.15
         for m in range(len(MN)):
-            if lt_(o) or o.get('foot') is not None and (name in('gent','lady') or name.startswith('j_')):break
-            c=vis&(M==m)&(V[:,2]<-.5)&(T.mean(1)>.85)
+            if lt_(o) or o.get('copy') or cam and o.get('foot') is not None and (name in('gent','lady') or name.startswith('j_')):break
+            c=vis&(M==m)&(T.mean(1)>.85)
+            if cam:c&=V[:,2]<-.5
             if c.any():seen[MN[m]].append(l[c])
         foot=np.asarray(o.get('foot') if o.get('foot') is not None else ([V[:,0].mean(),V[:,1].min(),V[:,2].mean()]),float);D.append((name,V-foot,N,F,T,Dr,M,ao,su,foot,o));
         if say:print(name,tot,'->',len(V),'points',len(F),'faces')

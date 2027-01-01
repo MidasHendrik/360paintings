@@ -5,7 +5,7 @@ import sys,json,gzip,struct,numpy as np,cv2
 from scipy.spatial import cKDTree
 b=gzip.open(sys.argv[1]).read();n=struct.unpack('<I',b[:4])[0];J=json.loads(b[4:4+n]);D=bytearray(b[4+n:]);S=2;W,H=1000*S,655*S;F,HZ,E=900.,200.,1.65
 import runpy
-mk=cv2.imread('public/world/marc_mask.webp');mk=cv2.resize(mk,(W,H),interpolation=cv2.INTER_CUBIC);ch={'L':2,'M':1,'R':0}
+mk=cv2.imread('tools/masks/marc_mask.webp');mk=cv2.resize(mk,(W,H),interpolation=cv2.INTER_CUBIC);ch={'L':2,'M':1,'R':0}
 def load(p):
     q=np.frombuffer(D,np.uint16,p['n']*3,p['q']).reshape(-1,3).astype(np.float64);lo,hi=np.array(p['lo']),np.array(p['hi']);d=np.frombuffer(D,np.int32,p['m'],p['i']);return lo+q/65535*(hi-lo),np.cumsum(d).reshape(-1,3)
 pr=lambda P:np.stack([500+P[:,0]/-P[:,2]*F,HZ-(P[:,1]-E)/-P[:,2]*F],1)*S

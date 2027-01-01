@@ -186,3 +186,4 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Hills cut out of a painting have holes where trees stood in front. Carry on the line of the top, fill the body from a clean part of the same range, and let neighbours overlap by half; otherwise there are sharp notches between them.
 - A tree in blossom needs a block as wide as its crown, or the visitor walks with his face through the strokes.
 - Lines made of strokes must overlap well, or a corner of a house becomes a dashed line from close by.
+- A saved skill can hold at most 200 files. Leave out results of scripts and tools no world uses any more.

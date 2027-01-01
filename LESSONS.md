@@ -176,3 +176,13 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - The same skeleton gives the blue horses, the cow and the deer: another pose, other measures, horns, an udder.
 - A muscle as a chain of short pieces leaves ripples; one smooth spindle does not. Volumes that stop with a flat end inside the body show as rings: let them taper.
 - Draw the eye as an eye (pupil lying flat, brown around it, small light). A black ball looks like a toy.
+
+## Van Gogh, A Wheatfield, with Cypresses: a smaller world, a whole picture in every direction
+- The world was 50 metres in radius. Every stroke was fine, and still the other directions looked poor: empty grass in front, small things on a flat horizon. Not the detail was missing but the layers.
+- His picture has five of them: something at your feet, a field with a clear direction, a dark hedge with bushes of different shapes, one tall group, hills above it. Every direction now gets these five, with its own subject: farm and flower garden, blossoming orchard, harvest, olives, irises, wheat.
+- From 50 to 21.5 metres. Things stand at 5 to 20 metres instead of 20 to 45, so they are two or three times as large on the screen with the same number of strokes.
+- The land climbs about a metre towards the edge. Fields then stand up like in the painting, and nobody sees the end of the world.
+- The edge itself is three rows of his own bushes and trees, painted only on the inside.
+- Hills cut out of a painting have holes where trees stood in front. Carry on the line of the top, fill the body from a clean part of the same range, and let neighbours overlap by half; otherwise there are sharp notches between them.
+- A tree in blossom needs a block as wide as its crown, or the visitor walks with his face through the strokes.
+- Lines made of strokes must overlap well, or a corner of a house becomes a dashed line from close by.

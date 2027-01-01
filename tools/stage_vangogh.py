@@ -205,19 +205,28 @@ if on('sky'):
             tgt=dict(c=canvas,h=has,b=bad)[n_];tmp=tgt[jj];tmp[:,ii]=v;tgt[jj]=tmp
     print('pieces to heal:',it,' open or straight places left: %.2f%%'%(100*bad.mean()))
     # hills: his ranges as stamps, with their own dark line on top. (degrees, mirror, width, height, from x, to x; both ends run down to the plain)
+    # where trees stand before the range there is no paint of it: the line of the top is carried on, the body filled from a clean part of the same range
+    hv=(hills>0)&(cv2.dilate(un,np.ones((3,3),np.uint8))==0)&(cv2.dilate(land,np.ones((3,3),np.uint8))==0);TOP=np.array([np.argmax(hv[:,x_]) if hv[:,x_].any() else np.nan for x_ in range(hv.shape[1])],np.float64);okc=np.isfinite(TOP);TOP=np.interp(np.arange(len(TOP)),np.where(okc)[0],TOP[okc]);TOP=cv2.GaussianBlur(TOP.reshape(1,-1).astype(np.float32),(0,0),1.5).ravel()
     def stamp(a,m,sw,sh,xa,xb,ta,tb,flat=False):
         global canvas,hill
-        r=(A-D(a)+np.pi)%(2*np.pi)-np.pi;x=(m*r*F/sw+(xa+xb)/2);g=np.clip((x-xa)/ta,0,1)*np.clip((xb-x)/tb,0,1);g=np.maximum(g*g*(3-2*g),1e-3);base=612.;y=base-(np.tan(L_)*F-30*sh)/sh/g*(1 if True else 1);b=cv2.dilate(un,np.ones((3,3),np.uint8))|cv2.dilate(land,np.ones((3,3),np.uint8))
-        h_=cv2.remap(hills*255,x.astype(np.float32),y.astype(np.float32),1,borderValue=0)/255.;bk=cv2.remap(b,x.astype(np.float32),y.astype(np.float32),0,borderValue=1)==0;al=cv2.GaussianBlur((np.clip((h_-.4)*4,0,1)*bk*(x>xa)*(x<xb)*(y<base)).astype(np.float32),(0,0),.8);al=np.where(((y>=base)|((h_>.5)&~bk))&(x>xa)&(x<xb)&(deg>-6)&(deg<30*sh*g/19+1.2),1,al);al[front&(protect|fhill)&(PX_>215)]=0
-        yq=np.where(y>=base-6,base-6-np.abs(((y-base+6)%52)-26),y);c=cv2.remap(pre,np.clip(x,xa,xb).astype(np.float32)*K,np.clip(yq,0,base-6).astype(np.float32)*K,1,borderMode=cv2.BORDER_REPLICATE);canvas=(canvas*(1-al[...,None])+c*al[...,None]).astype(np.uint8);hill=np.where(al>.5,1,hill)
+        r=(A-D(a)+np.pi)%(2*np.pi)-np.pi;x=(m*r*F/sw+(xa+xb)/2);g=np.clip((x-xa)/ta,0,1)*np.clip((xb-x)/tb,0,1);g=np.maximum(g*g*(3-2*g),1e-3);base=612.;y=base-(np.tan(L_)*F-30*sh)/sh/g
+        tp=np.interp(np.clip(x,xa,xb),np.arange(len(TOP)),TOP);al=(np.clip(y-tp+1,0,1)*(x>xa)*(x<xb)*(deg>-6)).astype(np.float32);al[front&(protect|fhill)&(PX_>215)]=0;al=cv2.GaussianBlur(al,(0,0),.8)
+        good=cv2.remap(hv.astype(np.float32),x.astype(np.float32),y.astype(np.float32),1,borderValue=0);good=cv2.GaussianBlur(np.clip(good*1.6-.5,0,1),(0,0),2.)
+        x2=478+np.abs(((x-478)*.9+40*np.sin(y*.05)+260)%260-130);top2=np.interp(x2,np.arange(len(TOP)),TOP)+9;y2=top2+np.abs(((y-tp)*1.0)%(2*np.maximum(600-top2,12))-np.maximum(600-top2,12));y2=np.where(y-tp<np.maximum(600-top2,12),top2+(y-tp),y2)
+        yq=np.where(y>=base-6,base-6-np.abs(((y-base+6)%52)-26),y);c1=cv2.remap(pre,np.clip(x,xa,xb).astype(np.float32)*K,np.clip(yq,0,base-6).astype(np.float32)*K,1,borderMode=cv2.BORDER_REPLICATE);c2=cv2.remap(pre,x2.astype(np.float32)*K,np.clip(y2,0,604).astype(np.float32)*K,1,borderMode=cv2.BORDER_REPLICATE)
+        c=c1*good[...,None]+c2*(1-good[...,None])
+        ln=np.exp(-((y-tp-2.2)/2.4)**2)*(1-good)*.75;c=c*(1-ln[...,None])+np.array([118,84,58],np.float32)*ln[...,None]   # his dark blue line along the top, also where the trees hid it
+        canvas=(canvas*(1-al[...,None])+c*al[...,None]).astype(np.uint8);hill=np.where(al>.5,1,hill)
     # low blue hills everywhere, then the high ones
     for q_ in range(26): stamp(20+q_*14,1 if q_%2 else -1,2.3+.5*(q_%3),.95+.45*(q_%4)/2,4,104,26,26)
-    for a,m,sw,sh in[(-50,-1,1.05,.95),(43,-1,1.05,1.12),(63,1,1.2,.7),(83,-1,1.3,.62),(-84,1,.9,.6),(-122,-1,1.5,.42),(124,1,1.25,.45)]: stamp(a,m,sw,sh,420,905,60,120)
+    for a,m,sw,sh in[(-50,-1,1.05,1.0),(43,-1,1.05,1.12),(70,1,1.75,.95),(104,-1,1.9,1.2),(132,1,1.6,1.0),(158,-1,2.0,1.3),(-172,1,1.7,1.05),(-146,-1,1.9,1.25),(-118,1,1.65,1.0),(-92,-1,1.85,1.3),(-70,1,1.3,.9)]: stamp(a,m,sw,sh,420,905,90,150)
     # the same behind the pines
     x,y=take(I3,1);inh=(cv2.remap(hills,x,y,0,borderValue=0)>0)&(x>640)&(x<906)&(y<HZ+8)&~front;c=cv2.remap(pre,(1450-x)*K*(x>725)+(x<=725)*(x-90)*K,(598-(600-np.minimum(y,598))*.42).astype(np.float32)*K,1);al=cv2.GaussianBlur(inh.astype(np.float32),(0,0),1.)*~front;canvas=(canvas*(1-al[...,None])+c*al[...,None]).astype(np.uint8);hill=np.where(al>.5,1,hill)
     # behind the cypresses: the range goes on as its own mirror image
     x,y=take(I3,1);x_=np.where(x>903,1806-x,x).astype(np.float32);b=un.copy();fr=(x>905)&(x<1392)&(y>0)&(y<HZ+10)&~front;hh_=(cv2.remap(hills,x_,y,0,borderValue=0)>0)&fr&(cv2.remap(cv2.erode(un,np.ones((5,5),np.uint8)),x_,y,0,borderValue=1)==0);al=cv2.GaussianBlur(hh_.astype(np.float32),(0,0),1.)*~front;c=cv2.remap(pre,x_*K,y*K,1);canvas=(canvas*(1-al[...,None])+c*al[...,None]).astype(np.uint8);hill=np.where(al>.5,1,hill)
     hill=np.where(fhill,1,hill)
+    # a splinter of the curled hill that was taken out stays above the range: paint from just beside it
+    q_=np.zeros((PH,PW),np.float32);cv2.line(q_,(3017,1171),(3052,1127),1.,9);q_=cv2.GaussianBlur(q_,(0,0),1.5)[...,None];canvas=(canvas*(1-q_)+np.roll(canvas,(4,13),(0,1))*q_).astype(np.uint8)
     # fields in the distance: his green and yellow strips, all the way round, under the hills
     land2=cv2.remap(land,*take(I3,1),0,borderValue=0)>0;keep=okl&land2;top=3.3+1.1*np.sin(A*5+1)+.7*np.sin(A*11+2)+.4*np.sin(A*23);f=np.degrees(L_);u=np.abs(((A*CX/1.7+400)%340)-170)/170;x=(505+u*140).astype(np.float32);y=(598+np.clip((top-f)/np.maximum(top,1),0,1)*30).astype(np.float32)
     x2=(516+np.abs(((A*CX/2.3)%300)-150)/150*38).astype(np.float32);y2=(643+np.clip(1-f/np.maximum(top*.45,.5),0,1)*14).astype(np.float32);g=cv2.remap(pre,x*K,y*K,1);g2=cv2.remap(pre,x2*K,y2*K,1);yl=f<top*(.42+.2*np.sin(A*7));g=np.where(yl[...,None],g2,g)

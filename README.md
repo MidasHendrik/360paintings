@@ -4,7 +4,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 
 | Painting | Made of |
 |---|---|
-| Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky and strokes on every side; behind you a farm, an olive grove and the harvest |
+| Van Gogh, *A Wheatfield, with Cypresses* (1889) | his own sky, hills and strokes on every side; a small world with a whole picture in every direction: farm with flower garden, orchard in blossom, harvest, olive grove, irises |
 | Van Gogh, *Irises* (1890) | life size on a table in a room: the bouquet cut along his own contours into 386 petals and leaves, the lost pink of the wall behind you |
 | Van Gogh, *Sunflowers* (1888) | life size in Gauguin's room in the Yellow House: every painted flower a bent sheet of his own paint, whole sunflowers behind it and on the far side, the vase unrolled |
 | Seurat, *Bathers at Asnières* (1884) | seven bodies measured in the painting, the boy on the bank finest of all; short crossed strokes for grass, long flat ones for water, all in his own paint |

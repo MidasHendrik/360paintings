@@ -98,15 +98,10 @@ export default async function(R,step){const img=[...document.querySelectorAll('.
   // cows, grazing slowly
   for(const[i,[x,z,h]]of[[15,24,'#8a4c34'],[20,27,'#f0e6d8'],[-14,25,'#a8623e'],[-9,20,'#efe4d4'],[27,21,'#6e3c30']].entries()){const y=top(x,z),q=[c(ell([x,y+1.05,z],[.85,.42,.36]),h),c(cap([x+.75,y+1.15,z],[x+1.15,y+.55,z],.17,.13),h),c(ell([x+1.25,y+.36,z],[.24,.14,.13]),h),c(cap([x-.82,y+1.2,z],[x-.95,y+.5,z],.035),'#5a4038')];for(const a of[-.55,.55])for(const b of[-.2,.2])q.push(c(cap([x+a,y+.8,z+b],[x+a,y,z+b],.1,.07),h));w.travel([x,y,z],t=>[.6*Math.sin(t*.05+i),0,.5*Math.sin(t*.037+i*2),.25*Math.sin(t*.06+i),0],()=>solid(shape(q,.12),[x-1.2,y,z-.5],[x+1.6,y+1.7,z+.5],.07,.028,9000,0))}}
  await step(.8);
- // ---- a painter further along the edge, with this same view on his easel; two walkers on the path; washing in the wind
- {const X=11.5,Z=1.2,y=top(X,Z),a=.35,g=new Geo(),me=seated({coat:'#4a4668',pants:'#6a5a58',hat:'wide',hatc:'#e0cc98',beard:2,l:{e:[.27,1.2,.16],h:[.2,1.24,.42]},r:{e:[-.27,1.18,.12],h:[-.12,1.05,.32]}});
+ // ---- a man further along the edge, sitting and looking out over the sea; two walkers on the path; washing in the wind
+ {const X=11.5,Z=1.2,y=top(X,Z),a=.35,g=new Geo(),me=seated({coat:'#4a4668',pants:'#6a5a58',hat:'wide',hatc:'#e0cc98',beard:2,l:{e:[.28,1.02,.10],h:[.17,.80,.34]},r:{e:[-.28,1.02,.10],h:[-.17,.80,.34]}});
   g.merge(me,{at:[0,.47,0]});g.bx([0,.44,-.02],[.2,.02,.18],'#7a5a3c');for(const s of[-1,1])for(const t of[-1,1])g.tube([s*.17,.43,t*.14],[s*.2,0,t*.17],.012,.012,'#6a4e36');
-  // easel in front of him
-  for(const s of[-1,1])g.tube([s*.06,1.42,.78],[s*.3,0,.66],.014,.014,'#8a6440');g.tube([0,1.42,.8],[0,0,1.25],.014,.014,'#8a6440');g.bx([0,.78,.73],[.3,.012,.03],'#8a6440');
-  const cx=1,put=(p)=>{const c=Math.cos(a+Math.PI),s=Math.sin(a+Math.PI);return[X+p[0]*c+p[2]*s,y+p[1],Z-p[0]*s+p[2]*c]};
-  clad(kit,g,{at:[X,y,Z],yaw:a+Math.PI,W:.0115,max:42000,cover:1.9,maxS:12});blocks.push([X,Z,.45],[X-Math.sin(a)*.8,Z-Math.cos(a)*.8,.35]);
-  const cw=.54,ch=cw*HP/W,L=[],q=(u,v)=>put([(.5-u)*cw,.795+(1-v)*ch,.692+(1-v)*.036]),nn=V.norm(V.sub(put([0,0,-1]),put([0,0,0]))),dx=V.norm(V.sub(q(1,0),q(0,0)));w.base({pos:[...q(0,0),...q(1,0),...q(1,1),...q(0,1)],idx:[0,1,2,0,2,3,0,2,1,0,3,2]},hex('#cfc8b4'),true);
-  for(let i=0;i<9000;i++){const u=rnd(),v=rnd(),k=rnd()<.12;L.push({p:V.add(q(u,v),nn,k?-.012:.004),d:dx,n:k?nn.map(x=>-x):nn,L:.012,W:.0068,c:k?B.dot([.8,.74,.62],.3):B.at(u*W,v*HP)})}w.marks(L,{maxS:7,pad:.3,vibe:.1})}
+  clad(kit,g,{at:[X,y,Z],yaw:a+Math.PI,W:.0115,max:42000,cover:1.9,maxS:12});blocks.push([X,Z,.45]);}
  {const G1=person({coat:'#6a4a62',skirt:1,skirtc:'#a88494',hat:'bonnet',hatc:'#d8c08a'}),G2=person({coat:'#5c5e80',pants:'#7c7484',hat:'bowler',hatc:'#33304a',beard:1}),b=[0,0,.5];blocks.push(b);let go=20,last=0,sp=1;const LG=150;w.travel([0,0,0],t=>{const dt=clamp(t-last,0,.2),q=w.visitor;last=t;sp+=((q&&Math.hypot(q[0]-b[0],q[1]-b[1])<2.1?0:1)-sp)*Math.min(1,dt*4);go+=.7*dt*sp;const u=go%LG,k=u<LG/2?u:LG-u,x=-36+k,z=12+3*Math.sin(x*.07)+2*Math.sin(x*.19),e=Math.min(u%(LG/2),LG/2-u%(LG/2)),s=u<LG/2?1:-1;b[0]=x;b[1]=z;return[x,top(x,z)+.018*Math.abs(Math.sin(go*4.2)),z,s*(Math.PI/2-(1-smooth(0,.9,e))*1.57)-.2*s*Math.cos(x*.07),.01*Math.sin(go*4.2)]},()=>{clad(kit,G1,{at:[-.36,0,0],W:.0125,max:34000,maxS:12});clad(kit,G2,{at:[.36,0,0],W:.0125,max:30000,maxS:12})})}
  await step(.82);
  // ---- sails: small violet triangles far away, one white. Place in the painting: middle, foot, height, how fast

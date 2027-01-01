@@ -109,9 +109,6 @@ async function world2({w,clad,boat,blk,gy,rnd,step,dot,tone,high}){
  for(const x of[-46,-24,-7.5,9,30,52]){const g=S.lamp();clad(g,[x,TOP,-1.2],0,{W:.022,max:7000,cover:1.9});blk(x,-1.2,.16)}
  for(const x of[-17,5.6,20,-34]){clad(S.bench(),[x,TOP,.4],0,{W:.022,max:5000});blk(x,.4,.6)}
  await step(.63);
- // the easel with the small panel (37.5 x 46 cm, oil on wood), just behind the painter's right shoulder
- {const g=G(),x=1.5,z=.95,y=TOP;for(const s of[-1,1])g.tube([s*.42,0,.1],[s*.05,1.75,-.02],.02,.016,'#8a6a44');g.tube([0,0,.75],[0,1.6,0],.02,.016,'#8a6a44');g.bx([0,.92,.06],[.36,.02,.05],'#7a5a38');g.bx([.55,.42,.3],[.2,.05,.14],'#6a4a30');for(const s of[-1,1])g.tube([.55+s*.16,0,.3+s*.1],[.55-s*.16,.38,.3-s*.1],.013,.013,'#6a4a30');clad(g,[x,y,z],-2.5,{W:.014,max:5000});blk(x,z,.45);
-  const im=[...document.querySelectorAll('.work')].find(e=>e.dataset.id==='lemmen'),c=Math.cos(-2.5),n=Math.sin(-2.5),T=(a,b,e)=>[x+a*c+e*n,y+b,z-a*n+e*c],hw=.29,h0=.95,h1=.95+.463,pos=[...T(-hw,h0,.085),...T(hw,h0,.085),...T(hw,h1,.05),...T(-hw,h1,.05)],nr=[n,.07,c];if(im)w.paper({pos,nor:[...nr,...nr,...nr,...nr],uv:[0,0,1,0,1,1,0,1],idx:[0,1,2,0,2,3]},im,{amb:1,dir:0})}
  // ---- Heist: villas and hotels in a row, their fronts in the last light
  const house=(wd,fl,o)=>{const g=G(),h=fl*3.15,c=o.c,tr=o.t,dp=5,z=0,win=(x,y,a,b,lit)=>{g.bx([x,y,z-.03],[a+.1,b+.1,.06],tr);g.quad([[x-a,y-b,z-.11],[x+a,y-b,z-.11],[x+a,y+b,z-.11],[x-a,y+b,z-.11]],lit?'#ffc850':'#33426e',{n:[0,.1,-1]});g.bx([x,y,z-.115],[.03,b,.012],tr);g.bx([x,y+b*.3,z-.115],[a,.028,.012],tr);g.bx([x,y-b-.14,z-.14],[a+.16,.05,.12],tr)};
   g.bx([0,h/2,dp],[wd/2,h/2,dp],c);g.bx([0,.3,z-.05],[wd/2,.3,.09],'#6a5a5c');for(let i=1;i<=fl;i++)g.bx([0,i*3.15-.08,z-.07],[wd/2+.03,.09,.1],tr);

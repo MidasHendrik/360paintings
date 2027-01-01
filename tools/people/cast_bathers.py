@@ -12,7 +12,7 @@ def boy(h=.008):
     b.solve(T,tries=3,say='boy').pose([ [.25,.25,.15],[.28,.3,.2],[.32,.35,.2],[.4,.4,.25],[.1,.1,.1]],[ [.22,.22,.15],[.26,.28,.2],[.3,.33,.2],[.38,.4,.25],[.1,.1,.1]]);w=Wear(b,h)
     sk=w.skin(np.ones(len(b.Y),bool),fine=1);w.face(sk)
     T_=Tailor(w);low=b.J('upperleg01.L')[1]-.11;T_.drape([T_.pants('trunks',.52,.006,.006,'trunks',fine=2)],ground=((0,low,0),(0,1,0)),say='boy')
-    T_.hair('short02',fine=1,out=.004);w.strands(420,(.3,.6),.0036,seed=4,lift=.0006,end=.001,down=.1,wave=.06,hang=0,flat=.3)
+    T_.hair('short02',fine=1,out=.004);w.strands(420,(.3,.6),.0036,seed=4,lift=.0006,end=.001,down=.1,wave=.06,hang=0,flat=.3);w.strands(150,(.28,.5),.0052,seed=14,lift=.002,end=.02,down=.35,wave=.25,hang=3,flat=.35,region=lambda p:p[1]<-.02 and p[2]<.15 or p[2]>.55 and p[1]<.5)
     OUT['boy']=w.out;return w
 
 def hat_place(w,c,up,fwd):return dict(c=np.asarray(c,float),up=unit(up),fwd=unit(fwd))
@@ -21,7 +21,7 @@ def redhat(h=.008):
     T=dict(shR=(*J(1938,1024,.145),.015),shL=(*J(1930,1022,-.14),.03),elR=(*J(2130,1046,.19),.012),elL=(*J(2104,1040,-.17),.03),wrR=(*J(2058,950,.055),.015),wrL=(*J(2054,950,-.05),.02),hipR=(*J(2000,1232,.08),.02),hipL=(*J(2000,1232,-.08),.02),knR=(*J(1994,1480,.09),.05),knL=(*J(1990,1480,-.09),.05),anR=(*J(1960,1720,.09),.06),anL=(*J(1960,1720,-.09),.06),neck=(*J(1934,985,0),.02),head=(*J(1966,938,0),.015),k=1.12,face=(.97,.20,.02),up=(-.24,.97,0),chest=(.95,.05,0),fingersR=(-.15,.98,-.12),fingersL=(-.15,.98,.12),palmR=(-.55,.1,-.8),palmL=(-.55,.1,.8))
     b.solve(T,tries=4,say='redhat').pose([[.55,.55,.3],[.6,.6,.3],[.65,.6,.3],[.7,.6,.3],[.3,.2,.2]],[[.55,.55,.3],[.6,.6,.3],[.65,.6,.3],[.7,.6,.3],[.3,.2,.2]]);w=Wear(b,h)
     sk=w.skin(np.ones(len(b.Y),bool),fine=1);w.face(sk);T_=Tailor(w);c=T_.pants('orange',.58,.006,.012,'trunks',fine=2);c.tint=None;T_.drape([c],say='redhat');t=c.piece;tt=T_.t(c.P);k=S(.155,.165,tt)[:,None];t.T[:len(k)]=(1-k)+k*[.62,1.0,1.25];t.T[len(k):]=[.9,.95,1]
-    T_.hair('short02',fine=1)
+    w.hair(T=.006,front=.55,side=.05,back=-.55,strand=50,ear=.0)
     U,Z,hu=w.headframe();up=unit(U*.70-Z*.72);fw=unit(Z*.70+U*.72);c=w.at([0,.26,-.22])
     wob=lambda a,r,y:(.008*np.sin(a*3+1)+.006*np.sin(a*5))*(r/.13)
     P=[(.001,.158),(.035,.156),(.066,.146),(.090,.126),(.104,.098),(.110,.066),(.114,.034),(.121,.006),(.133,-.022),(.139,-.032),(.1385,-.036),(.130,-.026),(.118,.004),(.110,.034)]

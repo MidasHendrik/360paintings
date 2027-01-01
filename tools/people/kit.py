@@ -41,12 +41,13 @@ def parasol(w,hand,tip,m='parasol',R=.48,H=.24,edge=None,stick='wood',ribs=8,lac
     w.out.append(tube([hand-up*.16,hand,tip-up*.02,tip+up*.05],[.008,.007,.006,.003],stick,8,name='stick'));w.out.append(ball(hand-up*.17,.014,stick,8,name='stick'))
     for i in range(ribs):
         q=a[int((i+.5)*12)%n] if 0 else 2*np.pi*i/ribs;e=x*np.cos(q)+z*np.sin(q);w.out.append(tube([tip-up*.06,tip-up*(.05+H*.28)+e*R*.55,tip-up*(.055+H)+e*R],[.0025,.0025,.002],stick,5,cap=False,name='rib'));w.out.append(tube([tip-up*.30*R/.48,tip-up*(.06+H*.28)+e*R*.55],[.002,.002],stick,5,cap=False,name='rib'))
-def tophat(w,m='hat2',h=.135,R=.148,cr=.094,tilt=.12,band='dark',c=(0,.52,-.15)):
+def tophat(w,m='hat2',h=.135,R=.148,cr=.094,tilt=.12,band='dark',c=(0,.57,-.16)):
     U,Z,hu=w.headframe();up=unit(U-Z*tilt);c=w.at(list(c));sd=lambda a,r,y:.016*np.sin(a)**2*max(0,(r-cr)/(R-cr))-.008*np.cos(a)**2*max(0,(r-cr)/(R-cr));P=[(.001,h)]+[(cr*t,h+.001) for t in(.4,.8,.97)]+[(cr*1.03,h-.005),(cr*.97,h*.72),(cr*.955,h*.45),(cr*.985,h*.15),(cr,.004),(cr*1.05,0),(R*.8,.0),(R,.006),(R*1.01,.010),(R*.985,.011),(R*.8,.004),(cr*.97,-.003),(cr*.93,.02)];w.out.append(lathe(P,c,up,Z,m,72,sx=.90,sz=1.08,bend=sd,name='hat'));w.out.append(lathe([(cr*.995,.006),(cr*1.01,.022),(cr*.985,.036)],c,up,Z,band,72,sx=.90,sz=1.08,name='band'));tuck(w,c,up,cr,h)
 def bonnet(w,m,band='band',flower=None,feather=None,R=.115,cr=.082,h=.085,c=(0,.52,-.28),tilt=.35,seed=1,ribbon=True):
     """a small hat high on the hair, with ribbon, flowers or a feather"""
     U,Z,hu=w.headframe();up=unit(U-Z*tilt);c=w.at(list(c));X=np.cross(U,Z);rg=np.random.default_rng(seed);bend=lambda a,r,y:.03*max(0,(r-cr)/(R-cr))*(.3+.7*np.cos(a)**2)+.004*np.sin(a*5)
     w.out.append(lathe([(.001,h),(cr*.5,h*.98),(cr*.85,h*.86),(cr*.97,h*.6),(cr,h*.25),(cr*1.02,.004),(R*.85,-.002),(R,.0),(R*1.0,.005),(R*.85,.003),(cr*.95,.0)],c,up,Z,m,64,sx=.92,sz=1.05,bend=bend,name='hat'));w.out.append(lathe([(cr*1.02,.004),(cr*1.05,.018),(cr*1.01,.032)],c,up,Z,band,64,sx=.92,sz=1.05,name='band'))
+    tuck(w,c,up,cr,h)
     if flower:
         for i in range(16):
             a=rg.uniform(-1.3,1.3);q=c+up*rg.uniform(.02,.075)+Z*np.cos(a)*cr*rg.uniform(.9,1.15)+X*np.sin(a)*cr*rg.uniform(.9,1.1);r=rg.uniform(.010,.019);pt=[]
@@ -60,9 +61,9 @@ def bonnet(w,m,band='band',flower=None,feather=None,R=.115,cr=.082,h=.085,c=(0,.
         ch=w.at([0,-1.02,.25]);
         for g in(-1,1):w.out.append(tube(spline([c+X*g*cr*.92,w.at([g*.68,0,-.05]),w.at([g*.52,-.75,.05]),ch+X*g*.008],18),.007,band,7,flat=.3,name='ribbon'))
         for g in(-1,1):w.out.append(tube(spline([ch,ch+X*g*.03+Z*.016,ch+X*g*.045-U*.012,ch+X*g*.008-U*.006],12),[.006]*12,band,7,flat=.5,name='bow'));w.out.append(tube(spline([ch,ch+X*g*.012+Z*.01-U*.04,ch+X*g*.02-U*.09],10),[.006]*10,band,7,flat=.3,name='bow'))
-def updo(T,m='hair',bun=(0,.25,-1.02),r=.055,fringe=True,seed=2,tint=None,locks=90):
+def updo(T,m='hair',bun=(0,.25,-1.02),r=.055,fringe=False,seed=2,tint=None,locks=90):
     """hair drawn up and pinned, fringe on the forehead"""
-    w=T.w;w.hair(m=m,T=.016,front=.55,side=.15,back=-.25,strand=52,amp=.0028,ear=.15,tint=tint,parts=[(bun,np.array([.52,.46,.42])*r/.055*.62)],name='hair');
+    w=T.w;w.hair(m=m,T=.015,front=.50,side=-.05,back=-.30,strand=52,amp=.0028,ear=.15,tint=tint,parts=[(bun,np.array([.52,.46,.42])*r/.055*.62)],name='hair');
     if fringe:w.strands(70,(.18,.34),.0046,m=m,seed=seed,lift=.004,end=.012,down=.5,wave=.5,hang=1,region=lambda p:p[2]>.35 and p[1]>.3,tint=tint)
     w.strands(locks,(.5,.9),.0042,m=m,seed=seed+1,lift=.0015,end=.0,down=-.25,wave=.05,hang=0,region=lambda p:p[1]>-.1,tint=tint,flat=.35)
 def earrings(w,m='gold'):

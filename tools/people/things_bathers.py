@@ -20,7 +20,7 @@ def fur(p,n,L,r,flow,seed=1,m=None,out=.25,where=None,curl=.0,drop=.3):
     if where is not None:A=A*where(V[F].mean(1))
     f=F[rg.choice(len(F),n,p=A/A.sum())];b=rg.dirichlet([1,1,1],n);P=(V[f]*b[...,None]).sum(1);Nn=unit((N[f]*b[...,None]).sum(1));D=flow(P,Nn);D=unit(D-Nn*(D*Nn).sum(1)[:,None]);l=np.broadcast_to(np.asarray(L(P) if callable(L) else L,float),(n,))*rg.uniform(.6,1.35,n);k=6;t=np.linspace(0,1,k);S_=unit(np.cross(D,Nn));ph=rg.uniform(0,6,n);VV=[];FF=[];TT=[];DD=[];o=0;a=np.linspace(0,2*np.pi,5,endpoint=False)
     for i in range(n):
-        c=P[i]+np.outer(t*l[i],D[i])+np.outer((.15+out*np.sin(t*np.pi*.8))*l[i]*.35*(t>0),Nn[i])+np.outer(curl*np.sin(t*5+ph[i])*l[i]*t,S_[i])-np.outer(drop*l[i]*t**2,[0,1,0]);w=r*rg.uniform(.7,1.3)*np.array([.6,1.1,1.1,.85,.5,.05]);G=np.array([c[j]+w[j]*(np.outer(np.cos(a),S_[i])+.45*np.outer(np.sin(a),Nn[i])) for j in range(k)]);q=grid(G,m or p.m,True);VV.append(q.V);FF.append(q.F+o);TT.append(np.full((len(q.V),3),rg.uniform(.78,1.2)));DD.append(np.repeat(D[i][None],len(q.V),0));o+=len(q.V)
+        c=P[i]+np.outer(t*l[i],D[i])+np.outer((.15+out*np.sin(t*np.pi*.8))*l[i]*.35*(t>0),Nn[i])+np.outer(curl*np.sin(t*5+ph[i])*l[i]*t,S_[i])-np.outer(drop*l[i]*t**2,[0,1,0]);w=r*rg.uniform(.7,1.3)*np.array([.6,1.1,1.1,.85,.5,.05]);G=np.array([c[j]+w[j]*(np.outer(np.cos(a),S_[i])+.45*np.outer(np.sin(a),Nn[i])) for j in range(k)]);q=grid(G,m or p.m,True);VV.append(q.V);FF.append(q.F+o);TT.append(np.full((len(q.V),3),rg.uniform(.90,1.10)));DD.append(np.repeat(D[i][None],len(q.V),0));o+=len(q.V)
     return Piece(np.vstack(VV),np.vstack(FF),m or p.m,np.vstack(TT),np.vstack(DD),'fur')
 def dog():
     s=1.08;X=lambda x,y,z=0.:np.array([(x-400)*.00098*s,(1412-y)*.00098*s,z*s]);O=[]
@@ -28,10 +28,10 @@ def dog():
         C_(X(290,1350,.030),X(262,1385,.05),.024*s,.018*s),C_(X(262,1385,.05),X(212,1400,.06),.0165*s,.0155*s,.01),C_(X(312,1355,.035),X(300,1395,.085),.024*s,.017*s),C_(X(300,1395,.085),X(262,1412,.10),.0165*s,.016*s,.01),E_(X(212,1402,.062),[.020*s,.011*s,.014*s],None,.008),E_(X(258,1412,.102),[.020*s,.011*s,.014*s],None,.008),
         E_(X(458,1362,.035),[.052*s,.045*s,.032*s]),C_(X(440,1390,.055),X(402,1404,.075),.018*s,.014*s),E_(X(396,1408,.077),[.022*s,.011*s,.014*s],None,.008),C_(X(492,1372,-.01),X(545,1398,.01),.018*s,.013*s),C_(X(545,1398,.01),X(606,1410,.03),.013*s,.006*s)],.0052,.02,'dog','dogbody');O.append(body)
     for z,g in((.040,1),(-.036,-1)):
-        q=blob([C_(X(330,1216,z*.8),X(322,1262,z*1.05),.012*s,.019*s),C_(X(322,1262,z*1.05),X(318,1290,z*1.0),.019*s,.011*s)],.0042,.01,'dog','ear');c=q.V[:,2].mean();q.V[:,2]=c+(q.V[:,2]-c)*.55;q.T*=.86;O.append(q);O.append(fur(q,110,.024*s,.0026,lambda P,N:np.tile([.1,-1.,0],(len(P),1)),3,out=.3,curl=.18,drop=.1))
+        q=blob([C_(X(330,1216,z*.8),X(322,1262,z*1.05),.012*s,.019*s),C_(X(322,1262,z*1.05),X(318,1290,z*1.0),.019*s,.011*s)],.0042,.01,'dog','ear');c=q.V[:,2].mean();q.V[:,2]=c+(q.V[:,2]-c)*.55;q.T*=.86;O.append(q);O.append(fur(q,190,.022*s,.0017,lambda P,N:np.tile([.1,-1.,0],(len(P),1)),3,out=.14,curl=.16,drop=.1))
     def flow(P,N):
         x=P[:,0]/(.00098*s)+400;return np.stack([np.where(x<330,-.15,1.),np.where(x<345,-1.,-.45),np.zeros(len(P))],1)
-    mz=lambda P:np.where((P[:,0]>(365-400)*.00098*s)&(P[:,1]>.145*s),.05,1.);O.append(fur(body,620,lambda P:np.interp(P[:,0]/(.00098*s)+400,[200,262,300,345,420,500,620],[.010,.016,.030,.014,.024,.030,.042]),.0026,flow,2,out=.25,curl=.12,drop=.15,where=mz));O.append(fur(body,150,.045*s,.0024,lambda P,N:np.tile([.7,-.7,.1],(len(P),1)),5,out=.2,curl=.2,drop=.25,where=lambda P:(P[:,0]>.11*s)*1.))
+    mz=lambda P:np.where((P[:,0]>(365-400)*.00098*s)&(P[:,1]>.145*s),.05,1.);O.append(fur(body,1150,lambda P:np.interp(P[:,0]/(.00098*s)+400,[200,262,300,345,420,500,620],[.009,.014,.026,.011,.018,.026,.042]),.0016,flow,2,out=.10,curl=.10,drop=.12,where=mz));O.append(fur(body,190,.045*s,.0017,lambda P,N:np.tile([.7,-.7,.1],(len(P),1)),5,out=.2,curl=.2,drop=.25,where=lambda P:(P[:,0]>.11*s)*1.))
     O.append(ball(X(405,1243,.009),[.0085*s,.0075*s,.0085*s],'dark',9,name='nose'));
     for z in(.026,-.020):O.append(ball(X(356,1222,z*.95),.0055*s,'dark',8,name='eye2'))
     O.append(tube(spline([X(398,1254,.010),X(380,1256,.017),X(362,1250,.022)],8),.0012,'dark',5,name='mouth'))
@@ -73,8 +73,8 @@ def clothes():
     # dark trousers, one leg over the other
     for i,(a,m_,b,r) in enumerate((([-.58,.045,.10],[-.40,.055,.15],[-.13,.060,.07],.060),([-.52,.085,.02],[-.36,.115,.07],[-.17,.085,.03],.052))):
         P=spline([a,m_,b],44);q=tube(P,np.r_[.35,.75,.95,np.ones(38),.95,.75,.4]*r,'dark',40,flat=.55,up=[0,1,0],name='trousers');x=q.V;q.dent(.007*noise(x,8,i)+.0035*np.sin(noise(x,7,i+5)*16+x[:,0]*30));q.V+=c;O.append(q)
-    b=boot();place(b,rot(1.35,[0,1,0]),c+[.245,.075,.12]);O+=b
-    b=boot(side='L',tint=.85);place(b,rot(1.15,[0,1,0])@rot(1.35,[0,0,1]),c+[.36,.06,-.22]);O+=b
+    b=boot();place(b,rot(1.35,[0,1,0]),c+[.13,.022,.25]);O+=b
+    b=boot(side='L',tint=.85);place(b,rot(1.15,[0,1,0])@rot(1.35,[0,0,1]),c+[.33,.055,.04]);O+=b
     return O
 def boater(m='straw2',band='band',R=.150,cr=.090,h=.085,bow=True,seed=1):
     O=[];P=[(.001,h)]+[(cr*t,h) for t in(.3,.55,.78,.94)]+[(cr*.99,h-.005),(cr,h*.6),(cr*1.0,h*.2),(cr*1.015,.002)]+[(cr+(R-cr)*t,.0) for t in np.linspace(.1,1,12)]+[(R*1.01,-.004),(R*.99,-.007)]+[(cr+(R-cr)*t,-.007) for t in(.7,.35,.05)]+[(cr*.96,.01),(cr*.955,h*.9),(cr*.5,h-.005),(.001,h-.005)]
@@ -232,9 +232,18 @@ def villa():
 def all_():
     import os
     O={};f='/home/claude/ppl/things.pkl';D=pickle.load(open(f,'rb')) if os.path.exists(f) else {};want=os.environ.get('REDO','').split(',')
-    for n,pts,gr in(('dog',30000,1),('clothes',26000,1),('strawhat',4000,0),('heap',14000,1),('rug',7000,1),('ferry',60000,0),('skiff',22000,0),('sail1',7000,0),('sail2',7000,0),('bridge',16000,0),('works',60000,0),('villa',16000,0)):
+    for n,pts,gr in(('dog',42000,1),('clothes',26000,1),('strawhat',4000,0),('heap',14000,1),('rug',7000,1),('ferry',60000,0),('skiff',22000,0),('sail1',7000,0),('sail2',7000,0),('bridge',16000,0),('works',60000,0),('villa',16000,0)):
         if n not in D or n in want:print('make',n);D[n]=sailboat(5.2,4.6,hm='wood',seed=1) if n=='sail1' else sailboat(5.6,4.4,hm='hull',flip=-1,jib=False,seed=3) if n=='sail2' else globals()[n]();pickle.dump(D,open(f,'wb'))
         P=D[n];V=np.vstack([p.V for p in P]);lo=V.min(0);O[n]=dict(pieces=P,n=pts,foot=[0,0,0] if n in('ferry','skiff','sail1','sail2','bridge','works','villa') else None,ground=((V[:,0].mean(),np.percentile(V[:,1],1),V[:,2].mean()),(0,1,0)) if gr else None)
         if O[n]['foot'] is None:O[n].pop('foot')
+    # more people on the meadow, from the same afternoon a little further along the river (cast_jatte.py)
+    MP=dict(maroon='rug',lilac='vest',black='hat2',violetd='navy',blued='coat',white='white',whiteblue='vest',orange='band',pink='sash',blueumb='blue',greyv='vest',hatbrown='rug',blondd='blond',straw='straw',wood='wood',violet='navy',redshirt='red',bag='boot')
+    for n in('girl_umb','greylady','boysit','runner','tophat2','sitter','rower'):
+        P=pickle.load(open(f'/home/claude/ppl/j_{n}.pkl','rb'))
+        low=np.percentile(np.vstack([p.V for p in P if p.name in('trousers','coat','skirt','shoes')])[:,1],.6)
+        for p in P:
+            p.m=MP.get(p.m,p.m)
+            if n in('boysit','tophat2','rower'):p.V[:,1]-=low+.008
+        O['j_'+n]=dict(pieces=P,n=17000,foot=[0,0,0],small=3600,ground=((0,0,0),(0,1,0)))
     for n in('gent','lady'):P=pickle.load(open(f'/home/claude/ppl/c_{n}.pkl','rb'));O[n]=dict(pieces=P,n=26000,foot=[0,0,0],ground=((0,0,0),(0,1,0)))
     return O

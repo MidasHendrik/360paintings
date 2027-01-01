@@ -2,31 +2,31 @@
 <html lang="en"><head><meta charset="utf-8"><title>Painted Worlds</title><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#e2b03c"><meta name="robots" content="noindex">
 <style>
 @font-face{font-family:"Young Serif";src:url(/fonts/young-serif.woff2) format("woff2");font-display:swap}
-:root{--wall:#e2b03c;--ink:#17302c;--accent:#17302c;--on:#fff3cf;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+:root{--wall:#e2b03c;--ink:#17302c;--accent:#17302c;--on:#fff3cf}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{background:var(--wall);color:var(--ink);font:18px/1.4 "Young Serif",Georgia,serif;transition:background .5s,color .5s}
 [hidden]{display:none!important}button,input{font:inherit;border:0}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.page{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:28px;text-align:center}
-h1{font-weight:400;font-size:40px;line-height:1.05}h2{font-weight:400;font-size:clamp(44px,14vw,64px);line-height:1}
+.page{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:28px;text-align:center}
+h1{font-weight:400;font-size:40px;line-height:1.05}h2{font-weight:400;font-size:clamp(40px,calc(var(--vw)*7.6),72px);line-height:1}
 #code{width:220px;text-align:center;font-size:40px;letter-spacing:8px;padding:8px 0 8px 8px;border-radius:4px;background:#fff;color:#17302c;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .go{min-height:60px;padding:0 34px;border-radius:4px;background:var(--accent);color:var(--on);font-size:22px}.go:active{transform:translateY(1px)}
-#pList{position:fixed;inset:0;touch-action:none;overflow:hidden}
-#wheel section{position:absolute;left:24px;right:24px;top:0;height:40vh;display:grid;place-content:center;text-align:center;will-change:transform;text-wrap:balance}#wheel p{margin-top:8px;font-size:20px}
-.way{position:absolute;left:0;right:0;display:grid;justify-items:center;gap:8px;font-size:16px;pointer-events:none;transition:opacity .3s}.way svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.8s ease-in-out infinite}
-#prev{top:calc(26px + var(--t))}#next{bottom:calc(112px + var(--b))}#prev svg{--n:9px}#next svg{--n:-9px}.way.off{opacity:0}@keyframes nudge{50%{transform:translateY(var(--n))}}
-#enter{position:absolute;left:24px;right:24px;bottom:calc(22px + var(--b));z-index:1}
-@media(orientation:landscape){#wheel section{right:calc(300px + var(--r));left:calc(24px + var(--l));height:52vh}#enter{left:auto;right:calc(28px + var(--r));width:240px;bottom:calc(50% - 30px)}.way{right:calc(300px + var(--r))}#next{bottom:16px}#prev{top:16px}.way span{display:none}}
+/* everything after the code is held sideways */
+#pList{position:absolute;inset:0;touch-action:none;overflow:hidden}
+#wheel section{position:absolute;left:calc(24px + var(--l));right:calc(276px + var(--r));top:0;height:calc(var(--vh)*52);display:grid;place-content:center;text-align:center;will-change:transform;text-wrap:balance}#wheel p{margin-top:8px;font-size:20px}
+.way{position:absolute;left:calc(24px + var(--l));right:calc(276px + var(--r));display:grid;justify-items:center;gap:4px;font-size:15px;pointer-events:none;transition:opacity .3s;z-index:1}.way svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.8s ease-in-out infinite}
+#prev{top:calc(12px + var(--t))}#next{bottom:calc(12px + var(--b))}#prev svg{--n:7px}#next svg{--n:-7px}.way.off{opacity:0}@keyframes nudge{50%{transform:translateY(var(--n))}}
+#enter{position:absolute;right:calc(28px + var(--r));width:224px;top:calc(50% - 32px);min-height:64px;padding:0 12px;z-index:1}
 @media(prefers-reduced-motion:reduce){.way svg{animation:none}}
 #fill{display:block;width:220px;height:5px;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform .3s}
-#play{position:fixed;left:0;top:0;transform-origin:0 0;touch-action:none;background:var(--wall)}
+#play{position:absolute;inset:0;touch-action:none;background:var(--wall)}
 #play::after{content:"";position:absolute;left:50%;top:22%;bottom:12%;width:1px;background:var(--ink);opacity:.25}
 .st{position:absolute;width:148px;height:148px;margin:-74px;border-radius:50%;border:2px solid var(--ink);top:58%;opacity:.55;pointer-events:none;display:grid;place-items:center}.st.on{opacity:1}#sL{left:23%}#sR{left:77%}
 .st i{width:66px;height:66px;border-radius:50%;background:var(--accent)}.st span{position:absolute;top:calc(100% + 8px);font-size:15px}.st.on span{visibility:hidden}
-#top{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 24px;font-size:16px;z-index:1}#top button{min-height:46px;padding:0 18px;border-radius:4px;background:var(--accent);color:var(--on)}#ln{opacity:.85}
+#top{position:absolute;left:0;right:0;top:calc(12px + var(--t));display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 calc(24px + var(--r)) 0 calc(24px + var(--l));font-size:16px;z-index:1}#top button{min-height:46px;padding:0 18px;border-radius:4px;background:var(--accent);color:var(--on)}#ln{opacity:.85}
 </style></head><body>
 <div class="page" id="pJoin"><h1>Painted Worlds</h1><p id="jt">Type the code from the screen.</p><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code from the screen"><button class="go" id="join">Connect</button></div>
-<div id="pList" hidden><div class="way" id="prev"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg><span>Swipe down for the previous painting</span></div><div id="wheel"></div><div class="way" id="next"><span>Swipe up for the next painting</span><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></div><button class="go" id="enter">Step inside</button></div>
-<div class="page" id="pLoad" hidden><h1>Hold your phone sideways</h1><p>Left thumb to walk, right thumb to look around.</p><i id="fill"></i></div>
+<div id="stage"><div id="pList" hidden><div class="way" id="prev"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg><span>Swipe down for the previous painting</span></div><div id="wheel"></div><div class="way" id="next"><span>Swipe up for the next painting</span><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></div><button class="go" id="enter">Step inside</button></div>
+<div class="page" id="pLoad" hidden><h1>Opening the painting</h1><p>Left thumb to walk, right thumb to look around.</p><i id="fill"></i></div>
 <div id="play" hidden><div id="top"><button id="back">Paintings</button><span id="ln"></span><button id="home">Painter's spot</button></div><div class="st" id="sL"><i></i><span>Walk</span></div><div class="st" id="sR"><i></i><span>Look</span></div></div>
-<div class="page" id="pWait" hidden><h1>Looking for the screen</h1><p>Keep the page open on the big screen.</p><button class="go" id="other">Use another code</button></div>
+<div class="page" id="pWait" hidden><h1>Looking for the screen</h1><p>Keep the page open on the big screen.</p><button class="go" id="other">Use another code</button></div></div>
 <script>/*CODE*/</script></body></html>

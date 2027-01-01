@@ -12,12 +12,13 @@ try:
         tv=page('/?quality=5',viewport={'width':1280,'height':720});tv.wait_for_function('__pw.remote&&__pw.remote.code');code=tv.evaluate('__pw.remote.code');tv.wait_for_timeout(1200);tv.screenshot(path='out/t_menu.png')
         ph=page('/k?c='+code,viewport={'width':390,'height':780},has_touch=True,is_mobile=True,device_scale_factor=2);ph.wait_for_function("__k.cur==='pList'");ph.wait_for_timeout(600);ph.screenshot(path='out/t_phone1.png')
         cd=ph.context.new_cdp_session(ph);T=lambda t,*pts:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for x,y,i in pts]})
-        T('touchStart',(200,600,1))
-        for i in range(1,8): T('touchMove',(200,600-i*22,1));ph.wait_for_timeout(30)
+        # the phone stands upright here, the page lies on its side: up in the page is to the right on the glass
+        T('touchStart',(110,300,1))
+        for i in range(1,8): T('touchMove',(110+i*13,300,1));ph.wait_for_timeout(30)
         tv.wait_for_timeout(500);print('row follows the finger, halfway:',round(tv.evaluate('__pw.row'),2),'phone',round(ph.evaluate('__k.at'),2));tv.screenshot(path='out/t_half.png')
-        for i in range(8,12): T('touchMove',(200,600-i*22,1));ph.wait_for_timeout(30)
+        for i in range(8,12): T('touchMove',(110+i*13,300,1));ph.wait_for_timeout(30)
         T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1');assert not tv.locator('#join').is_visible();tv.wait_for_timeout(900);tv.screenshot(path='out/t_menu2.png');ph.screenshot(path='out/t_phone2.png');print('swipe on the phone changes the painting, QR code gone')
-        T('touchStart',(200,300,1));T('touchMove',(200,320,1));ph.wait_for_timeout(16);T('touchMove',(200,350,1));T('touchEnd');tv.wait_for_function('__pw.sel===0');print('a short flick works too');T('touchStart',(200,500,1));T('touchMove',(200,470,1));ph.wait_for_timeout(16);T('touchMove',(200,440,1));T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1')
+        T('touchStart',(250,300,1));T('touchMove',(230,300,1));ph.wait_for_timeout(16);T('touchMove',(200,300,1));T('touchEnd');tv.wait_for_function('__pw.sel===0');print('a short flick works too');T('touchStart',(150,300,1));T('touchMove',(180,300,1));ph.wait_for_timeout(16);T('touchMove',(210,300,1));T('touchEnd');tv.wait_for_function('__pw.sel===1&&__pw.row===1')
         worlds=tv.evaluate('document.querySelectorAll(".work").length')
         ids=tv.evaluate("[...document.querySelectorAll('.work')].map(e=>e.alt)");only=os.environ.get('ONLY') # ONLY=Hokusai: just that one, after the first two
         for n in [1,0]+[k for k in range(2,worlds) if not only or only in ids[k]]:

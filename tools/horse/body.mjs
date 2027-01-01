@@ -68,7 +68,7 @@ export function fore(sk,J,b,n,o={}){const[S,E,N,F,G]=J.map(q=>q.slice(0,3)),k=o.
  const cn=bone(N,F,fw,out);sk.u(ell(add(N,cn.F,.006),cn.A,[.066*k,.036*k,.0425*k]),.030,g+'leg');sk.u(ell(add(add(N,cn.F,-.034*k),cn.D,-.012),cn.A,[.026*k,.018*k,.018*k]),.012,g+'leg');sk.u(ell(add(N,cn.D,.046*k),cn.A,[.030*k,.0335*k,.036*k]),.026,g+'leg');
  lower(sk,cn,N,F,G,b,k,g,o.lift,0)}
 /* head: poll P, towards the nose D, forehead direction U; size h. returns places for eyes and paint */
-export function head(sk,P,D,U,h,o={}){D=norm(D);U=orth(U,D);const S=cross(D,U),L=.60*h,at=(t,u=0,s=0)=>add(add(add(P,D,t*L),U,u*h),S,s*h),fr=[D,U,S],st=[[-.03,.050,.085,.058,0,2,2],[.06,.072,.118,.076,.0,2.2,2],[.16,.080,.152,.092,.02,2.6,2],[.26,.078,.160,.095,.022,3,1.9],[.38,.068,.138,.078,.016,3,1.8],[.52,.058,.098,.060,.010,2.8,2],[.66,.052,.074,.051,.006,2.6,2],[.80,.050,.064,.050,.002,2.4,2],[.92,.047,.058,.051,0,2.2,2],[.985,.032,.040,.040,-.004,2,2]].map(([t,a,b,w,wy,pt,pb])=>({p:at(t),up:U,ht:a*h,hb:b*h,w:w*h,wy:wy*h,pt,pb}));
+export function head(sk,P,D,U,h,o={}){D=norm(D);U=orth(U,D);const S=cross(D,U),L=.60*h,at=(t,u=0,s=0)=>add(add(add(P,D,t*L),U,u*h),S,s*h),fr=[D,U,S],st=[[-.03,.050,.085,.058,0,2,2],[.06,.072,.118,.076,.0,2.2,2],[.16,.080,.152,.092,.02,2.6,2],[.26,.078,.160,.095,.022,3,1.9],[.38,.068,.138,.078,.016,3,1.8],[.52,.058,.098,.060,.010,2.8,2],[.66,.052,.080,.053,.006,2.6,2],[.80,.050,.071,.052,.002,2.4,2],[.92,.047,.063,.053,0,2.2,2],[.985,.032,.040,.040,-.004,2,2]].map(([t,a,b,w,wy,pt,pb])=>({p:at(t),up:U,ht:a*h,hb:b*h,w:w*h,wy:wy*h,pt,pb}));
  const lf=loft(st,{m:36});sk.u(lf,.05,'head');
  for(const z of[1,-1]){const e=(t,u,s,r,k,g='head',F=fr)=>sk.u(ell(at(t,u,s*z),F,r.map(v=>v*h)),k*h,g),x=(t,u,s,r,k,F=fr)=>sk.cut(ell(at(t,u,s*z),F,r.map(v=>v*h)),k*h);
   e(.265,-.052,.050,[.108,.092,.044],.016,'cheek');                                               // the great cheek muscle
@@ -76,15 +76,15 @@ export function head(sk,P,D,U,h,o={}){D=norm(D);U=orth(U,D);const S=cross(D,U),L
   sk.u(cap(at(.33,.000,.074*z),at(.50,.002,.056*z),.013*h,.007*h),.030*h,'head');               // ridge of the cheekbone
   x(.125,.052,.090,[.034,.024,.020],.030);                                                         // hollow above the eye
   e(.235,.036,.078,[.046,.036,.027],.016);sk.u(cap(at(.17,.062,.072*z),at(.275,.060,.083*z),.013*h,.011*h),.014*h,'head'); // eye socket and brow
-  const ey=at(.236,.034,.0865*z);x(.238,.032,.108,[.0275,.0170,.020],.006);sk.u(cap(at(.196,.030,.0985*z),at(.236,.0485,.1035*z),.0050*h,.0058*h),.006*h,'lid');sk.u(cap(at(.236,.0485,.1035*z),at(.280,.030,.0965*z),.0058*h,.0045*h),.006*h,'lid');sk.u(cap(at(.198,.026,.0975*z),at(.240,.0165,.1005*z),.0042*h,.0046*h),.006*h,'lid');sk.u(cap(at(.240,.0165,.1005*z),at(.280,.027,.0955*z),.0046*h,.004*h),.006*h,'lid');
-  (sk.eyes||(sk.eyes=[])).push([...ey,.0278*h]);
+  const ey=at(.236,.032,.0710*z);x(.238,.032,.106,[.0285,.0145,.024],.006);sk.u(cap(at(.196,.030,.0985*z),at(.236,.0468,.1030*z),.0066*h,.0080*h),.006*h,'lid');sk.u(cap(at(.236,.0468,.1030*z),at(.280,.030,.0965*z),.0080*h,.0058*h),.006*h,'lid');sk.u(cap(at(.198,.026,.0975*z),at(.240,.0165,.1005*z),.0042*h,.0046*h),.006*h,'lid');sk.u(cap(at(.240,.0165,.1005*z),at(.280,.027,.0955*z),.0046*h,.004*h),.006*h,'lid');
+  (sk.eyes||(sk.eyes=[])).push([...ey,.0345*h]);
   // nostril: a rim like a comma around a hollow
   const nf=[norm(add(D,U,.55)),norm(add(U,D,-.55)),S];e(.895,.012,.040,[.036,.026,.020],.014,'nose',nf);x(.902,.010,.060,[.0215,.0105,.024],.007,nf);
   e(.955,-.010,.024,[.034,.034,.030],.018,'nose');
   // ear: a leaf rolled to a cup
   const ea=o.ear?{d:[o.ear[0],o.ear[1],o.ear[2]*z],f:[.35,.75,.50*z]}:{d:[-.80,.62,.24*z],f:[.35,.75,.50*z]},vec=q=>norm(add(add(mul(D,q[0]),U,q[1]),S,q[2])),A=vec(ea.d),Fv=orth(vec(ea.f),A),Sv=cross(A,Fv),b0=at(.0,.048,.048*z),el=.205*h*(o.earl||1),pr=[[0,.028,.027],[.18,.038,.035],[.42,.043,.035],[.66,.036,.027],[.86,.021,.016],[1,.006,.006]];
   const mk=(sh,sc,a0)=>loft(pr.filter(q=>q[0]>=a0).map(([t,w,d])=>({p:add(add(b0,A,t*el),Fv,sh*h-.020*h*t*t),up:Fv,ht:d*h*sc,hb:d*h*sc,w:w*h*sc,pt:2,pb:2})),{m:14});
-  sk.u(mk(0,1,0),.012*h,'ear');sk.cut(mk(.0215,.78,.20),.006*h)}
- sk.u(ell(at(.985,-.010,0),fr,[.030*h,.036*h,.040*h]),.018*h,'nose');sk.u(ell(at(.925,-.058,0),fr,[.044*h,.020*h,.033*h]),.012*h,'nose');sk.u(ell(at(.850,-.066,0),fr,[.030*h,.022*h,.027*h]),.018*h,'nose'); // lips and chin
- sk.cut({d:(()=>{const m=at(.93,-.0385,0);return(X,Y,Z)=>{const x=X-m[0],y=Y-m[1],z=Z-m[2],a=x*D[0]+y*D[1]+z*D[2],u=x*U[0]+y*U[1]+z*U[2]-.10*(a+.02),s=Math.abs(x*S[0]+y*S[1]+z*S[2]);return Math.max(Math.abs(u)-.0075*h,Math.abs(a)-.056*h,.030*h-s-(a>.03*h?.03*h:0))}})(),c:at(.93,-.0385,0),r:.10*h},.014*h);
- return{at,D,U,S,L,lf}}
+  sk.u(mk(0,1,0),.012*h,'ear');sk.cut(ell(add(add(b0,A,.52*el),Fv,.030*h),[A,Fv,Sv],[.37*el,.031*h,.024*h]),.007*h)}
+ sk.u(ell(at(.985,-.010,0),fr,[.030*h,.036*h,.040*h]),.018*h,'nose');sk.u(ell(at(.920,-.058,0),fr,[.042*h,.018*h,.032*h]),.012*h,'nose');sk.u(ell(at(.850,-.066,0),fr,[.030*h,.022*h,.027*h]),.018*h,'nose'); // lips and chin
+ sk.cut({d:(()=>{const m=at(.93,-.0385,0);return(X,Y,Z)=>{const x=X-m[0],y=Y-m[1],z=Z-m[2],a=x*D[0]+y*D[1]+z*D[2],u=x*U[0]+y*U[1]+z*U[2]-.10*(a+.02),s=Math.abs(x*S[0]+y*S[1]+z*S[2]);return Math.max(Math.abs(u)-.0035*h,Math.abs(a)-.054*h,.034*h-s-(a>.02*h?(a-.02*h)*.55:0))}})(),c:at(.93,-.0385,0),r:.10*h},.012*h);
+ return{at,D,U,S,L,lf,h}}

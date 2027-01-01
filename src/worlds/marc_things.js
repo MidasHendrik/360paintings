@@ -19,7 +19,7 @@ export function others(ctx){const{put,land,w,X,rnd}=ctx,M=(x,z,ry,s=1,rz=0,dy=0)
  ctx.horse('C1',[0,0,0],[.05,.05,.8,.4],[0,1,0,1],M(-8.6,2.6,1.05,1.05,.20,.36));
  // two deer (after his deer of 1911 to 1913), small, listening
  {const deer=(o)=>{const a=stand({t:.72,l:.62,neck:[[.50,1.20,.18],[.66,1.45,.125],[.76,1.68,.10],[.82,1.82,.078]],hd:[.88,-.35],hs:.70,ear:.26,earo:.09,...o});return{s:.02,hs:.016,coat:DR,leg:[.70,.36,.22],hoof:PLM,ear:[.86,.62,.48],face:[.60,.30,.24],neckw:.85,...a,tail:[[-.76,1.24,0,.045],[-.86,1.14,0,.05],[-.88,1.06,0,.02]],tailc:[[.92,.86,.76],[.92,.86,.76]]}};const PLM=[.28,.14,.20];
-  put(deer({yaw:.6,turn:.1}),[0,0,0],[.05,.12,.5,.3],[0,1.1,0,.8],M(8.4,3.4,2.5,.62));put(deer({neck:[[.50,1.18,.18],[.74,1.14,.13],[.92,.92,.10],[1.0,.72,.078]],hd:[.35,-.94]}),[0,0,0],[.07,.05,.5,.7],[0,1.1,0,.8],M(9.6,4.6,1.7,.58))}
+  ctx.horse('D1',[0,0,0],[.05,.10,.3,.3],[0,1,0,.8],M(8.4,3.4,2.5,.66));ctx.horse('D1',[0,0,0],[.06,.08,.3,.7],[0,1,0,.8],M(9.8,4.7,1.2,.60))}
  // round trees and bushes: on his ridges where he put them, and further round
  const far=(x,y,d)=>ctx.at(x,y,d),T=(p,r,c,dk,keep,n=5)=>{const L=[];for(let i=0;i<n;i++){const a=rnd()*6.28,q=i?r*.75:0;L.push(ell([p[0]+Math.cos(a)*q,p[1]+(i?rnd()*.35*r:0),p[2]+Math.sin(a)*q],[r*(.6+.4*rnd()),r*(.55+.3*rnd()),r*(.6+.4*rnd())]))}const R=r*2.1;solid(ctx,L,p.map(v=>v-R),p.map(v=>v+R),R/22,c,dk,keep,{rough:r*.12,w:keep?2:0,fq:3/r,k:r*.15,size:1/r,cut:.15})};
  for(const[x,y,d,r]of[[325,103,46,.85],[375,86,49,1.15],[432,76,50,1.2],[455,78,51,.9]])T(far(x,y+5,d),r*.72,GRN,GRD,1);for(const[x,y,d,r]of[[178,68,88,2.6],[215,80,86,2.5]])T(far(x,y+3,d),r*.72,[.40,.50,.78],BLD,1);

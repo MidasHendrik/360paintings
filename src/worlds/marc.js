@@ -101,12 +101,12 @@ void main(){vec3 s=spot(vP),n=normalize(vN);float d=distance(vP,cameraPosition),
  c=mix(c,mix(vec3(.47,.52,.68),vec3(.62,.65,.80),nn)+h2_*.9,zw);c=mix(c,pp,in_);}o=vec4(grow(c,s),1.);}`;
 const BV=/*glsl*/`${COMMON}in vec3 aC;in vec4 aK;out vec3 vP,vN,vR,vC;out vec4 vK;uniform vec3 uPiv,uAx,uSide,uRoot,uFwd;uniform vec4 uAnim; // nod, swing, tail, phase
 #ifdef HERD
-uniform float uHair;out vec2 vF;
+uniform float uHair;out vec2 vF;in vec3 aD;out vec3 vS; // aD: how far his outline lies from the real horse. Only his paint follows it, never the body
 #endif
 vec3 turn(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
 void main(){vR=position;vC=aC;vK=aK;vec3 p=position,n=normal;
 #ifdef HERD
- vF=aK.xy;vK=vec4(0.,aK.z,uHair>.5?aK.w:0.,uHair>.5?0.:aK.w);
+ vS=position+aD*.16;vF=aK.xy;vK=vec4(0.,aK.z,uHair>.5?aK.w:0.,uHair>.5?0.:aK.w);
 #define aK vK
 #endif
 float T=uTime+uAnim.w*7.,m=uLive*uRun;
@@ -119,41 +119,50 @@ float T=uTime+uAnim.w*7.,m=uLive*uRun;
  vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const BF=/*glsl*/`${COMMON}${PAINT}in vec3 vP,vN,vR,vC;in vec4 vK;out vec4 o;uniform vec3 uPick;uniform vec3 uFw;uniform vec4 uTone;
 #ifdef HERD
-in vec2 vF;
+in vec2 vF;in vec3 vS;uniform float uKeep2,uKeep2s;
+#else
+#define vS vR
 #endif
  // front paint 0..1, strength of light, hair, size
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=vR*uTone.w;
 #ifdef CLAY
  {float d=max(0.,dot(n,normalize(vec3(-.5,.8,.4))))*.62+.30+.12*n.y;o=vec4(vec3(.80,.78,.74)*d,1.);return;}
 #endif
-float nn=n3(r*7.),W=0.;vec3 pp=vec3(0.),hc=hand(uCoat,r,n,.55);if(uTone.x>.0){vec3 s=spot(vR);float f=dot(n,normalize(uSp-vR)),sd=(dot(texture(uMask,s.xy).rgb,uPick)-.5)*85.;pp=texture(uFront,s.xy).rgb;W=uTone.x*smoothstep(-1.,3.,sd)*max(atSpot()*step(-.1,f),smoothstep(.10,.34,f+(nn-.5)*.12))*seen(uD1,s,.045);
+float nn=n3(r*7.),W=0.;vec3 pp=vec3(0.),hc=hand(uCoat,r,n,.55);if(uTone.x>.0){vec3 s=spot(vS);float f=dot(n,normalize(uSp-vR)),sd=(dot(texture(uMask,s.xy).rgb,uPick)-.5)*85.;pp=texture(uFront,s.xy).rgb;W=uTone.x*smoothstep(-1.,3.,sd)*max(atSpot()*step(-.1,f),smoothstep(.10,.34,f+(nn-.5)*.12))*seen(uD1,s,.045);
 #ifdef HERD
  if(uTone.z>.5)W*=1.-smoothstep(.12,.24,pp.r-pp.b)*smoothstep(.50,.60,pp.r)*(1.-atSpot()); // his skin is not on their hair
- if(uTone.z<.5&&uPick.z>.5)W*=1.-smoothstep(.20,.34,vC.r-pp.r); // the tail that he painted there is not on the rump
+ if(uTone.z<.5)W*=1.-smoothstep(.13,.27,distance(pp,vC)); // off the spot only the paint that belongs to the coat: no painted outline, mane or tail on the skin
  if(uTone.z<.5&&W>0.)W*=front(uD1,s,.10,vec2(.0030+.015*nn));
+ W*=mix(uKeep2,1.,smoothstep(2.6,.4,distance(cameraPosition,uSp)));
 #endif
 }
  vec3 c=pp;if(W<.99){float mm=n3(r*2.3+4.),up=n.y*.62+dot(n,normalize(vec3(-.45,.2,.75)))*.38;vec3 b=vC;c=vC;float lum=dot(b,vec3(.3,.6,.1));
- if(uTone.z<.5){float li=up*1.15+.75*(mm-.5)+.35*(nn-.5);
+ if(uTone.z<.5){float li=up*1.15+.45*(mm-.5)+.30*(nn-.5);
   vec3 lt=b+vec3(.070,.135,.115)*(1.2-lum),dk=b*vec3(.80,.64,.74);c=mix(c,lt,rub(li-.46,.16,nn)*.85*uTone.y);c=mix(c,dk,rub(-.18-li,.20,nn)*.85*uTone.y);
   // warm yellow places in the coat, a pale rim beside every fold, a dark violet line in it
   float w=rub(n3(r*1.7+13.)-.70,.05,nn)*step(.35,b.r)*step(b.b,.3);c=mix(c,vec3(.90,.55,.12),w*.75);
   
 #ifdef HERD
   // light on what is round, violet in what is hollow, and beside a deep fold the pale edge that he always gives it
-  float hol=vF.x+(nn-.5)*.16,rd=(vF.y-.5)*2.+(nn-.5)*.10;c=mix(c,lt+vec3(.03,.03,.02),smoothstep(.10,.55,rd)*.55);c=mix(c,mix(b,vec3(.95,.80,.72),.45),smoothstep(.62,.70,hol)*smoothstep(.86,.76,hol)*.38*step(.3,b.r));c=mix(c,b*vec3(.66,.48,.60)+vec3(.02,.0,.045),smoothstep(.70,.30,hol)*.80);c=mix(c,b*vec3(.55,.42,.62)+vec3(.02,.01,.05),smoothstep(-.20,-.75,rd)*.62);
+  float hol=vF.x+(nn-.5)*.08,rd=(vF.y-.5)*2.+(nn-.5)*.10;c=mix(c,lt+vec3(.03,.03,.02),smoothstep(.10,.55,rd)*.55);c=mix(c,mix(b,vec3(.95,.80,.72),.45),smoothstep(.62,.70,hol)*smoothstep(.86,.76,hol)*.38*step(.3,b.r));c=mix(c,b*vec3(.66,.48,.60)+vec3(.02,.0,.045),smoothstep(.74,.22,hol)*.62);c=mix(c,b*vec3(.55,.42,.62)+vec3(.02,.01,.05),smoothstep(-.45,-1.15,rd)*.45);
 #endif
   float cr=vK.x+(nn-.5)*.6,lose=smoothstep(.42,.62,n3(r*2.6+40.));c=mix(c,dk,smoothstep(.25,.9,cr)*.45);c=mix(c,b*vec3(.60,.48,.62),smoothstep(.80,.95,cr)*.5*lose);
   // long soft strokes along the body, light over dark
-  float ax=dot(r,uFw),sa=vn(vec2(ax*1.3+r.y*1.9,r.y*3.4-ax*1.6+2.*mm))*.6+vn(vec2(ax*4.+r.y*7.,r.y*13.-ax*9.))*.4,sb=vn(vec2(ax*1.7+r.z*2.+7.,r.y*2.6+ax*1.1+mm))*.65+vn(vec2(ax*7.-r.y*9.,r.y*11.+ax*8.+3.))*.35;c=mix(c,lt*1.02,smoothstep(.48,.78,sa)*.55);c=mix(c,dk*vec3(1.02,.96,.96),smoothstep(.50,.80,sb)*.45);}
+  float ax=dot(r,uFw),az=dot(r,vec3(-uFw.z,0.,uFw.x)),sa=vn(vec2(ax*1.3+r.y*1.9+az*1.5,r.y*3.4-ax*1.6+az*2.1+2.*mm))*.6+vn(vec2(ax*4.+r.y*7.+az*5.,r.y*13.-ax*9.+az*8.))*.4,sb=vn(vec2(ax*1.7-az*2.3+7.,r.y*2.6+ax*1.1-az*1.9+mm))*.65+vn(vec2(ax*7.-r.y*9.+az*6.,r.y*11.+ax*8.-az*7.+3.))*.35;c=mix(c,lt*1.02,smoothstep(.48,.78,sa)*.55);c=mix(c,dk*vec3(1.02,.96,.96),smoothstep(.50,.80,sb)*.45);}
  else{float st=vn(vec2(dot(r,vec3(17.,3.,13.)),dot(r,vec3(2.,6.,3.))));c=mix(b,b*1.0+vec3(.17,.11,.22),rub(up*.5+st-.72,.13,nn)*.8);c=mix(c,b*.62,rub(-.2-up*.6+(st-.5),.2,nn)*.7);
-#ifdef HERD
+#ifdef EYE
+  c=b;W=0.;
+#elif defined(HERD)
   c=b;float rd=(vF.y-.5)*2.;c=mix(c,b*1.15+vec3(.15,.10,.19),smoothstep(.05,.65,rd+.25*up+.2*(nn-.5))*.62);c=mix(c,b*.52,smoothstep(.72,.30,vF.x+.1*(nn-.5))*.8);c=mix(c,b*.55,smoothstep(-.05,-.5,rd)*.7);
 #endif
 }
  c+=hc*.9;c=mix(c,pp,W);}
  // the outline: a thin rubbed line of violet
- float rim=1.-abs(dot(n,v)),dd=distance(vP,cameraPosition);c=mix(c,mix(vec3(.42,.27,.38),c*.55,.35),smoothstep(.80,.97,rim+(nn-.5)*.14)*.62*(1.-W));o=vec4(grow(c,spot(vP)),1.);}`;
+ float rim=1.-abs(dot(n,v)),dd=distance(vP,cameraPosition);c=mix(c,mix(vec3(.42,.27,.38),c*.55,.35),smoothstep(.80,.97,rim+(nn-.5)*.14)*.62*(1.-W));
+#ifdef HERD
+ {float k=atSpot()*uKeep2s;if(k>0.){vec2 q=spot(vP).xy;vec3 mk=texture(uMask,q).rgb;c=mix(c,texture(uFront,q).rgb,smoothstep(.42,.58,max(mk.r,max(mk.g,mk.b)))*k*step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.));}}
+#endif
+ o=vec4(grow(c,spot(vP)),1.);}`;
 const DV=/*glsl*/`${COMMON}out vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 const SKY_F=/*glsl*/`${COMMON}${PAINT}in vec3 vP;out vec4 o;uniform sampler2D uSky;void main(){vec3 s=spot(vP),r=normalize(vP-uSp);float a=atan(r.x,-r.z),el=asin(clamp(r.y,-1.,1.));vec2 q=vec2(a*2.2,el*9.);float n=vn(vec2(cos(a)*2.2,sin(a)*2.2)+el*5.)*.6+vn(vec2(cos(a)*6.,sin(a)*6.)+el*vec2(9.,21.))*.4,m=vn(vec2(cos(a),sin(a))*1.4+el*2.+7.),nn=vn(vec2(cos(a)*13.+el*7.,sin(a)*13.+el*60.));
  vec3 wh=vec3(.915,.905,.860),ye=vec3(.93,.84,.52),am=vec3(.92,.68,.12),bl=vec3(.52,.58,.78),li=vec3(.74,.68,.78);vec3 c=mix(wh,ye,rub(n-.55,.12,nn)*.8);float h=el-.16-.10*(m-.5);vec3 top=mix(am,mix(bl,li,rub(n-.52,.12,nn)),rub(m-.40,.07,nn));c=mix(c,mix(top,ye,.25),rub(h,.05,nn)*(1.-rub(h-.09-.08*n,.06,nn)));c=mix(c,mix(bl,wh,.45),rub(m*.6+n*.4-.56,.09,nn)*smoothstep(.2,.45,el)*.8);c=mix(c,mix(wh,ye,.4),rub(el-.42-.2*(n-.5),.08,nn)*.8);c=mix(c,mix(bl,li,.4),rub(el-.75-.3*(m-.5),.12,nn)*.7);
@@ -178,15 +187,15 @@ export default async function(R,step){await step(.03);const NM=['plate','front',
  const thing=(L,c,dk,keep,o={})=>{const f=p=>{let d=1e9;for(const q of L){const e=q(p),h=Math.max(.06-Math.abs(d-e),0)/.06;d=Math.min(d,e)-h*h*.015}return d+(o.rough||0)*noise(p[0]*(o.fq||5),p[1]*(o.fq||5),p[2]*(o.fq||5))};return[f,c,dk,keep,o]};
  w.things=thing;
  stones({w,X,at,land,SV,SF,rnd,E,R0});await step(.5);
- const depth=name=>{const t=new THREE.WebGLRenderTarget(1200,786,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false}),sc=new THREE.Scene(),m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,side:THREE.DoubleSide,vertexShader:'uniform vec3 uSp;uniform vec4 uCamS;out float d;void main(){vec3 r=(modelMatrix*vec4(position,1.)).xyz-uSp;d=-r.z;float z=max(d,.01);gl_Position=vec4(r.x/uCamS.y/uCamS.x,r.y/uCamS.x+uCamS.z*z,(d-20.)/20.*z*.5+z*.0,z);if(d<.05)gl_Position=vec4(9.,9.,9.,1.);}',fragmentShader:'precision highp float;in float d;out vec4 o;void main(){o=vec4(d);}',uniforms:{uSp:U.uSp,uCamS:U.uCamS}});return{shot(L){for(const g of L){const q=new THREE.Mesh(g,m);q.frustumCulled=false;sc.add(q)}const old=R.getRenderTarget(),c=new THREE.Color();R.getClearColor(c);const al=R.getClearAlpha();R.setRenderTarget(t);R.setClearColor(0,0);R.clear();R.render(sc,new THREE.Camera());R.setRenderTarget(old);R.setClearColor(c,al);X[name].value=t.texture;w.anim.push(()=>{for(const o of w.scene.children)if(o.material&&o.material.uniforms[name])o.material.uniforms[name].value=t.texture});m.dispose()}}},D1=depth('uD1'),D2=depth('uD2');D2.shot(w.front||[]);
+ const depth=name=>{const t=new THREE.WebGLRenderTarget(1200,786,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false}),sc=new THREE.Scene(),m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,side:THREE.DoubleSide,vertexShader:'uniform vec3 uSp;uniform vec4 uCamS;in vec3 aD;out float d;void main(){vec3 r=(modelMatrix*vec4(position+aD*.16,1.)).xyz-uSp;d=-r.z;float z=max(d,.01);gl_Position=vec4(r.x/uCamS.y/uCamS.x,r.y/uCamS.x+uCamS.z*z,(d-20.)/20.*z*.5+z*.0,z);if(d<.05)gl_Position=vec4(9.,9.,9.,1.);}',fragmentShader:'precision highp float;in float d;out vec4 o;void main(){o=vec4(d);}',uniforms:{uSp:U.uSp,uCamS:U.uCamS}});return{shot(L){for(const g of L){const q=new THREE.Mesh(g,m);q.frustumCulled=false;sc.add(q)}const old=R.getRenderTarget(),c=new THREE.Color();R.getClearColor(c);const al=R.getClearAlpha();R.setRenderTarget(t);R.setClearColor(0,0);R.clear();R.render(sc,new THREE.Camera());R.setRenderTarget(old);R.setClearColor(c,al);X[name].value=t.texture;w.anim.push(()=>{for(const o of w.scene.children)if(o.material&&o.material.uniforms[name])o.material.uniforms[name].value=t.texture});m.dispose()}}},D1=depth('uD1'),D2=depth('uD2');D2.shot(w.front||[]);
  // ---- the horses
  const G3=[];
  const blocks=[],put=(A,pick,anim,tone=[1,1,0,1],m)=>{const h=animal(A),M=m||new THREE.Matrix4();if(!m)G3.push(h.body,...h.hair);const fw=V.cross(h.side,[0,1,0]),u={...X,uPick:{value:new THREE.Vector3(...pick)},uPiv:{value:new THREE.Vector3(...h.pivot)},uAx:{value:new THREE.Vector3(...h.axis)},uSide:{value:new THREE.Vector3(...h.side)},uRoot:{value:new THREE.Vector3(...h.root)},uFwd:{value:new THREE.Vector3(...fw)},uFw:{value:new THREE.Vector3(...fw)},uAnim:{value:new THREE.Vector4(...anim)}},T=z=>({uTone:{value:new THREE.Vector4(tone[0],tone[1],z,tone[3])}}),p=(g,z)=>{g.computeBoundingSphere();g.boundingSphere.radius+=.45;const q=w.mesh(g,w.mat(BV,BF,{...u,...T(z)},O.clay?{defines:{CLAY:1}}:{}),true);q.matrixAutoUpdate=false;q.matrix.copy(M);q.matrixWorld.copy(M)};
   p(h.body,0);for(const g of h.hair)p(g,1);for(const g of h.eyes)p(g,1);const v=new THREE.Vector3(),b=(j,r)=>{v.set(j[0],j[1],j[2]).applyMatrix4(M);blocks.push([v.x,v.z,r])};const J=A.J;b(J.pelvis,.34);b(J.barrel,.34);b(J.ribs,.34);b(J.chest,.30);if(J.head)b(J.head.brow,.2);return h};
  const HD=await herd('marc_horses.bin.gz');await step(.62);
- const horse=(name,pick,anim,tone=[1,1,0,1],m,rad=[.30,.33,.33,.28])=>{const v=HD.pivot[name],M=m||new THREE.Matrix4(),nz=q=>{const l=Math.hypot(...q)||1;return q.map(x=>x/l)},hx=nz(V.cross(V.sub(v.poll,v.p),v.crest)),fw=V.cross([0,1,0],v.side).map(x=>-x),X3=q=>new THREE.Vector3(...q),u={...X,uPick:{value:X3(pick)},uPiv:{value:X3(v.p)},uAx:{value:X3(hx)},uSide:{value:X3(v.side)},uRoot:{value:X3([0,0,0])},uFwd:{value:X3(fw)},uFw:{value:X3(fw)},uAnim:{value:new THREE.Vector4(...anim)}},A=(g,hair,fine)=>{g.computeBoundingSphere();g.boundingSphere.radius+=.45;const q=w.mesh(g,w.mat(BV,BF,{...u,uHair:{value:hair},uTone:{value:new THREE.Vector4(tone[0],tone[1],hair,tone[3])}},{defines:fine?{HERD:1}:{}}),true);q.matrixAutoUpdate=false;q.matrix.copy(M);q.matrixWorld.copy(M)};
+ const horse=(name,pick,anim,tone=[1,1,0,1],m,rad=[.30,.33,.33,.28])=>{const v=HD.pivot[name],M=m||new THREE.Matrix4(),nz=q=>{const l=Math.hypot(...q)||1;return q.map(x=>x/l)},hx=nz(V.cross(V.sub(v.poll,v.p),v.crest)),fw=V.cross([0,1,0],v.side).map(x=>-x),X3=q=>new THREE.Vector3(...q),u={...X,uPick:{value:X3(pick)},uPiv:{value:X3(v.p)},uAx:{value:X3(hx)},uSide:{value:X3(v.side)},uRoot:{value:X3([0,0,0])},uFwd:{value:X3(fw)},uFw:{value:X3(fw)},uAnim:{value:new THREE.Vector4(...anim)},uKeep2:{value:O.keep??.18},uKeep2s:{value:O.spot??1}},A=(g,hair,fine)=>{g.computeBoundingSphere();g.boundingSphere.radius+=.45;const q=w.mesh(g,w.mat(BV,BF,{...u,uHair:{value:hair},uTone:{value:new THREE.Vector4(tone[0],tone[1],hair,tone[3])}},{defines:{HERD:1,...(fine>1?{EYE:1}:{}),...(O.clay?{CLAY:1}:{})}}),true);q.matrixAutoUpdate=false;q.matrix.copy(M);q.matrixWorld.copy(M)};
   for(const p of HD.parts)if(p.h===name){A(p.g,p.kind==='mane'||p.kind==='tail'?1:0,1);if(!m)G3.push(p.g)}
-  for(const e of HD.eyes[name]){for(const[r,c,o]of[[e[3],[.10,.075,.08],[0,0,0]],[e[3]*.26,[.93,.92,.90],[.30,.62,.60]]]){const g=new THREE.SphereGeometry(r,14,10),n=g.attributes.position.count,h=nz(o).map(x=>x*e[3]*.86*(o[1]?1:0));g.translate(e[0]+h[0],e[1]+h[1],e[2]+h[2]);g.setAttribute('aC',new THREE.BufferAttribute(new Float32Array(n*3).map((_,i)=>c[i%3]),3));g.setAttribute('aK',new THREE.BufferAttribute(new Float32Array(n*4).map((_,i)=>i%4===1?1:0),4));A(g,1,0)}}
+  for(const e of HD.eyes[name]){const E2=HD.eyes[name],ou=nz(V.sub(e,E2[e===E2[0]?1:0])),hl=nz([0,1,2].map(k=>ou[k]*1.+v.U[k]*.30-v.D[k]*.22+[-.1,.25,.1][k]));for(const[r,big]of[[e[3],1],[e[3]*.13,0]]){const g=new THREE.SphereGeometry(r,big?40:10,big?30:8),n=g.attributes.position.count,h=hl.map(x=>x*e[3]*.93*(1-big)),P=g.attributes.position.array,col=new Float32Array(n*3);for(let i=0;i<n;i++){const q=[P[i*3]/r,P[i*3+1]/r,P[i*3+2]/r],a=V.dot(q,v.D),b=V.dot(q,v.U),t=V.dot(q,ou),pu=Math.hypot(a/.40,b/.20),ir=Math.hypot(a,b*1.1),c=!big?[.93,.92,.90]:t<0||ir>.74?[.20,.11,.10]:pu<1?[.05,.035,.05]:[.36-.12*b,.19-.08*b,.11];col.set(c,i*3)}g.translate(e[0]+h[0],e[1]+h[1],e[2]+h[2]);g.setAttribute('aD',new THREE.BufferAttribute(new Float32Array(n*3).map((_,i)=>(e[4+i%3]||0)/.16),3));g.setAttribute('aC',new THREE.BufferAttribute(col,3));g.setAttribute('aK',new THREE.BufferAttribute(new Float32Array(n*4).map((_,i)=>i%4===1?1:0),4));A(g,1,2)}}
   const q=new THREE.Vector3();for(const c of v.at||[]){q.set(...c).applyMatrix4(M);blocks.push([q.x,q.z,c[3]||.33])}};
  const front=O.front??1;if(!O.only||O.only==='L')horse('L',[1,0,0],[.05,.05,1,.1],[front,1,0,1]);if(!O.only||O.only==='M')horse('M',[0,1,0],[.04,.06,1,.5],[front,1,0,1]);if(!O.only||O.only==='R')horse('R',[0,0,1],[.05,.03,1,.8],[front,1,0,1]);await step(.74);
  D1.shot(G3);await step(.86);

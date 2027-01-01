@@ -167,3 +167,12 @@ Movement is measured in pixels per second on a picture 800 high (`tools/measure.
 - Everything outside the frame came in at once during the entrance, because its distance to the frame was one fixed number. Use the angle.
 - People who walk a fixed line walk through the visitor. Let them step aside.
 - The scan is a 1200 x 1528 reproduction; the museum's own (6703 x 8322) could not be reached. The colours follow that reproduction. Replace it when possible: tools/stage_munch.py does the rest.
+
+## Franz Marc, The Red Horses: third round, one real horse in three poses
+- The second horses had muscles and a face, and still looked warped when walking round them: humped croup, pillar necks. Cause: every joint was placed by eye on the painting, so bones had any length the picture suggested, and then the skin was bent to the painted outline.
+- Now there is one horse with the measures of a real one (`tools/horse/skeleton.mjs`: height = length = 2.5 heads, croup as high as the withers, chest just under half the height). Judge that one first, standing square, in clay. Everything wrong there comes back in every pose.
+- The pose is solved, not drawn (`solve.mjs`): bones keep their length, joints turn within what a horse can, hooves stand on the land, and the joints have to come as close as possible to the painted ones. Left over: 2 to 5 cm on average. Bones that do not fit show where the painter bent the truth.
+- The body never moves towards the painted outline any more. Only his paint shifts a little to lie on the right place. At his own spot you see his paint; two steps on the horse has its own paint on all sides, so no painted line or mane ends up on the wrong place.
+- The same skeleton gives the blue horses, the cow and the deer: another pose, other measures, horns, an udder.
+- A muscle as a chain of short pieces leaves ripples; one smooth spindle does not. Volumes that stop with a flat end inside the body show as rings: let them taper.
+- Draw the eye as an eye (pupil lying flat, brown around it, small light). A black ball looks like a toy.

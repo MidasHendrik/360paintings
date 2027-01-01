@@ -1,4 +1,5 @@
-"""Bends the finished horses the last few centimetres, so that their outline from the painter's spot lies on the painted outline. Only across the line of sight, softly, most at the edge.
+"""How far does the painted outline lie from the finished horse? The horse itself stays as it is. For every point a small shift across the line of sight is stored:
+used for laying his paint on it, and for the very first view, where the horse has to lie on the painted one. It fades as soon as you walk.
 python3 tools/horse/fit.py in.bin.gz out.bin.gz"""
 import sys,json,gzip,struct,numpy as np,cv2
 from scipy.spatial import cKDTree
@@ -28,19 +29,16 @@ for h in ch:
         if it==4: break
         A=edge(m);B=edge(T);ax,ay=A[:,0].astype(int),A[:,1].astype(int);g=nrm(m);k=nrm(T);na=np.stack([g[0][ay,ax],g[1][ay,ax]],1);bx,by=B[:,0].astype(int),B[:,1].astype(int);nb=np.stack([k[0][by,bx],k[1][by,bx]],1)
         # nearest place on the painted outline that looks the same way
-        w=26.;t=cKDTree(np.hstack([B,nb*w]));d,j=t.query(np.hstack([A,na*w]));v=B[j]-A;L=np.hypot(*v.T);ok=(L<30)&((na*nb[j]).sum(1)>.55)&(hide[ay,ax]==0)&(hide[by[j],bx[j]]==0);A,v=A[ok],v[ok]
+        w=26.;t=cKDTree(np.hstack([B,nb*w]));d,j=t.query(np.hstack([A,na*w]));v=B[j]-A;L=np.hypot(*v.T);ok=(L<44)&((na*nb[j]).sum(1)>.55)&(hide[ay,ax]==0)&(hide[by[j],bx[j]]==0);A,v=A[ok],v[ok]
         # every point follows the outline near it, in the picture and in depth of the body
-        u=pr(Q);tr=cKDTree(A);sg=26.;dd,jj=tr.query(u,k=min(48,len(A)),distance_upper_bound=95);W_=np.where(np.isfinite(dd),np.exp(-(dd/sg)**2/2),0);jj=np.minimum(jj,len(A)-1);sw=W_.sum(1);mv=(W_[...,None]*v[jj]).sum(1)/np.maximum(sw,1e-9)[:,None];mv*=np.exp(-(np.where(np.isfinite(dd[:,0]),dd[:,0],999)/42)**2/2)[:,None]*.75
+        u=pr(Q);tr=cKDTree(A);sg=26.;dd,jj=tr.query(u,k=min(48,len(A)),distance_upper_bound=110);W_=np.where(np.isfinite(dd),np.exp(-(dd/sg)**2/2),0);jj=np.minimum(jj,len(A)-1);sw=W_.sum(1);mv=(W_[...,None]*v[jj]).sum(1)/np.maximum(sw,1e-9)[:,None];mv*=np.exp(-(np.where(np.isfinite(dd[:,0]),dd[:,0],999)/42)**2/2)[:,None]*.75
         z=-Q[:,2:3];dl=np.hstack([mv[:,:1]/S/F*z,-mv[:,1:]/S/F*z,np.zeros((len(Q),1))])
         # smooth over the skin
         kt=cKDTree(Q[::9]);dq,q=kt.query(Q,k=90);wq=np.exp(-(dq/.05)**2/2)+1e-9;dl=(dl[::9][q]*wq[...,None]).sum(1)/wq.sum(1)[:,None];move+=dl
     print('   moved, mean %.1f mm, most %.1f mm'%(np.linalg.norm(move,axis=1).mean()*1000,np.linalg.norm(move,axis=1).max()*1000))
     for p,v,o in zip(ps,V,off):
-        X=v[0]+move[o:o+len(v[0])];lo,hi=X.min(0),X.max(0);p['lo'],p['hi']=lo.tolist(),hi.tolist();D[p['q']:p['q']+len(X)*6]=np.round((X-lo)/(hi-lo)*65535).astype(np.uint16).tobytes()
-        f=np.cross(X[v[1][:,1]]-X[v[1][:,0]],X[v[1][:,2]]-X[v[1][:,0]]);f0=np.cross(v[0][v[1][:,1]]-v[0][v[1][:,0]],v[0][v[1][:,2]]-v[0][v[1][:,0]]);N=np.frombuffer(D,np.int8,len(X)*3,p['N']).reshape(-1,3)/127.;a=np.zeros_like(X);c=np.zeros_like(X)
-        for q in range(3): np.add.at(a,v[1][:,q],f);np.add.at(c,v[1][:,q],f0)
-        un=lambda x:x/np.maximum(np.linalg.norm(x,axis=1,keepdims=True),1e-12);N=un(N+un(a)-un(c));D[p['N']:p['N']+len(X)*3]=np.round(N*127).astype(np.int8).tobytes()
+        X=np.clip(np.round(move[o:o+len(v[0])]/.16*127),-127,127).astype(np.int8);p['d']=len(D);b=X.tobytes();D+=b+bytes((4-len(b)%4)%4)
     for q,e in enumerate(J['eyes'][h]):
-        e=np.array(e);i=cKDTree(P).query(e[:3],k=40)[1];J['eyes'][h][q]=[*(e[:3]+move[i].mean(0)).tolist(),float(e[3])]
+        e=np.array(e);i=cKDTree(P).query(e[:3],k=40)[1];J['eyes'][h][q]=[*e[:4].tolist(),*move[i].mean(0).tolist()]
 j=json.dumps(J).encode();j+=b' '*((4-(len(j)+4)%4)%4);# a horse of the painting is bent, the others go through as they are
 z=gzip.compress(struct.pack('<I',len(j))+j+bytes(D),9);open(sys.argv[2],'wb').write(z);print(len(z)//1024,'kB')

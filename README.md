@@ -13,7 +13,7 @@ Paintings you can walk into. The big screen shows the gallery; a phone scans the
 | Lemmen, *The Beach at Heist* (1891) | every dot takes its colour from a dot in the painting: inside the frame from the same place, elsewhere from a place where the same thing is painted |
 | Hokusai, *The Great Wave* (about 1831) | every wave as a body with its own cross section, foam made of claws, one dark line around everything; the sea around after his other prints |
 | Kandinsky, *Composition 8* (1923) | 22 circles as spheres whose rings always face you, lines as beams, chequered towers as blocks at different depths |
-| Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | horses modelled muscle by muscle on their joints (`tools/horse/`), his paint laid on what he could see; land from his ridge lines; blue horses, a yellow cow and deer behind you |
+| Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | one anatomically correct horse (`tools/horse/`), its pose solved from the painting, so that it is a real horse from every side; land from his ridge lines; blue horses, a yellow cow and deer behind you |
 | Edvard Munch, *The Scream* (1893) | sky, fjord and land are his own paint on real ground, flowing along his strokes; the bridge rebuilt from his perspective; the figure as a body you can walk round; behind you a moon over the water, girls at the railing, somebody alone on the beach |
 | MidasHendrik, *Hands of Fire* | nine hands of see-through fire in a black void: a hand with true proportions fitted to every painted one, threads of fire along every finger; seven move slowly, two are in pain; the loose flames stay dark and wild |
 
